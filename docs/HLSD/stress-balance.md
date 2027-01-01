@@ -35,9 +35,10 @@ OrcaSlicer's own files only contain short calls, marked `BlueWhale`.
 
 ## Calibration
 
-`Calib_Stress` prints one small part (`stress_short.stl`, about 20 minutes and 4 g). What varies is the strength of the
+`Calib_Stress` prints one small part (`stress_short.stl` and the wedge `stress_wedge.stl`, about 25 minutes and 4 g). What varies is the strength of the
 formula: strip 1 is printed without it, strip 2 with half and strip 3 with its full strength for a part that would certainly
-crack. The limits of the process apply. Each strip has a pair of tongues, and there is a measuring wedge. Within one layer only
+crack. The limits of the process apply. Each strip has a pair of tongues, and there is a measuring wedge, a separate
+object with thin layers because its thickness is read. It lies flat and touches the bed with 40 % of its underside. Within one layer only
 the fan can follow the formula; nozzle and bed stay at the values of the presets.
 
 - **Strips: tension.** In the formula about 80 % of what the fan does is a change of tension. A strip stands on thin legs that
