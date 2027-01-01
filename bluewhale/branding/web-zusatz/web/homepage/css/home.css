@@ -1,0 +1,25 @@
+
+/* ---- BlueWhaleSlicer ---- */
+#LeftBoard { background: #071E3A; }
+#RightBoard, #ContentBoard { background-color: #0B2A4E; }
+.BtnItem { border-radius: 10px; color: #FFFFFF; }
+.BtnItem:hover { background-color: #124072; }
+.BtnItemSelected, .BtnItemSelected:hover { background: linear-gradient(90deg, #2A8CE6, #1B78CF); color: #FFFFFF; font-weight: 600; }
+#MenuArea {
+	position: relative; overflow: hidden; box-sizing: border-box; min-height: 190px; padding: 34px 300px 34px 32px;
+	border-radius: 18px; align-items: center; flex-wrap: wrap; gap: 14px;
+	background:
+		url("../img/wal.svg") no-repeat right 48px top 14px / auto 134px,
+		url("../img/wellen.svg") no-repeat left bottom / 100% 96px,
+		linear-gradient(90deg, #2487DB, #124C8C 70%, #0F3B69);
+}
+.MenuItem { background: #0B2A4E; border: 1px solid #3D9BE9; border-radius: 14px; margin: 0; }
+.MenuItem:hover { background: #124072; border-color: #27D3E8; }
+.MenuItem .TextS1 { color: #FFFFFF; font-weight: 600; }
+.MenuDesc { color: #BFE3FF; }
+#RecentTitle { color: #FFFFFF; font-size: 20px; }
+.FileImg { background: linear-gradient(180deg, #1C5C9C, #124072); border-radius: 14px; border-color: #153860; }
+.FileItem:hover .FileImg { background: linear-gradient(180deg, #2470B8, #17497E); border-color: #27D3E8; }
+.FileDate { color: #BFE3FF; }
+#recnet_context_menu { background-color: #0F3B69; color: #FFFFFF; border: 1px solid #2A6BB0; border-radius: 10px; }
+.CT_Item:hover { background-color: #1F7FD9; }

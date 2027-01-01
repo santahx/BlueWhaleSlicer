@@ -1,0 +1,10 @@
+
+/* ---- BlueWhaleSlicer ---- */
+:root[data-orca-theme] {
+  --border: #2A6BB0; --border-strong: #2A6BB0; --border-soft: #153860; --col-sep: #153860;
+  --row-hover: #124072; --row-selected: #17497E; --plugin-link-text: #27D3E8;
+  --footer-bg: #071E3A; --btn-bg: #17497E; --btn-border: #153860; --btn-hover: #2470B8;
+  --ctx-bg: #0F3B69; --ctx-border: #2A6BB0; --ctx-hover: #1F7FD9;
+  --speed-tile-bg: #124072; --speed-tile-border: #153860;
+  --plugin-status-inactive-bg: #124072; --plugin-source-neutral-bg: #124072;
+}

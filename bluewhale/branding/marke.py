@@ -96,6 +96,14 @@ def schreibe(ziel, daten):
         ziel.parent.mkdir(parents=True, exist_ok=True); ziel.unlink(missing_ok=True); ziel.write_bytes(daten)
 
 
+def webseite(text, rel):
+    """Webseiten zeigen immer das Blauwal-Design, egal was das System meldet; web-zusatz/ haengt eigene Regeln an."""
+    if "elegoolink" not in rel:
+        text = text.replace("(prefers-color-scheme: dark)", "all").replace("(prefers-color-scheme: light)", "(max-width: 0px)")
+    zusatz = HIER / "web-zusatz" / rel
+    return text + zusatz.read_text() if zusatz.exists() else text
+
+
 def resources(quelle, ziel):
     quelle, ziel = pathlib.Path(quelle).resolve(), pathlib.Path(ziel).resolve()
     eigene = {p.relative_to(HIER).as_posix(): p for o in ("images", "web") for p in (HIER / o).rglob("*") if p.is_file()}
@@ -112,7 +120,7 @@ def resources(quelle, ziel):
                 roh = p.read_bytes()
                 try:
                     text = walfigur(tausche(roh.decode("utf-8"), web=rel.startswith("web/")))
-                    if rel.startswith("web/"): text = PROGRAMMNAME.sub("BlueWhaleSlicer", text)
+                    if rel.startswith("web/"): text = webseite(PROGRAMMNAME.sub("BlueWhaleSlicer", text), rel)
                     daten = text.encode("utf-8")
                 except UnicodeDecodeError: daten = roh
                 schreibe(z, daten)
