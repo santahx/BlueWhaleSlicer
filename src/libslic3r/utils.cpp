@@ -1374,7 +1374,16 @@ bool is_gallery_file(const std::string &path, char const* type)
 
 bool is_shapes_dir(const std::string& dir)
 {
-	return dir == sys_shapes_dir() || dir == custom_shapes_dir() || dir == handy_models_dir();
+	return dir == sys_shapes_dir() || dir == custom_shapes_dir() || dir == handy_models_dir() || is_program_dir(dir); // BlueWhale
+}
+
+// BlueWhale
+bool is_program_dir(const std::string& dir)
+{
+	if (dir.empty() || resources_dir().empty())
+		return false;
+	const boost::filesystem::path relative = boost::filesystem::path(dir).lexically_normal().lexically_relative(boost::filesystem::path(resources_dir()).lexically_normal());
+	return !relative.empty() && *relative.begin() != "..";
 }
 
 } // namespace Slic3r

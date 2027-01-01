@@ -1485,7 +1485,7 @@ std::string AppConfig::get_last_dir() const
     if (it != m_storage.end()) {
         {
             const auto it2 = it->second.find("last_opened_folder");
-            if (it2 != it->second.end() && ! it2->second.empty())
+            if (it2 != it->second.end() && ! it2->second.empty() && ! is_program_dir(it2->second)) // BlueWhale
                 return it2->second;
         }
         {
@@ -1598,7 +1598,7 @@ std::string AppConfig::get_last_output_dir(const std::string& alt, const bool re
 	const auto it = m_storage.find("app");
 	if (it != m_storage.end()) {
 		const auto it2 = it->second.find(s1);
-		if (it2 != it->second.end() && !it2->second.empty())
+		if (it2 != it->second.end() && !it2->second.empty() && !is_program_dir(it2->second)) // BlueWhale
 			return it2->second;
 	}
 	return is_shapes_dir(alt) ? get_last_dir() : alt;

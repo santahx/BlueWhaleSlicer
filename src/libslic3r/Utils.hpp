@@ -299,7 +299,10 @@ extern bool is_gcode_file(const std::string &path);
 extern bool is_img_file(const std::string& path);
 extern bool is_gallery_file(const boost::filesystem::directory_entry& path, char const* type);
 extern bool is_gallery_file(const std::string& path, char const* type);
+// Folders whose models the program brings along, which are no place to offer for saving.
 extern bool is_shapes_dir(const std::string& dir);
+// BlueWhale: a folder within the resources, such as that of the calibration models. An update replaces them.
+extern bool is_program_dir(const std::string& dir);
 //BBS: add json support
 extern bool is_json_file(const std::string& path);
 // True if rel_path is relative, has no ".." component or embedded NUL and, joined to root, still resolves inside it.

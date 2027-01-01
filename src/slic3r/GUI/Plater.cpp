@@ -130,6 +130,7 @@
 #include <wx/scrolwin.h>
 #include <wx/notebook.h>
 #include <wx/sizer.h>
+#include <wx/stdpaths.h>
 #include <wx/spinctrl.h>
 #include <wx/stattext.h>
 #include <wx/button.h>
@@ -10267,10 +10268,7 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
             view3D->reload_scene(true);
             view3D->set_as_dirty();
         }
-        // BlueWhale: a calibration model comes from the program folder, which is no place to offer for saving the G-code
-        const fs::path last_dir = input_files[input_files.size() - 1].parent_path().make_preferred();
-        if (!silence && !boost::starts_with(last_dir.string(), fs::path(Slic3r::resources_dir()).make_preferred().string()))
-            wxGetApp().app_config->update_skein_dir(last_dir.string());
+        if (!silence) wxGetApp().app_config->update_skein_dir(input_files[input_files.size() - 1].parent_path().make_preferred().string());
         // XXX: Plater.pm had @loaded_files, but didn't seem to fill them with the filenames...
     }
 
@@ -19640,6 +19638,9 @@ void Plater::export_gcode(bool prefer_removable)
             start_dir = appconfig.get_last_output_dir(default_output_file.parent_path().string(), false);
     }
 
+    if (start_dir.empty()) // BlueWhale: the model comes from the program folder and nothing was saved before
+        start_dir = into_u8(wxStandardPaths::Get().GetUserDir(wxStandardPaths::Dir_Downloads));
+
     fs::path output_path;
     {
         std::string ext = default_output_file.extension().string();
@@ -19738,6 +19739,9 @@ void Plater::export_gcode_3mf(bool export_all)
 
     //Get a last save path
     start_dir = appconfig.get_last_output_dir(default_output_file.parent_path().string(), false);
+
+    if (start_dir.empty()) // BlueWhale: the model comes from the program folder and nothing was saved before
+        start_dir = into_u8(wxStandardPaths::Get().GetUserDir(wxStandardPaths::Dir_Downloads));
 
     fs::path output_path;
     {

@@ -4,6 +4,7 @@
 #include <catch2/generators/catch_generators.hpp>
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Thread.hpp"
+#include "libslic3r/Utils.hpp"
 #include "../slic3rutils/plugin_test_utils.hpp"
 #include "test_utils.hpp"
 
@@ -346,4 +347,30 @@ TEST_CASE("The Stealth mode setting stays on after sign-in", "[AppConfig]") {
     config.set_cloud_logged_in(true);
 
     CHECK(config.get_stealth_mode());
+}
+
+TEST_CASE("The program folder is never offered for saving", "[AppConfig][BlueWhale]")
+{
+    const ScopedResourcesDir resources("program-folder");
+    const std::string calibration = (resources.dir / "calib" / "stress_balance").string();
+    AppConfig config;
+
+    SECTION("nothing was saved or opened before") { CHECK(config.get_last_output_dir(calibration).empty()); }
+    SECTION("the last opened folder takes its place") {
+        config.update_skein_dir("/home/user/models");
+        config.update_skein_dir(calibration);
+        CHECK(config.get_last_dir() == "/home/user/models");
+        CHECK(config.get_last_output_dir(calibration) == "/home/user/models");
+    }
+    SECTION("folders an earlier version has stored do not count") {
+        config.set("recent", "last_opened_folder", calibration);
+        config.set("app", "last_export_path", (resources.dir / "bin" / ".." / "calib").string());
+        CHECK(config.get_last_output_dir(calibration).empty());
+        CHECK(config.get_last_output_dir("/home/user/models") == "/home/user/models");
+    }
+    SECTION("folders with a similar name stay") {
+        const std::string similar = resources.dir.string() + "-mine", parent = resources.dir.parent_path().string();
+        CHECK(config.get_last_output_dir(similar) == similar);
+        CHECK(config.get_last_output_dir(parent) == parent);
+    }
 }
