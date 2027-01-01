@@ -10,6 +10,7 @@ ARM = 6.3                                                 # so weit laufen die B
 BEINE, TEILUNG, BEIN, DECK, DICK = 5, 28.5, 7.12, 4., .9  # Leiste: Beine, Abstand, Beinhoehe, Deckhoehe, Dicke
 FUSS, ZUNGE, BREIT, SPALT = 1.6, 7.4, 6., 1.2             # Spaltpaar: Fusshoehe, Zungenhoehe, Breite, Abstand
 LANG, HOCH = 45., 6.                                      # Keil, 0,5 bis 3,5 mm dick
+LUECKEN = [(4 + 6.3*i, 8.25 + 6.3*i) for i in range(7)]    # mm ab Spitze
 RAND = 4.5                                                # Mitte der ersten Leiste ab Vorderkante der Leisten
 def quader(x0, x1, y0, y1, z0, z1): return M.cube((x1 - x0, y1 - y0, z1 - z0)).translate((x0, y0, z0))
 def huelle(*flaechen): return M.hull_points(np.array([(x, y, z) for x0, x1, yb, z in flaechen for x in (x0, x1) for y in (-yb/2, yb/2)], float))
@@ -36,6 +37,10 @@ def keil():
     k = M.extrude(CS([[(0, 0), (LANG + 5, 0), (LANG + 5, .5 + LANG/15), (LANG, .5 + LANG/15), (0, .5)]]), HOCH)
     for i in range(1, 6):                                 # Strich alle 0,5 mm Dicke, breit bei 1, 2, 3 mm
         x = 7.5*i; w = .8 if i % 2 else .4; k -= quader(x - w, x + w, -1, 6, HOCH - .6, HOCH + 1)
+    # Nur 40 % der Unterseite liegen auf, damit er sich leicht loest: Rillen mit 45-Grad-Dach, also ohne Bruecken
+    for x0, x1 in LUECKEN:
+        r, h = CS([[(x0, -1), (x1, -1), (x1, .25), ((x0 + x1)/2, .25 + (x1 - x0)/2), (x0, .25)]]), 8.
+        k -= M.extrude(r, h).rotate((90, 0, 0)).translate((0, h - 1, 0))
     return k
 def teile():
     x = (BEINE - 1)*TEILUNG + DICK/2 + ARM + 2
