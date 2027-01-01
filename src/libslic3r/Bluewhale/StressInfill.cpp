@@ -206,7 +206,7 @@ void relieve_infill(PrintObject &object)
         return;
     const double risk = highest_wall_risk(before, before, canceled),
                  relieved_risk = highest_wall_risk(make_stress_input(object, CHECK_CELL), before, canceled);
-    BOOST_LOG_TRIVIAL(warning) << "Stress relieved infill: highest risk of the walls " << risk << " -> " << relieved_risk;
+    BOOST_LOG_TRIVIAL(info) << "Stress relieved infill: highest risk of the walls " << risk << " -> " << relieved_risk;
     if (relieved_risk > risk * (1. - WORTH)) {
         size_t i = 0;
         for (Layer *layer : object.layers())

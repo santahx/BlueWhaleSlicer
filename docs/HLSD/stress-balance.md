@@ -21,9 +21,12 @@ OrcaSlicer's own files only contain short calls, marked `BlueWhale`.
 1. **Model** (`StressModel`). The sliced walls and infill are filled into a 6 mm voxel grid. A heat column in Z gives
    the weld quality of each layer; a finite element model that activates layer after layer gives the tension. Their
    quotient is the crack risk. It is a port of `bluewhale/modell/spannung.py`, which remains the reference.
-2. **Infill** (`StressInfill`, end of `PrintObject::prepare_infill`). Walls above the threshold get a gap to the sparse
-   infill. Cutting the region instead of the lines makes this independent of the pattern. Going down from a solid layer,
-   the gap opens at 45 degrees at most, so solid layers stay supported.
+2. **Infill** (`StressInfill`, end of `PrintObject::prepare_infill`). Around places above the threshold the walls get a
+   gap to the sparse infill, over the whole height: gaps at single spots do nothing, because the infill around them takes
+   over the pull. Cutting the region instead of the lines makes this independent of the pattern. Going down from a solid
+   layer, the gap opens at 45 degrees at most, so solid layers stay supported. The model then runs with and without the
+   gap in 2 mm cells, which can tell a wall from the infill behind it, and the gap is dropped if the walls do not gain.
+   Step 3 does not count on the gap.
 3. **Settings** (`StressBalance`). A formula fitted to the model chooses the smallest change of fan, nozzle and bed
    temperature that reaches the target risk.
 4. **G-code** (`GCode::process_layers`, after the cooling buffer). The stage rewrites finished layers: it caps the part

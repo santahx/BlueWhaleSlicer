@@ -9,6 +9,8 @@ namespace Slic3r { namespace GUI { namespace Bluewhale {
 wxString brand(const wxString &text);
 
 // Says what this program is derived from, as the AGPL asks of modified versions.
+// Translation of a sentence that is about OrcaSlicer, with that name kept.
+wxString about_orca(const char *text);
 wxString origin_notice();
 
 }}} // namespace Slic3r::GUI::Bluewhale

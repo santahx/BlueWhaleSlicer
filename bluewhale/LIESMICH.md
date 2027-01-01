@@ -6,7 +6,7 @@ OrcaSlicer, Bambu Studio, PrusaSlicer und Slic3r bleiben als Urheber genannt; di
 
 ## Was dazugekommen ist
 
-- **Prozess, Reiter Festigkeit, Spannungsausgleich:** wählt Lüfter, Düse und Bett je Teil. Nur für PETG.
+- **Prozess, Reiter Struktur (Strength), Spannungsausgleich:** wählt Lüfter, Düse und Bett je Teil. Nur für PETG.
 - **Ebenda, Entlastende Füllung:** hält jedes Füllmuster von stark gezogenen Wänden fern.
 - **Kalibrierung, Spannungskalibrierung:** Spannungsstreifen drucken, Spalt mit dem Messkeil ablesen, Wert übernehmen.
   Dazu wahlweise eine Bruchprobe mit der Küchenwaage.
@@ -21,7 +21,7 @@ Alles ist ab Werk ausgeschaltet. Die Wirkung ist gerechnet, nicht gemessen. Gena
     bluewhale/docker/bws.sh configure
     bluewhale/docker/bws.sh build OrcaSlicer fff_print_tests
     bluewhale/docker/bws.sh test -R StressBalance
-    bluewhale/docker/bws.sh paket       # fertiges Programm als Archiv
+    bluewhale/docker/bws.sh paket       # fertiges Programm als AppImage
 
 Der Bauordner bleibt erhalten (`BWS_CACHE`, sonst `~/.cache/bluewhale-build`). Danach wird nur Geändertes übersetzt.
 
@@ -35,4 +35,5 @@ Orcas Dateien sind mit `BlueWhale` markiert.
 
 ## Aussehen
 
-`branding/logo.py` zeichnet die Logos, `branding/marke.py` färbt eine Kopie der Orca-Symbole beim Bauen blau.
+`branding/logo.py` zeichnet die Logos, `branding/marke.py` legt beim Bauen eine Kopie von
+`resources/` an: eigene Logos, Blau statt Grün, Wal statt Orca in den Hinweissymbolen, Programmname in den Webseiten.

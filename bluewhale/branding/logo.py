@@ -91,6 +91,22 @@ def main():
     gross.save(ZIEL / "OrcaSlicer-mac_256px.ico", sizes=[(256, 256)])
     png(1024).save(ZIEL / "OrcaSlicer.icns")
 
+    # Gruene Bilder der Start- und Einrichtungsseiten: Gruenanteil je Bildpunkt durch Blau ersetzen.
+    orca = HIER.parents[1] / "resources/web"
+    for rel in ("homepage/img/i4.png", "homepage/img/i5.png", "guide/11/earth.png", "guide/11/tip.png", "model/img/null.png", "model/img/null2.png"):
+        bild = Image.open(orca / rel).convert("RGBA"); punkte = bild.load()
+        for x in range(bild.width):
+            for y in range(bild.height):
+                r, g, b, a = punkte[x, y]; anteil = (g - r) / 150
+                if anteil > .05: punkte[x, y] = (round(r + 31 * anteil), round(g - 35 * anteil), min(255, round(b + 47 * anteil)), a)
+        (HIER / "web" / rel).parent.mkdir(parents=True, exist_ok=True); bild.save(HIER / "web" / rel, optimize=True)
+    (HIER / "web/image").mkdir(exist_ok=True)
+    png(154).save(HIER / "web/image/logo.png"); png(406).save(HIER / "web/image/logo2.png")
+    # Orcas Symbol fuer das konzentrische Muster zeigt einen Orca, hier sind es Ringe.
+    ringe = "".join(f'<rect x="{1.5 + i}" y="{1.5 + i}" width="{21 - 2 * i}" height="{21 - 2 * i}" rx="{max(2, 6 - i / 2)}" fill="none" '
+                    f'stroke="{GRAU if i == 0 else AKZENT}" stroke-linejoin="round"/>' for i in (0, 3, 6, 9))
+    schreib("param_concentric.svg", svg(24, 24, ringe))
+
 
 if __name__ == "__main__":
     main()
