@@ -10,8 +10,8 @@ Everything is in folders of its own so that a new OrcaSlicer version can be merg
 
 | Folder | Content |
 | --- | --- |
-| `src/libslic3r/Bluewhale/` | model, infill relief, G-code stage, options |
-| `src/slic3r/GUI/Bluewhale/` | calibration dialog, program name |
+| `src/libslic3r/Bluewhale/` | model, infill relief, G-code stage, places at risk, options |
+| `src/slic3r/GUI/Bluewhale/` | calibration dialog, line type in the preview, program name |
 | `bluewhale/` | build container, Python reference model, test part, logos, update script |
 
 OrcaSlicer's own files only contain short calls, marked `BlueWhale`.
@@ -32,6 +32,20 @@ OrcaSlicer's own files only contain short calls, marked `BlueWhale`.
 4. **G-code** (`GCode::process_layers`, after the cooling buffer). The stage rewrites finished layers: it caps the part
    fan outside overhangs and bridges and sets the temperatures. Running after the cooling buffer is what lets it see the
    fan values that would be printed.
+
+## Stress risk in the preview
+
+The preview shows the places of the outer wall at risk as the line type "Stress risk", directly below the outer wall. They
+are no extrusion role: the G-code and the slicer's statistics know only the outer wall.
+
+- `StressRisk` belongs to the `GCodeProcessorResult`, so it survives when a post-processing script changes the file and the
+  moves are read again. A G-code file that was opened on its own has none, and the line type is missing.
+- A place is at risk from the target risk on (`stress_balance_target`), with the balance on or off. The risk holds for
+  the printed values: nozzle temperature at the place, mean fan over all outer walls (the pull comes from the layers
+  above), and the bed.
+- PETG only, like the balance. Without places at risk the line type shows 0.
+- `libvgcode::convert()` divides moves at the border and hands their time out by length. Time and filament of the
+  pieces are taken off the outer wall, so the totals stay the same. The legend shows only their percentage of the time.
 
 ## Calibration
 

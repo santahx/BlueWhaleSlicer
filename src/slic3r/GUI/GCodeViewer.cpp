@@ -1,6 +1,7 @@
 #include "libslic3r/libslic3r.h"
 #include "GCodeViewer.hpp"
 
+#include "libslic3r/Bluewhale/StressRisk.hpp"
 #include "libslic3r/BuildVolume.hpp"
 #include "libslic3r/Print.hpp"
 #include "libslic3r/Geometry.hpp"
@@ -420,6 +421,8 @@ static std::string to_string(libvgcode::EGCodeExtrusionRole role)
     case libvgcode::EGCodeExtrusionRole::Brim:                     { return _u8L("Brim"); }
     case libvgcode::EGCodeExtrusionRole::SupportTransition:        { return _u8L("Support transition"); }
     case libvgcode::EGCodeExtrusionRole::Mixed:                    { return _u8L("Mixed"); }
+    // TRN Places of the outer wall where the print may crack along a layer line, shown as a line type of its own.
+    case libvgcode::EGCodeExtrusionRole::StressRisk:               { return _u8L("Stress risk"); } // BlueWhale
     default:                                                       { return _u8L("Unknown"); }
     }
 }
@@ -1685,7 +1688,8 @@ void GCodeViewer::load_as_gcode(const GCodeProcessorResult& gcode_result, const 
             libvgcode::EGCodeExtrusionRole::WipeTower,
             // ORCA
             libvgcode::EGCodeExtrusionRole::BottomSurface, libvgcode::EGCodeExtrusionRole::InternalBridgeInfill, libvgcode::EGCodeExtrusionRole::Brim,
-            libvgcode::EGCodeExtrusionRole::SupportTransition, libvgcode::EGCodeExtrusionRole::Mixed
+            libvgcode::EGCodeExtrusionRole::SupportTransition, libvgcode::EGCodeExtrusionRole::Mixed,
+            libvgcode::EGCodeExtrusionRole::StressRisk // BlueWhale
             });
     m_paths_bounding_box = BoundingBoxf3(libvgcode::convert(bbox[0]).cast<double>(), libvgcode::convert(bbox[1]).cast<double>());
     m_max_bounding_box = m_paths_bounding_box;
@@ -1838,6 +1842,7 @@ void GCodeViewer::load_as_gcode(const GCodeProcessorResult& gcode_result, const 
     }
 
     m_print_statistics = gcode_result.print_statistics;
+    m_stress_risk_share = gcode_result.stress_risk ? std::make_optional(gcode_result.stress_risk->share_of_outer_wall(gcode_result.moves)) : std::nullopt; // BlueWhale
 
     PrintEstimatedStatistics::ETimeMode time_mode = convert(m_viewer.get_time_mode());
     if (m_viewer.get_time_mode() != libvgcode::ETimeMode::Normal) {
@@ -1953,6 +1958,7 @@ void GCodeViewer::reset()
         move_type_times.fill(0.0f);
     m_move_type_distances.fill(0.0f);
     m_print_statistics.reset();
+    m_stress_risk_share.reset(); // BlueWhale
     m_custom_gcode_per_print_z = std::vector<CustomGCode::Item>();
     m_plate_mass = {};
     m_object_masses.clear();
@@ -4350,6 +4356,20 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
         return std::make_pair(time, total_estimated_time > 0.0f ? time / total_estimated_time : 0.0f);
     };
 
+    // BlueWhale: the stress risk stands right below the outer wall, also where it is zero
+    auto legend_roles = [this]() {
+        using Role = libvgcode::EGCodeExtrusionRole;
+        std::vector<Role> roles = m_viewer.get_extrusion_roles();
+        roles.erase(std::remove(roles.begin(), roles.end(), Role::StressRisk), roles.end());
+        if (m_stress_risk_share) {
+            auto wall = std::find(roles.begin(), roles.end(), Role::ExternalPerimeter);
+            if (wall == roles.end()) // all of it is at risk
+                wall = roles.insert(std::find_if(roles.begin(), roles.end(), [](Role role) { return role > Role::ExternalPerimeter; }), Role::ExternalPerimeter);
+            roles.insert(wall + 1, Role::StressRisk);
+        }
+        return roles;
+    };
+
     auto travel_time_and_percent = [this, total_estimated_time]() {
         const float time = m_viewer.get_travels_estimated_time();
         return std::make_pair(time, total_estimated_time > 0.0f ? time / total_estimated_time : 0.0f);
@@ -4578,11 +4598,12 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     {
         // calculate offsets to align time/percentage data
         char buffer[64];
-        const std::vector<libvgcode::EGCodeExtrusionRole>& roles = m_viewer.get_extrusion_roles();
+        const std::vector<libvgcode::EGCodeExtrusionRole> roles = legend_roles();
         for (libvgcode::EGCodeExtrusionRole role : roles) {
             assert(static_cast<size_t>(role) < libvgcode::GCODE_EXTRUSION_ROLES_COUNT);
             if (static_cast<size_t>(role) < libvgcode::GCODE_EXTRUSION_ROLES_COUNT) {
-                labels.push_back(_u8L(ExtrusionEntity::role_to_string(convert(role))));
+                const bool stress_risk = role == libvgcode::EGCodeExtrusionRole::StressRisk; // BlueWhale
+                labels.push_back(stress_risk ? to_string(role) : _u8L(ExtrusionEntity::role_to_string(convert(role))));
                 auto [time, percent] = role_time_and_percent(role);
                 times.push_back((time > 0.0f) ? short_time(get_time_dhms(time)) : "");
                 if (percent == 0) // ORCA remove % symbol from rows
@@ -4591,7 +4612,19 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
                     percent > 0.001 ? ::sprintf(buffer, "%.1f", percent * 100) : ::sprintf(buffer, "<0.1");
                 percents.push_back(buffer);
 
+                // BlueWhale: of the outer wall at risk only the percentage is shown; the rest is taken off the outer wall
+                if (stress_risk) {
+                    times.back().clear();
+                    used_filaments_length.emplace_back();
+                    used_filaments_weight.emplace_back();
+                    continue;
+                }
+
                 auto [model_used_filament_m, model_used_filament_g] = used_filament_per_role(convert(role));
+                if (role == libvgcode::EGCodeExtrusionRole::ExternalPerimeter && m_stress_risk_share) { // BlueWhale
+                    model_used_filament_m *= 1. - *m_stress_risk_share;
+                    model_used_filament_g *= 1. - *m_stress_risk_share;
+                }
                 ::sprintf(buffer, imperial_units ? "%.2fin" : "%.2fm", model_used_filament_m); // ORCA dont use spacing between value and unit
                 used_filaments_length.push_back(buffer);
                 used_filaments_weight.push_back(format_compact_weight(model_used_filament_g, imperial_units));
@@ -4810,7 +4843,7 @@ void GCodeViewer::render_legend(float &legend_height, int canvas_width, int canv
     {
     case libvgcode::EViewType::FeatureType:
     {
-        auto roles = m_viewer.get_extrusion_roles();
+        auto roles = legend_roles();
         for (size_t i = 0; i < roles.size(); ++i) {
             libvgcode::EGCodeExtrusionRole role = roles[i];
             if (role >= libvgcode::EGCodeExtrusionRole::COUNT)

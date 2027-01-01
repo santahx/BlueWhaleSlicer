@@ -3097,6 +3097,11 @@ void GCode::do_export(Print* print, const char* path, GCodeProcessorResult* resu
         }
     }
     if (result != nullptr) {
+        // BlueWhale: only for the preview
+        if (m_stress_risk) {
+            m_stress_risk->read_fan(m_processor.get_result().moves);
+            m_processor.result().stress_risk = m_stress_risk;
+        }
         *result = std::move(m_processor.extract_result());
         // set the filename to the correct value
         result->filename = path;
@@ -3744,9 +3749,10 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
     m_pa_processor = std::make_unique<AdaptivePAProcessor>(*this);
 
     // BlueWhale
-    m_stress_balance = Bluewhale::StressBalance::create(print,
-        print.config().nozzle_temperature.get_at(get_filament_config_index((int) initial_extruder_id)),
-        get_bed_temperature(initial_extruder_id, false, print.config().curr_bed_type));
+    const double stress_nozzle = print.config().nozzle_temperature.get_at(get_filament_config_index((int) initial_extruder_id));
+    const double stress_bed    = get_bed_temperature(initial_extruder_id, false, print.config().curr_bed_type);
+    m_stress_balance = Bluewhale::StressBalance::create(print, stress_nozzle, stress_bed);
+    m_stress_risk    = Bluewhale::StressRisk::create(print, m_stress_balance.get(), stress_nozzle, stress_bed);
 
     // Update output variables after the extruders were initialized.
     m_placeholder_parser_integration.init(m_writer);

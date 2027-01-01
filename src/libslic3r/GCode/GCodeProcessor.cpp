@@ -2709,6 +2709,7 @@ void GCodeProcessorResult::reset() {
 
     // moves and lines_ends grow with the print: free them, as no reset result reuses the capacity.
     clear_and_shrink(moves);
+    stress_risk.reset();
     plate_mass = {};
     object_masses.clear();
     body_masses.clear();

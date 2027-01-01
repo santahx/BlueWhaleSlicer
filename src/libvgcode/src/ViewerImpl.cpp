@@ -334,6 +334,7 @@ static const std::array<Color, size_t(EGCodeExtrusionRole::COUNT)> DEFAULT_EXTRU
     {  47, 110, 190 }, // Brim
     {  20, 110,  74 }, // SupportTransition
     { 128, 128, 128 }, // Mixed
+    { 214,   0,  28 }, // StressRisk
 } };
 
 static const std::array<Color, size_t(EOptionType::COUNT)> DEFAULT_OPTIONS_COLORS{ {

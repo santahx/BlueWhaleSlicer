@@ -91,6 +91,8 @@ set(lisbslic3r_sources
     Bluewhale/StressModel.hpp
     Bluewhale/StressOptions.cpp
     Bluewhale/StressOptions.hpp
+    Bluewhale/StressRisk.cpp
+    Bluewhale/StressRisk.hpp
     BoundingBox.cpp
     BoundingBox.hpp
     BridgeDetector.cpp

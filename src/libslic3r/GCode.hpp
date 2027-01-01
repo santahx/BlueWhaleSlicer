@@ -13,6 +13,7 @@
 #include "PlaceholderParser.hpp"
 #include "PrintConfig.hpp"
 #include "Bluewhale/StressBalance.hpp"
+#include "Bluewhale/StressRisk.hpp"
 #include "GCode/AvoidCrossingPerimeters.hpp"
 #include "GCode/CoolingBuffer.hpp"
 #include "GCode/ExclusionVolumeTravelAvoidance.hpp"
@@ -894,6 +895,7 @@ protected:
     
     std::unique_ptr<AdaptivePAProcessor>      m_pa_processor;
     std::unique_ptr<Bluewhale::StressBalance> m_stress_balance; // BlueWhale
+    std::shared_ptr<Bluewhale::StressRisk>    m_stress_risk;    // BlueWhale
 
     // IMEX: active parallel mode name ("primary", "copy", "iq-copy", etc.).
     // Set at the start of export. Empty string means non-IMEX or not yet set.

@@ -37,6 +37,8 @@
 
 namespace Slic3r {
 
+namespace Bluewhale { class StressRisk; } // BlueWhale
+
 class Print;
 
 // For a filament whose density is not set, in g/cm³.
@@ -332,6 +334,8 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
         std::string filename;
         unsigned int id;
         std::vector<MoveVertex> moves;
+        // BlueWhale: what the stress model says about the outer walls; null if it does not apply
+        std::shared_ptr<const Bluewhale::StressRisk> stress_risk;
         ObjectMass plate_mass;
         // One per object instance, and one per connected body of the instances of several, when the sliced objects were at hand.
         std::vector<ObjectMass> object_masses;
@@ -437,6 +441,7 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
             filename = std::forward<Other>(other).filename;
             id = std::forward<Other>(other).id;
             moves = std::forward<Other>(other).moves;
+            stress_risk = std::forward<Other>(other).stress_risk;
             plate_mass = std::forward<Other>(other).plate_mass;
             object_masses = std::forward<Other>(other).object_masses;
             body_masses = std::forward<Other>(other).body_masses;

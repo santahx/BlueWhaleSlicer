@@ -79,6 +79,43 @@ StressSettings choose_settings(double risk, double preset_fan, const StressLimit
     return best_effort < std::numeric_limits<double>::max() ? best : strongest;
 }
 
+StressLimits stress_limits(const PrintConfig &cfg, double bed_temperature)
+{
+    StressLimits l;
+    l.target         = cfg.stress_balance_target.value / 100.;
+    l.room           = cfg.stress_balance_room_temperature.value;
+    l.bed            = bed_temperature;
+    l.tension_effect = cfg.stress_balance_tension_effect.value / 100.;
+    l.fan_effect     = cfg.stress_balance_fan_effect.value / 100.;
+    l.nozzle_effect  = cfg.stress_balance_nozzle_effect.value / 100.;
+    return l;
+}
+
+std::vector<StressPart> stress_parts(const Print &print, double nozzle_temperature)
+{
+    StressConditions reference;
+    reference.nozzle = nozzle_temperature;
+    std::vector<StressPart> out;
+    for (const PrintObject *object : print.objects()) {
+        const PrintObject *source = object->layers().empty() && object->get_shared_object() ? object->get_shared_object() : object;
+        if (source->layers().empty())
+            continue;
+        StressPart part;
+        part.field = compute_stress(make_stress_input(*source), reference, [&print]() { if (print.canceled()) throw CanceledException(); });
+        part.field.scale(print.config().stress_balance_risk_scale.value / 100.);
+        part.z0    = source->layers().front()->print_z - source->layers().front()->height;
+        for (const Layer *layer : source->layers())
+            if (!layer->lslices.empty()) {
+                const BoundingBox slices = get_extents(layer->lslices);
+                part.box.merge(BoundingBoxf(unscale(slices.min), unscale(slices.max)));
+            }
+        for (const PrintInstance &instance : object->instances())
+            part.shifts.push_back(unscale(instance.shift_without_plate_offset()));
+        out.push_back(std::move(part));
+    }
+    return out;
+}
+
 std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double nozzle_temperature, double bed_temperature)
 {
     const PrintConfig &cfg         = print.config();
@@ -123,36 +160,19 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
     }
 
     StressLimits &l = out->m_limits;
-    l.target        = cfg.stress_balance_target.value / 100.;
-    l.room          = cfg.stress_balance_room_temperature.value;
-    l.bed           = bed_temperature;
+    l               = stress_limits(cfg, bed_temperature);
     l.min_fan       = cfg.stress_balance_min_fan.value / 100.;
     l.max_nozzle    = out->m_change_nozzle ? cfg.stress_balance_max_nozzle.value : 0.;
     l.max_nozzle    = std::max(0., std::min(l.max_nozzle, out->m_max_nozzle_temperature - nozzle_temperature));
     l.max_bed       = cfg.stress_balance_max_bed.value;
-    l.tension_effect = cfg.stress_balance_tension_effect.value / 100.;
-    l.fan_effect    = cfg.stress_balance_fan_effect.value / 100.;
-    l.nozzle_effect = cfg.stress_balance_nozzle_effect.value / 100.;
     out->m_strength     = cfg.stress_balance_strength.value / 100.;
     out->m_max_slowdown = cfg.stress_balance_slowdown.value / 100.;
     out->m_corner_flow  = cfg.use_relative_e_distances.value ? cfg.stress_balance_corner_flow.value / 100. : 0.;
     out->m_aux_fan_off  = cfg.stress_balance_aux_fan_off.value;
 
-    StressConditions reference;
-    reference.nozzle = nozzle_temperature;
-    for (const PrintObject *object : print.objects()) {
-        const PrintObject *source = object->layers().empty() && object->get_shared_object() ? object->get_shared_object() : object;
-        if (source->layers().empty())
-            continue;
-        Part part;
-        part.field = compute_stress(make_stress_input(*source), reference, [&print]() { if (print.canceled()) throw CanceledException(); });
-        part.field.scale(cfg.stress_balance_risk_scale.value / 100.);
-        part.z0    = source->layers().front()->print_z - source->layers().front()->height;
-        for (const PrintInstance &instance : object->instances())
-            part.shifts.push_back(unscale(instance.shift_without_plate_offset()));
+    out->m_parts = stress_parts(print, nozzle_temperature);
+    for (const StressPart &part : out->m_parts)
         out->m_risk = std::max(out->m_risk, part.field.max_risk);
-        out->m_parts.push_back(std::move(part));
-    }
 
     StressSettings s = choose_settings(out->m_risk, preset_fan, l);
     const double base = std::min(preset_fan, 1.);
@@ -173,7 +193,7 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
 double StressBalance::slowdown(double x, double y, double z) const
 {
     double out = 0.;
-    for (const Part &part : m_parts)
+    for (const StressPart &part : m_parts)
         for (const Vec2d &shift : part.shifts) {
             const StressField &f  = part.field;
             const double       px = x - shift.x(), py = y - shift.y(), pz = z - part.z0;
@@ -195,7 +215,7 @@ double StressBalance::slowdown(double x, double y, double z) const
 
 bool StressBalance::overloaded(double x, double y, double z) const
 {
-    for (const Part &part : m_parts)
+    for (const StressPart &part : m_parts)
         for (const Vec2d &shift : part.shifts) {
             const double px = x - shift.x() - part.field.x0, py = y - shift.y() - part.field.y0;
             if (px >= 0. && py >= 0. && px <= part.field.size[0] * part.field.cell && py <= part.field.size[1] * part.field.cell &&
@@ -211,7 +231,7 @@ double StressBalance::nozzle_offset(double z) const
         return 0.;
     // Only as warm as this height needs; the neighbours count too, because the nozzle takes time to follow.
     double risk = 0.;
-    for (const Part &part : m_parts)
+    for (const StressPart &part : m_parts)
         for (double d : {-part.field.cell, 0., part.field.cell})
             risk = std::max(risk, part.field.layer_risk_at(z - part.z0 + d));
     StressSettings s = m_settings;

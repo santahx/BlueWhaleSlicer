@@ -163,6 +163,8 @@ enum class EGCodeExtrusionRole : uint8_t
       Brim,
       SupportTransition,
       Mixed,
+      // BlueWhale: outer wall that the stress model finds at risk
+      StressRisk,
     COUNT
 };
 

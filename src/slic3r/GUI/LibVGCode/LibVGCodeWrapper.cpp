@@ -18,6 +18,8 @@
 #include "libslic3r/libslic3r.h"
 #include "LibVGCodeWrapper.hpp"
 #include "slic3r/GUI/3DScene.hpp"
+#include "slic3r/GUI/Bluewhale/StressPreview.hpp"
+#include "libslic3r/Bluewhale/StressRisk.hpp"
 
 #include <limits>
 #include "libslic3r/Print.hpp"
@@ -123,6 +125,7 @@ Slic3r::ExtrusionRole convert(EGCodeExtrusionRole role)
     case EGCodeExtrusionRole::Brim:                     { return Slic3r::ExtrusionRole::erBrim; }
     case EGCodeExtrusionRole::SupportTransition:        { return Slic3r::ExtrusionRole::erSupportTransition; }
     case EGCodeExtrusionRole::Mixed:                    { return Slic3r::ExtrusionRole::erMixed; }
+    case EGCodeExtrusionRole::StressRisk:               { return Slic3r::ExtrusionRole::erExternalPerimeter; } // BlueWhale
     default:                                            { return Slic3r::ExtrusionRole::erNone; }
     }
 }
@@ -280,7 +283,8 @@ GCodeInputData convert(const Slic3r::GCodeProcessorResult& result, const std::ve
                 ++ layer_id;
             src_layer_id = curr.layer_id;
         }
-        if (starts_path(prev, curr, i == 1)) {
+        const bool opened = starts_path(prev, curr, i == 1);
+        if (opened) {
             // to allow libvgcode to properly detect the start/end of a path we need to add a 'phantom' vertex
             // equal to the current one with the exception of the position, which should match the previous move position,
             // and the times, which are set to zero
@@ -323,8 +327,13 @@ GCodeInputData convert(const Slic3r::GCodeProcessorResult& result, const std::ve
             /* ORCA: Add Jerk visualization support */ curr.jerk };
 #endif // VGCODE_ENABLE_COG_AND_TOOL_MARKERS
         ret.vertices.emplace_back(vertex);
+        // BlueWhale
+        if (result.stress_risk && curr_type == EMoveType::Extrude && curr.extrusion_role == Slic3r::erExternalPerimeter)
+            Slic3r::Bluewhale::split_stress_risk(ret.vertices, result.stress_risk->pieces(prev, curr), opened);
     }
-    assert(ret.vertices.size() == vertices_count);
+    if (result.stress_risk) // BlueWhale
+        Slic3r::Bluewhale::share_stress_risk_times(ret.vertices);
+    assert(result.stress_risk || ret.vertices.size() == vertices_count);
     // A no-op when the count above is exact; restores the exact fit if the count ever drifts.
     ret.vertices.shrink_to_fit();
 

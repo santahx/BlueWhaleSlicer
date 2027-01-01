@@ -3,6 +3,9 @@
 #include "StressCalibration.hpp"
 #include "StressModel.hpp"
 
+#include "libslic3r/BoundingBox.hpp"
+#include "libslic3r/Point.hpp"
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -34,6 +37,20 @@ struct StressLimits
     double nozzle_effect = 1.;
 };
 
+// The part of the formula the user can set; the limits of nozzle and fan follow in StressBalance.
+StressLimits stress_limits(const PrintConfig &config, double bed_temperature);
+
+// The model of one object and where its copies stand.
+struct StressPart
+{
+    StressField        field;
+    double             z0 = 0.;
+    BoundingBoxf       box;    // of the slices, mm; the grid of the field reaches further
+    std::vector<Vec2d> shifts; // of the instances, mm
+};
+// Runs the model for every object at the reference conditions.
+std::vector<StressPart> stress_parts(const Print &print, double nozzle_temperature);
+
 // The stress formula: factor on the risk at the reference conditions (room 24, bed 80, fan 30 %).
 // Fitted to simulations of six parts (bluewhale/modell), for PETG.
 double stress_factor(const StressSettings &settings, const StressLimits &limits);
@@ -53,21 +70,16 @@ public:
     const StressSettings &settings() const { return m_settings; }
     double                risk_before() const { return m_risk; }
     double                risk_after() const { return m_risk_after; }
+    const std::vector<StressPart> &parts() const { return m_parts; }
 
 private:
-    struct Part
-    {
-        StressField        field;
-        double             z0 = 0.;
-        std::vector<Vec2d> shifts; // of the instances, mm
-    };
     // Slowdown 0..1 and overload 0/1 at a position in G-code coordinates
     double slowdown(double x, double y, double z) const;
     bool   overloaded(double x, double y, double z) const;
     double nozzle_offset(double z) const;
     double fan_limit(double z) const;
 
-    std::vector<Part>   m_parts;
+    std::vector<StressPart> m_parts;
     StressLimits        m_limits;
     StressSettings      m_settings;
     double              m_strength      = 1.;

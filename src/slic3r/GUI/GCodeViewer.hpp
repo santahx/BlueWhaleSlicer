@@ -9,6 +9,7 @@
 #include "I18N.hpp"
 
 #include <algorithm>
+#include <optional>
 #include <boost/iostreams/device/mapped_file.hpp>
 
 #include "LibVGCode/LibVGCodeWrapper.hpp"
@@ -356,6 +357,7 @@ private:
 
     float m_legend_height;
     PrintEstimatedStatistics m_print_statistics;
+    std::optional<double> m_stress_risk_share; // BlueWhale: 0..1 of the outer wall, if the model applies
     std::array<float, 2> m_detected_point_sizes = { 0.0f, 0.0f };
     GCodeProcessorResult::SettingsIds m_settings_ids;
 

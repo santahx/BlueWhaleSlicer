@@ -38621,6 +38621,11 @@ msgid "Stress balancing"
 msgstr "Spannungsausgleich"
 
 # AI Translated
+#. TRN Places of the outer wall where the print may crack along a layer line, shown as a line type of its own.
+msgid "Stress risk"
+msgstr "Spannungsrisiko"
+
+# AI Translated
 msgid "Stress calibration"
 msgstr "Spannungskalibrierung"
 
