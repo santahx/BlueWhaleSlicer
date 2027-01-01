@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Baut BlueWhaleSlicer im Container. Nur Geaendertes wird neu uebersetzt:
 #   ninja mit festem Bauordner + ccache + vorkompilierte Header + mold als schneller Linker.
-# Aufruf:  bws.sh image | deps | configure | build [ziel ...] | test [ctest-args] | paket | run <befehl ...>
+# Aufruf:  bws.sh image | deps | tbb | configure | build [ziel ...] | test [ctest-args] | paket | run <befehl ...>
 # BWS_CACHE (Bauordner), BWS_JOBS (Kerne) koennen gesetzt werden.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -24,6 +24,12 @@ case "${1:-}" in
   image) docker build "${NET[@]}" -t "$IMG" -f "$REPO/bluewhale/docker/Dockerfile" "$REPO" ;;
   # GIT_DIR: der Bauordner liegt ausserhalb des Repositorys, sonst suchen die Patches am falschen Ort
   deps) inc bash -c "GIT_DIR=/kein-git cmake -S deps -B /cache/deps -G Ninja -DCMAKE_BUILD_TYPE=Release -DDEP_DOWNLOAD_DIR=/cache/dl && cmake --build /cache/deps -j${BWS_DEPS_PARALLEL:-2}" ;;
+  # TBB baut sich mit gcc-LTO; das kann nur gcc linken und es kostet bei jedem Linken Zeit. Hier einmal ohne.
+  tbb) inc bash -ec 'rm -rf /tmp/t; mkdir /tmp/t; cd /tmp/t; python3 -I -m zipfile -e /cache/dl/TBB/*.zip .; cd oneTBB-*
+         sed -i "s/-flto[a-z=-]*//g" cmake/compilers/GNU.cmake
+         cmake -S . -B b -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DTBB_TEST=OFF -DTBB_STRICT=OFF -DTBB_DISABLE_HWLOC_AUTOMATIC_SEARCH=ON \
+           -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_DEBUG_POSTFIX=_debug -DCMAKE_INSTALL_PREFIX=/cache/deps/OrcaSlicer_dep/usr/local
+         cmake --build b; cmake --install b' ;;
   configure) inc cmake -S . -B /cache/$APP "${ARGS[@]}" -DCMAKE_PREFIX_PATH=/cache/deps/OrcaSlicer_dep/usr/local -DSLIC3R_STATIC=1 -DSLIC3R_GTK=3 -DSLIC3R_PCH=ON -DBUILD_TESTS=ON ;;
   build) shift; t=(); for x in "$@"; do t+=(--target "$x"); done; inc cmake --build /cache/$APP -j"$JOBS" "${t[@]}" -- -k "${BWS_KEEP_GOING:-1}" ;;
   test) shift; inc ctest --test-dir /cache/$APP/tests --output-on-failure -j"$JOBS" "$@" ;;
