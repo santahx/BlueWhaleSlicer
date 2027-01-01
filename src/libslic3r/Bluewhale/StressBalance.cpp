@@ -58,17 +58,18 @@ double stress_factor(const StressSettings &s, const StressLimits &l)
 
 StressSettings choose_settings(double risk, double preset_fan, const StressLimits &l)
 {
-    // Effort: 5 % less fan = 2 deg C nozzle = 2.5 deg C bed; the last 10 % of the fan count double.
-    const double top = std::clamp(preset_fan, 0., REFERENCE_FAN), low = std::min(top, l.min_fan);
+    // Effort: 5 % less fan = 2 deg C nozzle = 2.5 deg C bed; the last 10 % of the fan count double. Above 30 %, PETG
+    // hardly needs the fan, so reducing it comes first.
+    const double top = std::clamp(preset_fan, 0., 1.), low = std::min(top, l.min_fan);
     StressSettings best, strongest;
     double         best_effort = std::numeric_limits<double>::max(), lowest = best_effort;
-    for (int f = 0; f <= 6; ++f) {
+    for (int f = 0; f <= 20; ++f) {
         const double fan = std::max(low, top - 0.05 * f);
         for (int t = 0; t <= int(l.max_nozzle); ++t)
             for (int b = 0; b <= int(l.max_bed); ++b) {
                 const StressSettings s{fan, double(t), double(b)};
                 const double value  = risk * stress_factor(s, l);
-                const double effort = (top - fan) * 5. + std::max(0., 0.1 - fan) * 5. + t / 8. + 0.1 * b;
+                const double effort = std::max(0., top - std::max(fan, REFERENCE_FAN)) + std::max(0., std::min(top, REFERENCE_FAN) - fan) * 5. + std::max(0., 0.1 - fan) * 5. + t / 8. + 0.1 * b;
                 if (value <= l.target && effort < best_effort - 1e-9)
                     best = s, best_effort = effort;
                 if (value < lowest - 1e-9)
@@ -156,12 +157,13 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
     }
 
     StressSettings s = choose_settings(out->m_risk, preset_fan, l);
-    const double base = std::min(preset_fan, REFERENCE_FAN);
+    const double base = std::min(preset_fan, 1.);
     s.fan    = std::clamp(base - (base - s.fan) * out->m_strength, std::min(base, l.min_fan), 1.);
     s.bed    = std::min(std::round(s.bed * out->m_strength), l.max_bed);
     s.nozzle = std::min(std::round(s.nozzle * out->m_strength), l.max_nozzle);
     out->m_settings   = s;
     out->m_risk_after = out->m_risk * stress_factor(s, l);
+    out->m_risk *= stress_factor({base, 0., 0.}, l); // with the values of the presets
     if (out->m_risk_after > l.target + 0.005)
         const_cast<Print&>(print).active_step_add_warning(PrintStateBase::WarningLevel::NON_CRITICAL,
             Slic3r::format(L("Stress balancing: the calculated crack risk falls from %1%%% to %2%%%, but stays above the target of %3%%%. "
