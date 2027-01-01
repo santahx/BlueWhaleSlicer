@@ -38772,21 +38772,20 @@ msgid "2. Enter the measured values"
 msgstr "2. Messwerte eintragen"
 
 # AI Translated
-msgid "Fan speed of strip 1"
-msgstr "Lüfter Leiste 1"
+msgid "Strip 1 (without formula)"
+msgstr "Leiste 1 (ohne Formel)"
 
 # AI Translated
-#, boost-format
-msgid "Strip %1% (fan %2%%%)"
-msgstr "Leiste %1% (Lüfter %2%%%)"
+msgid "Strip 3 (full strength)"
+msgstr "Leiste 3 (volle Stärke)"
 
 # AI Translated
-msgid "Fan on tension"
-msgstr "Lüfter auf die Spannung"
+msgid "Effect of the formula"
+msgstr "Wirkung der Formel"
 
 # AI Translated
-msgid "Write the result into the current process?"
-msgstr "Das Ergebnis in den aktuellen Prozess übernehmen?"
+msgid "Write the calibrated formula into the current process?"
+msgstr "Die kalibrierte Formel in den aktuellen Prozess übernehmen?"
 
 # AI Translated
 msgid "Measured fan effect on tension"
@@ -38810,8 +38809,8 @@ msgid "%1%: measured %2%%% of the calculated value (uncertainty about %3% points
 msgstr "%1%: gemessen %2%%% des berechneten Werts (Unsicherheit rund %3% Punkte), übernommen %4%%%\n"
 
 # AI Translated
-msgid "Crack risk"
-msgstr "Rissrisiko"
+msgid "Crack risk in the formula"
+msgstr "Rissrisiko in der Formel"
 
 # AI Translated
 #, boost-format
@@ -38849,12 +38848,12 @@ msgid "The measured values scatter a lot. Better repeat the test before you use 
 msgstr "Die Messwerte streuen stark. Wiederholen Sie die Probe besser, bevor Sie das Ergebnis verwenden."
 
 # AI Translated
-msgid "Three thin strips, each printed with its own fan speed, show how much the layers pull. The pair of tongues next to each strip shows when a layer line cracks. Use the filament and the process you want to calibrate."
-msgstr "Drei dünne Leisten, jede mit eigener Lüfterdrehzahl, zeigen, wie stark die Schichten ziehen. Das Zungenpaar neben jeder Leiste zeigt, ab wann eine Schichtlinie reißt. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren wollen."
+msgid "Calibrates the formula behind stress balancing. Strip 1 is printed without the formula, strip 2 with half and strip 3 with its full strength. The pair of tongues next to each strip shows when a layer line cracks. Use the filament and the process you want to calibrate."
+msgstr "Kalibriert die Formel hinter dem Spannungsausgleich. Leiste 1 wird ohne die Formel gedruckt, Leiste 2 mit halber und Leiste 3 mit voller Stärke. Das Zungenpaar neben jeder Leiste zeigt, ab wann eine Schichtlinie reißt. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren wollen."
 
 # AI Translated
-msgid "Fan speed of strip 3"
-msgstr "Lüfter Leiste 3"
+msgid "Strip 2 (half strength)"
+msgstr "Leiste 2 (halbe Stärke)"
 
 # AI Translated
 msgid "Let everything cool down. The number of notches tells the strip: one for strip 1. The wedge is 0.5 mm thick at its tip, and there is a mark every 0.5 mm, a wide one at 1, 2 and 3 mm."
@@ -38873,13 +38872,12 @@ msgid "Lift"
 msgstr "Anheben"
 
 # AI Translated
-#, no-c-format, no-boost-format
-msgid "The two fan speeds have to be at least 20% apart, the lower one first."
-msgstr "Die beiden Lüfterwerte müssen mindestens 20 % auseinanderliegen, der kleinere zuerst."
+msgid "The formula has too little room to act: the filament hardly uses the fan, or the lowest fan speed of stress balancing is too high."
+msgstr "Die Formel hat zu wenig Spielraum: Das Filament nutzt den Lüfter kaum, oder die niedrigste Lüfterdrehzahl des Spannungsausgleichs ist zu hoch."
 
 # AI Translated
-msgid "There are not enough values to evaluate. The lift of all three strips and at least one crack have to be measured, and the fan speeds have to be the ones that were printed."
-msgstr "Das sind zu wenige Werte zum Auswerten. Nötig sind das Anheben aller drei Leisten und mindestens ein Riss, und die Lüfterwerte müssen die gedruckten sein."
+msgid "There are not enough values to evaluate. The lift of all three strips and at least one crack have to be measured."
+msgstr "Das sind zu wenige Werte zum Auswerten. Nötig sind das Anheben aller drei Leisten und mindestens ein Riss."
 
 # AI Translated
 msgctxt "Stress calibration"

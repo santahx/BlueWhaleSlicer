@@ -35,8 +35,10 @@ OrcaSlicer's own files only contain short calls, marked `BlueWhale`.
 
 ## Calibration
 
-`Calib_Stress` prints one small part (`stress_short.stl`, about 20 minutes and 4 g). It contains three strips, each with a
-pair of tongues and its own fan speed (`STRESS_STRIPS`, 0, 30 and 60 %), and a measuring wedge.
+`Calib_Stress` prints one small part (`stress_short.stl`, about 20 minutes and 4 g). What varies is the strength of the
+formula: strip 1 is printed without it, strip 2 with half and strip 3 with its full strength for a part that would certainly
+crack. The limits of the process apply. Each strip has a pair of tongues, and there is a measuring wedge. Within one layer only
+the fan can follow the formula; nozzle and bed stay at the values of the presets.
 
 - **Strips: tension.** In the formula about 80 % of what the fan does is a change of tension. A strip stands on thin legs that
   hold it straight while printing; taken off, it bends by the tension inside. Pressing down one end lifts the other about
@@ -51,7 +53,7 @@ calculation (`weighted_effect`).
 The part cools differently from a large one. The readings are therefore compared with calculated values of the part itself
 (`bluewhale/modell/stress_reference.py`), which hold for the height and speed of the strips set in `Plater::calib_stress`.
 Simulated readings with errors of 0.1 mm at the strips, 0.05 mm at the tongues and 10 % scatter of the cracking give 8 points
-of uncertainty for the risk and 9 for the fan, in addition to the unknown error of the model.
+of uncertainty for the risk and 9 for the effect of the formula, in addition to the unknown error of the model.
 
 The level rests on a beam calculation with assumed material values; it is the least certain of the results. Not calibrated:
 the influence of fan and nozzle on the bond (three tongue pairs scatter too much for that), room and bed temperature, infill,

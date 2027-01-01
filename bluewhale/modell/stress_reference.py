@@ -48,7 +48,8 @@ def spalt(fan,duese=235.,schicht=18.,h=6.):
     q=S.waerme(L,24,80,.9e-3)[0][(z>1.6)&(z<2.3)].mean()
     return 1.2+2*2*h*h*S.ZMAX*q/(3*E0/1e6*.9)
 if __name__=='__main__':
-    F=(0,.3,.6);x=np.array(F)**.7-.3**.7
+    print('Leisten, Luefter 0 bis 100 % in Zehnteln:',np.round([leiste(.1*i) for i in range(11)],2))
+    F=(0,.5,1.);x=np.array(F)**.7-.3**.7
     for raum,kf in((24,75),(18,75),(30,75),(24,40),(24,120)):
         b=[leiste(f,raum,kf) for f in F];p=np.polyfit(x,b,1)
         print('Leisten: Raum',raum,'Luefterwirkung',kf,'mm',np.round(b,2),'bei 30 %%: %.2f, Steigung dazu: %.2f'%(p[1],p[0]/p[1]))
