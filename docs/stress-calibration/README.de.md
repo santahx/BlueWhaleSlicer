@@ -91,7 +91,7 @@ Das Fenster zeigt auch, wie stark die Wirkung ist, und fragt, bevor es etwas in 
 ## Andere Kunststoffe
 
 Die Treppe hat 14 Stufen und reicht damit auch für Kunststoffe, die sich viel stärker biegen, zum Beispiel Polypropylen. PETG
-braucht meist etwa die Hälfte. Bei anderen Kunststoffen als PETG sagt das Fenster nur, ob weniger Lüfter die Spannung senkt.
+braucht meist etwa die Hälfte. Bei anderen Kunststoffen als PETG sagt das Fenster nur, ob die Formel die Spannung senkt.
 Es ändert dann nichts, denn der Spannungsausgleich ist bisher nur für PETG gerechnet.
 
 Die Vergleichswerte stammen aus einer Simulation, nicht aus einer Messreihe. Wie das Ganze funktioniert, steht in

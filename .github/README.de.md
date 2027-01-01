@@ -39,7 +39,7 @@ Beides ist ab Werk aus. Solange es aus ist, kommt derselbe G-Code heraus wie bei
 
 ![Drei Leisten an einem Griff, dahinter die Messtreppe](../docs/stress-calibration/bild_1.png)
 
-Ein kleines Teil, rund 26 Minuten und 5 g, zeigt, wie viel Spannung dein Kunststoff aufbaut und ob weniger Lüfter sie senkt.
+Ein kleines Teil, rund 26 Minuten und 5 g, zeigt, wie viel Spannung dein Kunststoff aufbaut und ob die Formel sie senkt.
 Gemessen wird mit einer Treppe, die gleich mitgedruckt wird. Du trägst drei Zahlen ein. **Das geht mit jedem Material**, nicht
 nur mit PETG. Bei PETG passt das Ergebnis außerdem die Formel an deinen Drucker an.
 **[Anleitung mit Bildern, Schritt für Schritt](../docs/stress-calibration/README.de.md)**

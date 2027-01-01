@@ -39,7 +39,7 @@ Both are off by default. As long as they are off, the G-code is the same as Orca
 
 ![Three strips on one grip, the measuring stair behind them](../docs/stress-calibration/bild_1.png)
 
-One small part, about 26 minutes and 5 g, shows how much tension your plastic builds up and whether less fan lowers it. You
+One small part, about 26 minutes and 5 g, shows how much tension your plastic builds up and whether the formula lowers it. You
 measure with a stair that is printed along with it and enter three numbers. **This works with every material**, not only with
 PETG. With PETG the result also adjusts the formula to your printer.
 **[Step-by-step guide with pictures](../docs/stress-calibration/README.md)**

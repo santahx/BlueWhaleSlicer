@@ -88,7 +88,7 @@ The window also shows how strong the effect is, and asks before it changes anyth
 ## Other plastics
 
 The stair has 14 steps, so it also fits plastics that bend much more, such as polypropylene. PETG usually needs about half of
-them. For other plastics than PETG the window only says whether less fan lowers the tension. It does not change anything,
+them. For other plastics than PETG the window only says whether the formula lowers the tension. It does not change anything,
 because stress balancing is calculated for PETG only so far.
 
 The calculated values come from a simulation, not from a series of measurements. How it works is described in
