@@ -23,19 +23,11 @@ namespace Slic3r { namespace Bluewhale {
 
 namespace {
 
-// PETG, see spannung.py
-constexpr double GLASS        = 80.;    // deg C
-constexpr double DENSITY      = 1270.;  // kg/m3
-constexpr double HEAT         = 1300.;  // J/kgK
-constexpr double CONDUCTION   = 0.2;    // W/mK
-constexpr double EXPANSION    = 6.5e-5; // 1/K
-constexpr double MODULUS      = 1650.;  // MPa
+// See spannung.py; the values of the plastic are in StressMaterial.
 constexpr double POISSON      = 0.38;
-constexpr double WELD         = 31.3;   // MPa, perfectly welded
 constexpr double ACTIVATION   = 60e3;   // J/mol
 constexpr double GAS          = 8.314;
 constexpr double WALL         = 0.9e-3; // m
-constexpr double RELAXED      = 0.45;   // part of the shrinkage that remains as elastic strain
 // The formula in StressBalance was fitted to the later coupled air/spring model, whose risk is this much higher.
 constexpr double TO_FORMULA_SCALE = 1.25;
 
@@ -250,7 +242,8 @@ std::vector<double> weld_quality(const std::vector<StressInput::Layer> &layers, 
     std::vector<double> quality(n, 1.), temp(n), dz(n), flux, air, cooling;
     for (size_t i = 0; i < n; ++i)
         dz[i] = std::max(0.02, layers[i].z - (i ? layers[i - 1].z : 0.)) * 1e-3;
-    const double reference = std::exp(-ACTIVATION / GAS / (235. + 273.15)) * 0.35, rho_c = DENSITY * HEAT;
+    const double reference = std::exp(-ACTIVATION / GAS / (c.material.nozzle + 273.15)) * 0.35,
+                 rho_c = c.material.density * c.material.heat, conduction = c.material.conduction;
     for (size_t i = 0; i < n; ++i) {
         temp[i] = c.nozzle - 8.;
         const size_t lo = i > 60 ? i - 60 : 0, m = i + 1 - lo;
@@ -258,7 +251,7 @@ std::vector<double> weld_quality(const std::vector<StressInput::Layer> &layers, 
         double       *u  = temp.data() + lo;
         const double  dmin  = *std::min_element(d, d + m);
         const double  time  = std::max(2., layers[i].time);
-        const int     steps = int(time / std::min(0.08, 0.35 * dmin * dmin * rho_c / CONDUCTION)) + 1;
+        const int     steps = int(time / std::min(0.08, 0.35 * dmin * dmin * rho_c / conduction)) + 1;
         const double  dt    = time / steps;
         const double  h     = 12. + 75. * std::pow(std::clamp(i < 3 ? 0. : c.fan, 0., 1.), 0.7);
         air.resize(m), cooling.resize(m), flux.resize(m);
@@ -271,18 +264,18 @@ std::vector<double> weld_quality(const std::vector<StressInput::Layer> &layers, 
         for (int s = 0; s < steps; ++s) {
             std::fill(flux.begin(), flux.end(), 0.);
             for (size_t k = 0; k + 1 < m; ++k) {
-                const double f = (u[k + 1] - u[k]) * CONDUCTION / rho_c * dt;
+                const double f = (u[k + 1] - u[k]) * conduction / rho_c * dt;
                 flux[k] += f / (d[k] * d[k]);
                 flux[k + 1] -= f / (d[k + 1] * d[k + 1]);
             }
             if (lo == 0)
-                flux[0] += (c.bed - u[0]) * 2. * CONDUCTION / rho_c * dt / (d[0] * d[0]);
+                flux[0] += (c.bed - u[0]) * 2. * conduction / rho_c * dt / (d[0] * d[0]);
             const double top = cooling[m - 1] / d[m - 1] / rho_c * dt * (u[m - 1] - air[m - 1]);
             for (size_t k = 0; k < m; ++k)
                 u[k] += flux[k] - 2. * cooling[k] / WALL / rho_c * dt * (u[k] - air[k]);
             u[m - 1] -= top;
             if (m > 1)
-                if (const double seam = (u[m - 1] + u[m - 2]) / 2.; seam > GLASS)
+                if (const double seam = (u[m - 1] + u[m - 2]) / 2.; seam > c.material.solid)
                     healed += std::exp(-ACTIVATION / GAS / (seam + 273.15)) * dt;
         }
         if (i > 0)
@@ -293,7 +286,8 @@ std::vector<double> weld_quality(const std::vector<StressInput::Layer> &layers, 
 
 StressField compute_stress(const StressInput &in, const StressConditions &conditions, const ThrowIfCanceled &throw_if_canceled)
 {
-    static const Element element;
+    static const Element  element;
+    const StressMaterial &material = conditions.material;
     StressField out;
     out.size = in.size, out.cell = in.cell, out.x0 = in.x0, out.y0 = in.y0;
     const int nx = in.size[0], ny = in.size[1], nz = in.size[2];
@@ -336,7 +330,7 @@ StressField compute_stress(const StressInput &in, const StressConditions &condit
         std::fill(u.begin(), u.end(), 0.);
         std::fill(r.begin(), r.end(), 0.);
         std::fill(diag.begin(), diag.end(), 0.);
-        const double shrink = EXPANSION * (GLASS - ambient((layer + 0.5) * in.cell, conditions)) * RELAXED;
+        const double shrink = material.expansion * std::max(0., material.solid - ambient((layer + 0.5) * in.cell, conditions)) * material.relaxed;
         auto fixed = [&](int node) { return node_z[node] <= bottom; };
         for (size_t i = begin[bottom]; i < begin[layer + 1]; ++i) {
             const Cell &cell = cells[i];
@@ -344,9 +338,9 @@ StressField compute_stress(const StressInput &in, const StressConditions &condit
             for (int a = 0; a < 24; ++a)
                 if (const int node = cell.node[a / 3]; !fixed(node)) {
                     const size_t dof = size_t(node) * 3 + a % 3;
-                    diag[dof] += MODULUS * cell.fill * in.cell * element.stiffness(a, a);
+                    diag[dof] += material.modulus * cell.fill * in.cell * element.stiffness(a, a);
                     if (cell.z == layer)
-                        r[dof] -= MODULUS * cell.fill * in.cell * in.cell * shrink * element.load(a);
+                        r[dof] -= material.modulus * cell.fill * in.cell * in.cell * shrink * element.load(a);
                 }
         }
         // Nodes in the window have consecutive numbers except for the shared bottom plane, so bound the vectors by them.
@@ -366,7 +360,7 @@ StressField compute_stress(const StressInput &in, const StressConditions &condit
                         for (int a = 0; a < 8; ++a)
                             for (int b = 0; b < 3; ++b)
                                 local(3 * a + b) = v[size_t(cell.node[a]) * 3 + b];
-                        const Vector24 force = element.stiffness * local * (MODULUS * cell.fill * in.cell);
+                        const Vector24 force = element.stiffness * local * (material.modulus * cell.fill * in.cell);
                         for (int a = 0; a < 8; ++a)
                             if (!fixed(cell.node[a]))
                                 for (int b = 0; b < 3; ++b)
@@ -409,7 +403,7 @@ StressField compute_stress(const StressInput &in, const StressConditions &condit
             double s    = 0.;
             for (int a = 0; a < 24; ++a)
                 s += element.stress_zz(a) * u[size_t(cell.node[a / 3]) * 3 + a % 3];
-            cell.stress += MODULUS * (s / in.cell + (cell.z == layer ? shrink * element.stress_zz_shrink : 0.));
+            cell.stress += material.modulus * (s / in.cell + (cell.z == layer ? shrink * element.stress_zz_shrink : 0.));
             cell.peak = std::max(cell.peak, cell.stress);
         }
     }
@@ -436,7 +430,7 @@ StressField compute_stress(const StressInput &in, const StressConditions &condit
         const double pos = 0.98 * (peaks.size() - 1);
         const size_t k   = size_t(pos);
         const double cap = peaks[k] + (k + 1 < peaks.size() ? (pos - k) * (peaks[k + 1] - peaks[k]) : 0.);
-        const double to_risk = TO_FORMULA_SCALE / (WELD * weld);
+        const double to_risk = TO_FORMULA_SCALE / (material.weld * weld);
         out.layer_risk[z] = cap * to_risk;
         out.max_risk      = std::max(out.max_risk, out.layer_risk[z]);
         for (size_t i = begin[z]; i < begin[z + 1]; ++i)

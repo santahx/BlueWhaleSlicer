@@ -3,13 +3,13 @@ Waerme als Saeule in Hoehenrichtung, Spannung als Federn mit Daempfern in Reihe 
 hoch sich die Leisten nach dem Abloesen heben. Gerechnet, nicht gemessen; die Verhaeltnisse zwischen den Luefterwerten sind
 sicherer als die Millimeter."""
 import numpy as np
-E0=1650e6;AL=6.5e-5;RHO,CP,K=1270.,1300.,.2
+E0=1650e6;AL=6.5e-5;RHO,CP,K=1270.,1300.,.2;TG,BETT=80.,80.   # PETG; materialien.py setzt andere ein
 MOD=10**np.linspace(-3.,1.,9);MW=np.full(9,1/9)   # Abbauzeiten ueber 4 Zehnerpotenzen, angenommen
 def tau(T):
-    d=T-80.;a=np.where(d>=0,-17.44*d/(51.6+np.maximum(d,0)),400e3/(2.303*8.314)*(1/(T+273.15)-1/353.15));return 100*10**np.clip(a,-9,14)
+    d=T-TG;a=np.where(d>=0,-17.44*d/(51.6+np.maximum(d,0)),400e3/(2.303*8.314)*(1/(T+273.15)-1/(TG+273.15)));return 100*10**np.clip(a,-9,14)
 def spannung(fan,H=6.,lay=.2,tl=12.,dick=6e-3,z0=15.,raum=24.,Td=235.,kf=75.,hb=12.,free=False,aus=0.):
     """H Leistenhoehe, tl und aus Sekunden je Lage an und neben der Leiste, dick Breite (Kuehlung beider Seiten 2h/dick). kf: Luefterwirkung W/m2K bei 100 %"""
-    n=int(round(H/lay));d=lay*1e-3;Ta=raum+3+(80-raum-3)*np.exp(-(z0+np.arange(n)*lay)/22.)
+    n=int(round(H/lay));d=lay*1e-3;Ta=raum+3+(BETT-raum-3)*np.exp(-(z0+np.arange(n)*lay)/22.)
     T=np.zeros(n);s=np.zeros((n,9));zz=(np.arange(n)+.5)*lay*1e-3
     dt=min(.05,.35*d*d*RHO*CP/K);st=int(tl/dt)+1;dt=tl/st;eps=kap=0.;km=K/(RHO*CP*d*d)*dt
     h=hb+kf*fan**.7

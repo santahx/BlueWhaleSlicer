@@ -8,8 +8,10 @@
 //    each shrinks from the glass transition to the ambient temperature at its height.
 // 3) Risk = tension across the layers / strength of the weld.
 //
-// The constants are for PETG and were fitted to simulations, not to measurements: places and comparisons count, not
-// the absolute value.
+// The constants of the plastic come from StressMaterial. They were fitted to simulations, not to measurements: places and
+// comparisons count, not the absolute value.
+
+#include "StressMaterial.hpp"
 
 #include <array>
 #include <functional>
@@ -26,6 +28,11 @@ struct StressConditions
     double bed    = 80.;  // deg C
     double nozzle = 240.; // deg C
     double fan    = 0.3;  // 0..1
+    StressMaterial material;
+
+    StressConditions() = default;
+    // The usual bed and nozzle of the material, for which the formula holds
+    explicit StressConditions(const StressMaterial &m) : bed(m.bed), nozzle(m.nozzle + 5.), material(m) {}
 };
 
 // Risk per voxel in the coordinates of the PrintObject (mm), 1 = tension reaches the weld strength.

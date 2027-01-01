@@ -4,6 +4,7 @@
 
 #include "libslic3r/Bluewhale/StressBalance.hpp"
 #include "libslic3r/Bluewhale/StressCalibration.hpp"
+#include "libslic3r/Bluewhale/StressMaterial.hpp"
 #include "libslic3r/Bluewhale/StressModel.hpp"
 #include "libslic3r/ClipperUtils.hpp"
 #include "libslic3r/Config.hpp"
@@ -150,10 +151,79 @@ TEST_CASE("The stress balance changes fan and temperatures only when it is on", 
     CHECK_THAT(length, WithinRel(length_off, 1e-6));
 }
 
-TEST_CASE("The stress balance leaves materials other than PETG alone", "[StressBalance]")
+TEST_CASE("The type of the filament decides the material", "[StressBalance]")
 {
-    const std::string gcode = slice({box()}, petg({{"stress_balance", "1"}, {"filament_type", "PLA"}}));
-    CHECK(gcode.find("; stress balance") == std::string::npos);
+    const StressMaterial petg = stress_material("PETG"), defaults;
+    CHECK(petg.fitted);
+    // The defaults of the structure and the row of the table are the same plastic.
+    CHECK(petg.solid == defaults.solid);
+    CHECK(petg.severity() == defaults.severity());
+    CHECK(petg.fan_tension == defaults.fan_tension);
+    CHECK(petg.lift == defaults.lift);
+    CHECK(petg.lift_room == defaults.lift_room);
+
+    CHECK(stress_material("PE").solid != petg.solid);
+    CHECK(stress_material("PCTG").solid == petg.solid);
+    CHECK(stress_material("Silk PLA+").solid == stress_material("PLA").solid);
+    CHECK(stress_material("pa6-cf").solid == stress_material("PA").solid);
+    CHECK(stress_material("PA6-CF").expansion < stress_material("PA").expansion);
+    CHECK(stress_material("PPSU").solid == stress_material("PEI-1010").solid);
+    CHECK(stress_material("PC-ABS").solid == stress_material("PC").solid);
+    const StressMaterial unknown = stress_material("something new");
+    CHECK(unknown.solid == petg.solid);
+    CHECK_FALSE(unknown.fitted);
+
+    // ABS cracks more easily than PLA.
+    CHECK(stress_material("ABS").severity() > 1.5 * stress_material("PLA").severity());
+}
+
+TEST_CASE("The formula works in the right direction for every material", "[StressBalance]")
+{
+    const std::string type = GENERATE("PLA", "PETG", "PETG-CF", "ABS", "ASA", "HIPS", "PC", "PA6", "PAHT-CF", "PP", "PE", "POM", "TPU", "PEI-9085", "PEEK", "PPS-CF");
+    CAPTURE(type);
+    StressLimits l;
+    l.material = stress_material(type);
+    l.bed      = l.material.bed;
+    const double normal = stress_factor({0.3, 0., 0.}, l);
+    CHECK_THAT(normal, WithinRel(0.981, 0.001)); // the reference conditions
+    CHECK(stress_factor({1., 0., 0.}, l) > normal);
+    CHECK(stress_factor({0., 0., 0.}, l) < normal);
+    CHECK(stress_factor({0.3, 5., 0.}, l) < normal);
+    CHECK(stress_factor({0.3, 0., 5.}, l) < normal);
+    l.room = 40.;
+    CHECK(stress_factor({0.3, 0., 0.}, l) < normal);
+}
+
+TEST_CASE("The stress balance works with other materials than PETG", "[StressBalance]")
+{
+    // The fan speeds while extruding between the first layers and the top
+    auto fans = [](const std::string &gcode) {
+        std::set<int> out;
+        int           fan = 0;
+        GCodeReader   reader;
+        reader.parse_buffer(gcode, [&](GCodeReader &self, const GCodeReader::GCodeLine &line) {
+            float s = 0.f;
+            if (line.cmd_is("M106") && line.raw().find("P2") == std::string::npos && line.has_value('S', s))
+                fan = int(s);
+            else if (line.extruding(self) && self.z() > 2. && self.z() < 40.)
+                out.insert(fan);
+        });
+        return out;
+    };
+    SECTION("ABS") {
+        const std::string gcode = slice({box()}, petg({{"stress_balance", "1"}, {"filament_type", "ABS"}, {"hot_plate_temp", "100"}}));
+        CHECK(gcode.find("; stress balance: risk") != std::string::npos);
+        CHECK(fans(gcode) == std::set<int>{0});
+        CHECK(gcode.find("M140 S105 ; stress balance") != std::string::npos);
+    }
+    SECTION("PLA keeps half of its cooling and a bed on which it stays firm") {
+        const std::string gcode = slice({box()}, petg({{"stress_balance", "1"}, {"filament_type", "PLA"}, {"hot_plate_temp", "60"}, {"reduce_fan_stop_start_freq", "1"}, {"stress_balance_target", "5%"},
+                                                       {"fan_min_speed", "100"}, {"fan_max_speed", "100"}, {"stress_balance_max_bed", "20"}}));
+        CHECK(gcode.find("; stress balance: risk") != std::string::npos);
+        REQUIRE_FALSE(fans(gcode).empty());
+        CHECK(*fans(gcode).begin() >= 127);
+        CHECK(gcode.find("M140 S65 ; stress balance") != std::string::npos);
+    }
 }
 
 TEST_CASE("Slower walls and extra flow keep the path and the speed limits", "[StressBalance]")
@@ -311,7 +381,7 @@ TEST_CASE("The steps read at the stress calibration give the effect of the formu
     // Calculated lifts of 3.64, 2.65 and 0.72 mm (bluewhale/modell/gabel_rechnung.py); step n is 0.4 + 0.56 n mm high
     StressReadings readings;
     readings.step       = {5, 4, 0};
-    StressResult result = evaluate_stress(readings);
+    StressResult result = evaluate_stress(readings, stress_material("PETG"));
     REQUIRE(result.valid);
     CHECK_THAT(result.tension.effect, WithinAbs(1., 0.1));
     CHECK(result.tension.error < 0.2);
@@ -320,45 +390,68 @@ TEST_CASE("The steps read at the stress calibration give the effect of the formu
 
     // A table that is not flat or a bent grip moves all strips alike.
     readings.step = {7, 6, 2};
-    CHECK_THAT(evaluate_stress(readings).tension.effect, WithinAbs(result.tension.effect, 1e-9));
+    CHECK_THAT(evaluate_stress(readings, stress_material("PETG")).tension.effect, WithinAbs(result.tension.effect, 1e-9));
 
     // A colder room bends the strips more, which is not the fault of the filament.
     readings.step = {6, 5, 0};
     readings.room = 18.;
-    CHECK_THAT(evaluate_stress(readings).tension.effect, WithinAbs(1., 0.1));
+    CHECK_THAT(evaluate_stress(readings, stress_material("PETG")).tension.effect, WithinAbs(1., 0.1));
     readings.room = 24.;
 
     readings.step = {5, 4, 2};
-    CHECK(evaluate_stress(readings).verdict == StressVerdict::Works);
+    CHECK(evaluate_stress(readings, stress_material("PETG")).verdict == StressVerdict::Works);
     readings.step = {5, 4, 3};
-    CHECK(evaluate_stress(readings).verdict == StressVerdict::Unclear);
+    CHECK(evaluate_stress(readings, stress_material("PETG")).verdict == StressVerdict::Unclear);
     readings.step = {5, 5, 4};
-    CHECK(evaluate_stress(readings).verdict == StressVerdict::NoEffect);
+    CHECK(evaluate_stress(readings, stress_material("PETG")).verdict == StressVerdict::NoEffect);
 
     // The formula changes nothing, or even the wrong way
     readings.step = {3, 3, 3};
-    CHECK_THAT(evaluate_stress(readings).tension.effect, WithinAbs(0., 1e-9));
+    CHECK_THAT(evaluate_stress(readings, stress_material("PETG")).tension.effect, WithinAbs(0., 1e-9));
     readings.step = {1, 2, 4};
-    result        = evaluate_stress(readings);
+    result        = evaluate_stress(readings, stress_material("PETG"));
     CHECK_THAT(result.tension.effect, WithinAbs(0., 1e-9));
     CHECK(result.verdict == StressVerdict::NoEffect);
 
     // The middle strip was misread
     readings.step = {5, 0, 0};
-    CHECK(evaluate_stress(readings).uneven);
+    CHECK(evaluate_stress(readings, stress_material("PETG")).uneven);
 
     // Missing and impossible values
     readings.step = {5, -1, 0};
-    CHECK_FALSE(evaluate_stress(readings).valid);
+    CHECK_FALSE(evaluate_stress(readings, stress_material("PETG")).valid);
     readings.step = {STRESS_STEPS + 1, 4, 0};
-    CHECK_FALSE(evaluate_stress(readings).valid);
-    CHECK_FALSE(evaluate_stress(StressReadings{}).valid);
+    CHECK_FALSE(evaluate_stress(readings, stress_material("PETG")).valid);
+    CHECK_FALSE(evaluate_stress(StressReadings{}, stress_material("PETG")).valid);
 
     // The more a value scatters, the less it counts.
     StressEffect effect{true, 2., 0.};
     CHECK_THAT(weighted_effect(effect), WithinAbs(2., 1e-3));
     effect.error = 0.5;
     CHECK_THAT(weighted_effect(effect), WithinAbs(1.5, 1e-9));
+}
+
+TEST_CASE("The stress calibration can be evaluated for every material", "[StressBalance]")
+{
+    const std::string type = GENERATE("PLA", "PETG-CF", "ABS", "ASA", "HIPS", "PC", "PA6", "PA6-CF", "PP", "PE", "POM", "TPU", "PEI-1010", "PEEK", "PPS");
+    CAPTURE(type);
+    const StressMaterial material = stress_material(type);
+    StressReadings       readings;
+    for (int i = 0; i < STRESS_STRIPS; ++i)
+        readings.step[i] = std::min(STRESS_STEPS, int(std::lround(material.lift[i] / STRESS_STEP)));
+    // A part that bends as calculated leaves the formula as it is.
+    const StressResult result = evaluate_stress(readings, material);
+    REQUIRE(result.valid);
+    CHECK_THAT(weighted_effect(result.tension), WithinAbs(1., 0.16));
+    CHECK_FALSE(result.uneven);
+    CHECK(result.verdict != StressVerdict::NoEffect);
+
+    // All strips at the top of the stair say nothing.
+    readings.step = {STRESS_STEPS, STRESS_STEPS, STRESS_STEPS};
+    const StressResult top = evaluate_stress(readings, material);
+    CHECK(top.verdict == StressVerdict::Unclear);
+    CHECK(top.coarse);
+    CHECK_THAT(weighted_effect(top.tension), WithinAbs(1., 0.01));
 }
 
 TEST_CASE("A higher measured crack risk makes the balance do more", "[StressBalance]")

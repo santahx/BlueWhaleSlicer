@@ -1,6 +1,7 @@
 #pragma once
 
 #include "StressCalibration.hpp"
+#include "StressMaterial.hpp"
 #include "StressModel.hpp"
 
 #include "libslic3r/BoundingBox.hpp"
@@ -35,10 +36,11 @@ struct StressLimits
     double tension_effect = 1.; // of the fan on the tension; measured effect / assumed effect
     double fan_effect    = 1.; // of the fan on the bond
     double nozzle_effect = 1.;
+    StressMaterial material;
 };
 
 // The part of the formula the user can set; the limits of nozzle and fan follow in StressBalance.
-StressLimits stress_limits(const PrintConfig &config, double bed_temperature);
+StressLimits stress_limits(const PrintConfig &config, double bed_temperature, const StressMaterial &material);
 
 // The model of one object and where its copies stand.
 struct StressPart
@@ -49,10 +51,10 @@ struct StressPart
     std::vector<Vec2d> shifts; // of the instances, mm
 };
 // Runs the model for every object at the reference conditions.
-std::vector<StressPart> stress_parts(const Print &print, double nozzle_temperature);
+std::vector<StressPart> stress_parts(const Print &print, double nozzle_temperature, const StressMaterial &material);
 
-// The stress formula: factor on the risk at the reference conditions (room 24, bed 80, fan 30 %).
-// Fitted to simulations of six parts (bluewhale/modell), for PETG.
+// The stress formula: factor on the risk at the reference conditions (room 24, usual bed of the material, fan 30 %).
+// Fitted to simulations of six parts (bluewhale/modell) in PETG; other materials scale its terms.
 double stress_factor(const StressSettings &settings, const StressLimits &limits);
 // The smallest intervention that brings `risk` down to the target, or the strongest one if none does.
 StressSettings choose_settings(double risk, double preset_fan, const StressLimits &limits);

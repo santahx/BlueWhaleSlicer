@@ -38630,17 +38630,13 @@ msgid "Stress calibration"
 msgstr "Spannungskalibrierung"
 
 # AI Translated
-msgid "Stress balancing was skipped because its formula only applies to PETG."
-msgstr "Der Spannungsausgleich wurde übersprungen, weil seine Formel nur für PETG gilt."
-
-# AI Translated
 #, boost-format
 msgid "Stress balancing: the calculated crack risk falls from %1%%% to %2%%%, but stays above the target of %3%%%. A lower or divided part helps more than further settings."
 msgstr "Spannungsausgleich: Das berechnete Rissrisiko sinkt von %1%%% auf %2%%%, bleibt aber über dem Ziel von %3%%%. Ein niedrigeres oder geteiltes Teil hilft mehr als weitere Einstellungen."
 
 # AI Translated
-msgid "Calculates where the part would pull itself apart along its layer lines while it cools, and chooses fan, nozzle and bed temperature so that the tension spreads over the whole part. Only what the part needs is changed.\nApplies to PETG. Overhangs and bridges keep their own fan speed. The values come from a simulation; the stress calibration adapts them to your printer."
-msgstr "Berechnet, wo sich das Teil beim Abkühlen an den Schichtlinien selbst auseinanderziehen würde, und wählt Lüfter, Düsen- und Betttemperatur so, dass sich der Zug über das ganze Teil verteilt. Geändert wird nur, was das Teil braucht.\nGilt für PETG. Überhänge und Brücken behalten ihren Lüfter. Die Werte stammen aus einer Simulation; die Spannungskalibrierung passt sie an Ihren Drucker an."
+msgid "Calculates where the part would pull itself apart along its layer lines while it cools, and chooses fan, nozzle and bed temperature so that the tension spreads over the whole part. Only what the part needs is changed.\nWorks with every filament; the calculation follows its type. Overhangs and bridges keep their own fan speed. The values come from a simulation; the stress calibration adapts them to your printer."
+msgstr "Berechnet, wo sich das Teil beim Abkühlen an den Schichtlinien selbst auseinanderziehen würde, und wählt Lüfter, Düsen- und Betttemperatur so, dass sich der Zug über das ganze Teil verteilt. Geändert wird nur, was das Teil braucht.\nGeht mit jedem Filament; gerechnet wird nach seinem Typ. Überhänge und Brücken behalten ihren Lüfter. Die Werte stammen aus einer Simulation; die Spannungskalibrierung passt sie an Ihren Drucker an."
 
 # AI Translated
 msgid "Strength of the balancing"
@@ -38663,16 +38659,16 @@ msgid "Room temperature"
 msgstr "Raumtemperatur"
 
 # AI Translated
-msgid "Temperature around the printer. The colder the room, the stronger the balancing."
-msgstr "Temperatur rund um den Drucker. Je kälter der Raum, desto stärker der Ausgleich."
+msgid "Temperature around the part: of the room, or of the chamber if the printer is enclosed. The colder it is, the stronger the balancing."
+msgstr "Temperatur rund um das Teil: die des Raums oder, bei einem geschlossenen Drucker, die des Bauraums. Je kälter es ist, desto stärker der Ausgleich."
 
 # AI Translated
 msgid "Lowest fan speed"
 msgstr "Niedrigste Lüfterdrehzahl"
 
 # AI Translated
-msgid "The part cooling fan is never reduced below this value. Overhangs keep their own fan speed."
-msgstr "Der Bauteillüfter wird nie unter diesen Wert gesenkt. Überhänge behalten ihre eigene Lüfterdrehzahl."
+msgid "The part cooling fan is never reduced below this value. Overhangs keep their own fan speed. Plastics that need cooling also have a limit of their own; for PLA it is half the full speed."
+msgstr "Der Bauteillüfter wird nie unter diesen Wert gesenkt. Überhänge behalten ihre eigene Lüfterdrehzahl. Kunststoffe, die Kühlung brauchen, haben zusätzlich eine eigene Grenze; bei PLA ist es die halbe Drehzahl."
 
 # AI Translated
 msgid "Nozzle at most warmer by"
@@ -38786,8 +38782,8 @@ msgid "Step"
 msgstr "Stufe"
 
 # AI Translated
-msgid "The calculated values hold for PETG only. For this filament the test only shows whether less fan lowers the tension; nothing is changed."
-msgstr "Die gerechneten Werte gelten nur für PETG. Bei diesem Filament zeigt die Probe nur, ob weniger Lüfter die Spannung senkt. Geändert wird nichts."
+msgid "The strips of this plastic bend too little or too much for the stair to show the difference exactly. The measurement therefore counts less."
+msgstr "Die Leisten dieses Kunststoffs biegen sich zu wenig oder zu stark, als dass die Treppe den Unterschied genau zeigen könnte. Die Messung zählt deshalb weniger."
 
 # AI Translated
 msgid "Measuring stair"
@@ -38848,8 +38844,8 @@ msgid "Effect of the formula"
 msgstr "Wirkung der Formel"
 
 # AI Translated
-msgid "Write the calibrated formula into the current process?"
-msgstr "Die kalibrierte Formel in den aktuellen Prozess übernehmen?"
+msgid "Write the calibrated formula into the current process? It belongs to this material, so save a process of its own for each material."
+msgstr "Die kalibrierte Formel in den aktuellen Prozess übernehmen? Sie gehört zu diesem Material, speichern Sie deshalb für jedes Material einen eigenen Prozess."
 
 # AI Translated
 msgid "Measured fan effect on tension"
@@ -38874,8 +38870,8 @@ msgstr "%1%: gemessen %2%%% des berechneten Werts (Unsicherheit rund %3% Punkte)
 
 # AI Translated
 #, boost-format
-msgid "Example, a part with a calculated crack risk of %1%%% and 30%% fan in the filament:"
-msgstr "Beispiel, ein Teil mit berechnetem Rissrisiko von %1%%% und 30 %% Lüfter im Filament:"
+msgid "Example, a part with a calculated crack risk of %1%%% and %2%%% fan in the filament:"
+msgstr "Beispiel, ein Teil mit berechnetem Rissrisiko von %1%%% und %2%%% Lüfter im Filament:"
 
 # AI Translated
 #, boost-format

@@ -87,6 +87,8 @@ set(lisbslic3r_sources
     Bluewhale/StressCalibration.hpp
     Bluewhale/StressInfill.cpp
     Bluewhale/StressInfill.hpp
+    Bluewhale/StressMaterial.cpp
+    Bluewhale/StressMaterial.hpp
     Bluewhale/StressModel.cpp
     Bluewhale/StressModel.hpp
     Bluewhale/StressOptions.cpp

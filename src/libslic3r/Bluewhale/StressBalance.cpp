@@ -13,7 +13,6 @@
 #include "libslic3r/libslic3r.h"
 
 #include <boost/algorithm/string/predicate.hpp>
-#include <boost/log/trivial.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -31,6 +30,7 @@ constexpr double FIRST_Z       = 0.5;  // mm; below nothing changes, for the sak
 constexpr double BRAKE_RADIUS  = 24.;  // mm
 constexpr double BRAKE_GAIN    = 2.;   // each percent of risk above the target slows down by 2 %
 constexpr double MIN_SPEED     = 30.;  // mm/s
+constexpr double MAX_BED       = 105.; // deg C
 constexpr double PIECE         = 3.;   // mm, long walls are divided into pieces of this length
 
 // Value of a G-code word such as X12.3 before the comment
@@ -50,16 +50,19 @@ std::string number(double v, int digits) { return float_to_string_decimal_point(
 
 double stress_factor(const StressSettings &s, const StressLimits &l)
 {
-    // The fan acts on the tension (0.784) and on the bond (0.21).
-    return std::exp(-0.0188 + 1.8663 * std::log(std::max(5., 80. - l.room) / 56.) +
-                    (0.784 * l.tension_effect + 0.21 * l.fan_effect) * (std::pow(s.fan, 0.7) - std::pow(REFERENCE_FAN, 0.7)) -
-                    0.0088 * l.nozzle_effect * s.nozzle - 0.0211 * (l.bed + s.bed - 80.));
+    // The fan acts on the tension (0.784) and on the bond (0.21). Room and bed count by their share of the way down from the
+    // temperature at which the plastic turns solid.
+    const StressMaterial &m     = l.material;
+    const double          range = m.solid - 24.;
+    return std::exp(-0.0188 + 1.8663 * std::log(std::max(5., m.solid - l.room) / range) +
+                    (0.784 * m.fan_tension * l.tension_effect + 0.21 * m.fan_bond * l.fan_effect) * (std::pow(s.fan, 0.7) - std::pow(REFERENCE_FAN, 0.7)) -
+                    0.0088 * m.nozzle_bond * l.nozzle_effect * s.nozzle - 0.0211 * 56. / range * (l.bed + s.bed - m.bed));
 }
 
 StressSettings choose_settings(double risk, double preset_fan, const StressLimits &l)
 {
-    // Effort: 5 % less fan = 2 deg C nozzle = 2.5 deg C bed; the last 10 % of the fan count double. Above 30 %, PETG
-    // hardly needs the fan, so reducing it comes first.
+    // Effort: 5 % less fan = 2 deg C nozzle = 2.5 deg C bed; the last 10 % of the fan count double. Above 30 %, the
+    // fan is hardly needed, so reducing it comes first; materials that need more have a limit of their own.
     const double top = std::clamp(preset_fan, 0., 1.), low = std::min(top, l.min_fan);
     StressSettings best, strongest;
     double         best_effort = std::numeric_limits<double>::max(), lowest = best_effort;
@@ -79,9 +82,10 @@ StressSettings choose_settings(double risk, double preset_fan, const StressLimit
     return best_effort < std::numeric_limits<double>::max() ? best : strongest;
 }
 
-StressLimits stress_limits(const PrintConfig &cfg, double bed_temperature)
+StressLimits stress_limits(const PrintConfig &cfg, double bed_temperature, const StressMaterial &material)
 {
     StressLimits l;
+    l.material       = material;
     l.target         = cfg.stress_balance_target.value / 100.;
     l.room           = cfg.stress_balance_room_temperature.value;
     l.bed            = bed_temperature;
@@ -91,9 +95,9 @@ StressLimits stress_limits(const PrintConfig &cfg, double bed_temperature)
     return l;
 }
 
-std::vector<StressPart> stress_parts(const Print &print, double nozzle_temperature)
+std::vector<StressPart> stress_parts(const Print &print, double nozzle_temperature, const StressMaterial &material)
 {
-    StressConditions reference;
+    StressConditions reference(material);
     reference.nozzle = nozzle_temperature;
     std::vector<StressPart> out;
     for (const PrintObject *object : print.objects()) {
@@ -128,16 +132,8 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
     std::unique_ptr<StressBalance> out(new StressBalance());
     const std::vector<unsigned int> filaments = print.extruders();
     double preset_fan = 0.;
-    for (unsigned int f : filaments) {
-        // The formula holds for PETG only. Others, PLA above all, need their cooling.
-        if (!calibration && !boost::contains(cfg.filament_type.get_at(f), "PET")) {
-            BOOST_LOG_TRIVIAL(warning) << "Stress balance skipped, filament is not PETG: " << cfg.filament_type.get_at(f);
-            const_cast<Print&>(print).active_step_add_warning(PrintStateBase::WarningLevel::NON_CRITICAL,
-                L("Stress balancing was skipped because its formula only applies to PETG."));
-            return nullptr;
-        }
+    for (unsigned int f : filaments)
         preset_fan = std::max(preset_fan, double(cfg.fan_max_speed.get_at(f)) / 100.);
-    }
     out->m_nozzle = out->m_sent_nozzle = nozzle_temperature;
     out->m_bed                         = bed_temperature;
     // One temperature per layer makes no sense with several tools that heat on their own.
@@ -160,17 +156,18 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
     }
 
     StressLimits &l = out->m_limits;
-    l               = stress_limits(cfg, bed_temperature);
-    l.min_fan       = cfg.stress_balance_min_fan.value / 100.;
+    l               = stress_limits(cfg, bed_temperature, stress_material(cfg, filaments));
+    l.min_fan       = std::max(cfg.stress_balance_min_fan.value / 100., l.material.min_fan);
     l.max_nozzle    = out->m_change_nozzle ? cfg.stress_balance_max_nozzle.value : 0.;
     l.max_nozzle    = std::max(0., std::min(l.max_nozzle, out->m_max_nozzle_temperature - nozzle_temperature));
-    l.max_bed       = cfg.stress_balance_max_bed.value;
+    // Plastics that soften early lose their shape on a hotter bed, and many printers stop above 110 deg C.
+    l.max_bed       = std::clamp((l.material.solid < 80. ? l.material.solid + 5. : MAX_BED) - bed_temperature, 0., std::max(0., cfg.stress_balance_max_bed.value));
     out->m_strength     = cfg.stress_balance_strength.value / 100.;
     out->m_max_slowdown = cfg.stress_balance_slowdown.value / 100.;
     out->m_corner_flow  = cfg.use_relative_e_distances.value ? cfg.stress_balance_corner_flow.value / 100. : 0.;
     out->m_aux_fan_off  = cfg.stress_balance_aux_fan_off.value;
 
-    out->m_parts = stress_parts(print, nozzle_temperature);
+    out->m_parts = stress_parts(print, nozzle_temperature, l.material);
     for (const StressPart &part : out->m_parts)
         out->m_risk = std::max(out->m_risk, part.field.max_risk);
 

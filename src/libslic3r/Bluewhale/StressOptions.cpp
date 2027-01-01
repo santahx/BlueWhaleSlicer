@@ -39,7 +39,7 @@ void define_stress_options(const std::function<ConfigOptionDef*(const std::strin
     def = option("stress_balance", coBool, L("Stress balancing"),
         L("Calculates where the part would pull itself apart along its layer lines while it cools, and chooses fan, nozzle and "
           "bed temperature so that the tension spreads over the whole part. Only what the part needs is changed.\n"
-          "Applies to PETG. Overhangs and bridges keep their own fan speed. The values come from a simulation; the stress "
+          "Works with every filament; the calculation follows its type. Overhangs and bridges keep their own fan speed. The values come from a simulation; the stress "
           "calibration adapts them to your printer."));
     def->set_default_value(new ConfigOptionBool(false));
 
@@ -49,9 +49,9 @@ void define_stress_options(const std::function<ConfigOptionDef*(const std::strin
     percent("stress_balance_target", L("Target crack risk"),
         L("The tension at the worst place may reach this share of the strength between two layers. A lower value changes more."), 5, 60, 18);
     degrees("stress_balance_room_temperature", L("Room temperature"),
-        L("Temperature around the printer. The colder the room, the stronger the balancing."), 5, 60, 24);
+        L("Temperature around the part: of the room, or of the chamber if the printer is enclosed. The colder it is, the stronger the balancing."), 5, 60, 24);
     percent("stress_balance_min_fan", L("Lowest fan speed"),
-        L("The part cooling fan is never reduced below this value. Overhangs keep their own fan speed."), 0, 100, 0);
+        L("The part cooling fan is never reduced below this value. Overhangs keep their own fan speed. Plastics that need cooling also have a limit of their own; for PLA it is half the full speed."), 0, 100, 0);
     degrees("stress_balance_max_nozzle", L("Nozzle at most warmer by"),
         L("Layers at risk are printed up to this much hotter so that they weld better. The highest recommended temperature of the "
           "filament is never exceeded. 0 leaves the nozzle temperature unchanged."), 0, 25, 8);

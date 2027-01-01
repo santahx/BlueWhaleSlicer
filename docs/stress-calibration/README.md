@@ -2,7 +2,7 @@
 
 [Deutsch](README.de.md)
 
-Tall PETG parts like to crack between two layers, because the plastic shrinks and pulls. Stress balancing in BlueWhaleSlicer
+Tall parts like to crack between two layers, because the plastic shrinks and pulls. Stress balancing in BlueWhaleSlicer
 works against that. This calibration shows whether it works on **your** printer with **your** filament.
 
 You print one small part and read three numbers. This works with every material, see [Other plastics](#other-plastics).
@@ -18,8 +18,8 @@ You print one small part and read three numbers. This works with every material,
 ![Three strips on one grip, the measuring stair behind them](bild_1.png)
 
 Select your filament and your process. Open **Stress calibration** in the calibration menu, click **Create test part**, slice and
-print. Start with a clean, empty plate. For PETG the evaluation is calculated for a bed of 80 °C; if your filament has
-another value, the window asks. For other materials the bed stays as your filament sets it.
+print. Start with a clean, empty plate. The evaluation is calculated for the usual bed of your material, 80 °C for
+PETG. If your filament has a clearly different value, the window asks.
 
 The part has three strips on one grip, and a stair that is your measuring tool. The numbers are on the grip:
 
@@ -75,6 +75,7 @@ Compare strip 1 with strip 3:
 | 1, 0 or less | No effect can be seen. |
 
 The window also shows how strong the effect is, and asks before it changes anything in your process.
+The value belongs to this material, so save a process of its own for each material.
 
 ## If something looks wrong
 
@@ -87,9 +88,11 @@ The window also shows how strong the effect is, and asks before it changes anyth
 
 ## Other plastics
 
-The stair has 14 steps, so it also fits plastics that bend much more, such as polypropylene. PETG usually needs about half of
-them. For other plastics than PETG the window only says whether the formula lowers the tension. It does not change anything,
-because stress balancing is calculated for PETG only so far.
+The stair has 14 steps, so it also fits plastics that bend much more, such as polypropylene. PETG and PLA usually need
+half of them at most. The window recognises the plastic by the type of the filament and uses its values, so select the same
+filament for the evaluation as for the print.
+
+Plastics with fibres bend little, and some plastics bend beyond the stair. The window then says that the measurement counts less.
 
 The calculated values come from a simulation, not from a series of measurements. How it works is described in
 [stress-balance.md](../HLSD/stress-balance.md).

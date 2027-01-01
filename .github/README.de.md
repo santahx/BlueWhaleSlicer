@@ -12,7 +12,7 @@ Auf Grundlage von [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) 2.5.5 �
 
 </div>
 
-Hohe Teile aus PETG reißen gern zwischen zwei Schichten, weil jede neue Schicht schrumpft und an den unteren zieht.
+Hohe Teile reißen gern zwischen zwei Schichten, weil jede neue Schicht schrumpft und an den unteren zieht.
 BlueWhaleSlicer rechnet aus, wo das passiert, zeigt dir die Stellen und steuert dagegen. Alles andere ist OrcaSlicer, mit
 seinen Kalibrierungen, Druckerprofilen und Einstellungen.
 
@@ -40,8 +40,8 @@ Beides ist ab Werk aus. Solange es aus ist, kommt derselbe G-Code heraus wie bei
 ![Drei Leisten an einem Griff, dahinter die Messtreppe](../docs/stress-calibration/bild_1.png)
 
 Ein kleines Teil, rund 26 Minuten und 5 g, zeigt, wie viel Spannung dein Kunststoff aufbaut und ob die Formel sie senkt.
-Gemessen wird mit einer Treppe, die gleich mitgedruckt wird. Du trägst drei Zahlen ein. **Das geht mit jedem Material**, nicht
-nur mit PETG. Bei PETG passt das Ergebnis außerdem die Formel an deinen Drucker an.
+Gemessen wird mit einer Treppe, die gleich mitgedruckt wird. Du trägst drei Zahlen ein. Das Ergebnis passt die
+Formel an deinen Drucker an. **Das geht mit jedem Material.**
 **[Anleitung mit Bildern, Schritt für Schritt](../docs/stress-calibration/README.de.md)**
 
 ### Eigenes Aussehen
@@ -52,9 +52,9 @@ Dunkelblau statt Schwarz, mit eigenen Symbolen rund ums Meer.
 
 - **Gerechnet, nicht bewiesen.** Die Formel stammt aus einer Simulation. Eine Messreihe, die zeigt, wie viel sie an echten
   Teilen bringt, gibt es noch nicht.
-- **Kalibrierung für jedes Material, Ausgleich für PETG.** Das Probeteil kannst du mit jedem Kunststoff drucken und messen.
-  Der automatische Spannungsausgleich und die roten Stellen in der Vorschau sind bisher nur für PETG gerechnet und bleiben bei
-  anderen aus.
+- **Für alle Materialien.** Ausgleich, rote Stellen und Kalibrierung richten sich nach dem Typ deines Filaments, von PLA über
+  PETG, ABS und Nylon bis Polypropylen. Am genauesten gerechnet ist PETG, bei den anderen Kunststoffen hilft die Kalibrierung
+  umso mehr.
 - **Nur unter Linux gebaut und ausprobiert.** Windows und macOS sind ungetestet.
 - **Noch keine fertigen Downloads.** Du musst das Programm selbst bauen.
 

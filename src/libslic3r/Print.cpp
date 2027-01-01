@@ -508,6 +508,11 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
             || opt_key == "belt_slice_rotation"
             || opt_key == "belt_slice_rotation_angle") {
             osteps.emplace_back(posSlice);
+        } else if (opt_key == "filament_type" && std::any_of(m_print_regions.begin(), m_print_regions.end(),
+                       [](const PrintRegion *region) { return region->config().stress_infill.value; })) { // BlueWhale: the places at risk depend on it
+            osteps.emplace_back(posPrepareInfill);
+            steps.emplace_back(psWipeTower);
+            steps.emplace_back(psSkirtBrim);
         } else if (opt_key == "stress_balance_risk_scale") { // BlueWhale: also decides where the infill is relieved
             osteps.emplace_back(posPrepareInfill);
             steps.emplace_back(psGCodeExport);

@@ -25,7 +25,7 @@ public:
         bool  at_risk = false;
     };
 
-    // Returns null where the model does not apply: other filaments than PETG, spiral vase, belt printers, calibrations.
+    // Returns null where the model does not apply: spiral vase, belt printers, calibrations.
     // `balance` may be null; if it is not, its calculation is used again and its bed temperature counts.
     static std::shared_ptr<StressRisk> create(const Print &print, const StressBalance *balance, double nozzle_temperature, double bed_temperature);
 

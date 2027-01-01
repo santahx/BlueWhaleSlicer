@@ -1,4 +1,5 @@
 #include "StressInfill.hpp"
+#include "StressMaterial.hpp"
 #include "StressModel.hpp"
 
 #include "libslic3r/BoundingBox.hpp"
@@ -85,9 +86,9 @@ bool relieved(const PrintRegionConfig &cfg)
 }
 
 // Highest risk of the cells that are walls in `reference`. A torn infill line does no harm.
-double highest_wall_risk(const StressInput &input, const StressInput &reference, const ThrowIfCanceled &canceled)
+double highest_wall_risk(const StressInput &input, const StressInput &reference, const StressConditions &conditions, const ThrowIfCanceled &canceled)
 {
-    const StressField  field = compute_stress(input, StressConditions(), canceled);
+    const StressField  field = compute_stress(input, conditions, canceled);
     const size_t       layer = size_t(field.size[0]) * field.size[1];
     double             out   = 0.;
     std::vector<float> walls;
@@ -190,7 +191,8 @@ void relieve_infill(PrintObject &object)
         return;
 
     const ThrowIfCanceled canceled = [print]() { if (print->canceled()) throw CanceledException(); };
-    StressField           field    = compute_stress(make_stress_input(object), StressConditions(), canceled);
+    const StressConditions conditions(stress_material(print->config(), print->extruders()));
+    StressField           field    = compute_stress(make_stress_input(object), conditions, canceled);
     if (field.empty())
         return;
     field.scale(print->config().stress_balance_risk_scale.value / 100.);
@@ -205,8 +207,8 @@ void relieve_infill(PrintObject &object)
     // Whether the gap helps depends on the shape, so calculate it. Very large parts would take too long.
     if (size_t(std::count_if(before.fill.begin(), before.fill.end(), [](float f) { return f > 0.01f; })) > CHECK_CELLS)
         return;
-    const double risk = highest_wall_risk(before, before, canceled),
-                 relieved_risk = highest_wall_risk(make_stress_input(object, CHECK_CELL), before, canceled);
+    const double risk = highest_wall_risk(before, before, conditions, canceled),
+                 relieved_risk = highest_wall_risk(make_stress_input(object, CHECK_CELL), before, conditions, canceled);
     BOOST_LOG_TRIVIAL(info) << "Stress relieved infill: highest risk of the walls " << risk << " -> " << relieved_risk;
     if (relieved_risk > risk * (1. - WORTH)) {
         size_t i = 0;

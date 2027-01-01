@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Hohe Teile aus PETG reißen gern zwischen zwei Schichten, weil der Kunststoff schrumpft und zieht. Der Spannungsausgleich im
+Hohe Teile reißen gern zwischen zwei Schichten, weil der Kunststoff schrumpft und zieht. Der Spannungsausgleich im
 BlueWhaleSlicer wirkt dagegen. Diese Kalibrierung zeigt, ob er auf **deinem** Drucker mit **deinem** Filament wirkt.
 
 Du druckst ein kleines Teil und liest drei Zahlen ab. Das geht mit jedem Material, siehe
@@ -19,9 +19,8 @@ Du druckst ein kleines Teil und liest drei Zahlen ab. Das geht mit jedem Materia
 ![Drei Leisten an einem Griff, dahinter die Messtreppe](bild_1.png)
 
 Wähle dein Filament und deinen Prozess. Öffne im Menü Kalibrierung die **Spannungskalibrierung**, klicke auf **Probeteil
-anlegen**, slice und drucke. Die Platte muss leer und sauber sein. Bei PETG ist die Auswertung für ein Bett mit 80 °C
-gerechnet; steht im Filament ein anderer Wert, fragt das Fenster nach. Bei anderen Materialien bleibt das Bett, wie es im
-Filament steht.
+anlegen**, slice und drucke. Die Platte muss leer und sauber sein. Die Auswertung ist für das übliche Bett
+deines Materials gerechnet, bei PETG sind das 80 °C. Steht im Filament ein deutlich anderer Wert, fragt das Fenster nach.
 
 Das Teil hat drei Leisten an einem Griff und eine Treppe, sie ist dein Messwerkzeug. Die Nummern stehen auf dem Griff:
 
@@ -78,6 +77,7 @@ und übernehmen**. Vergleiche Leiste 1 mit Leiste 3:
 | 1, 0 oder weniger | Keine Wirkung zu sehen. |
 
 Das Fenster zeigt auch, wie stark die Wirkung ist, und fragt, bevor es etwas in deinem Prozess ändert.
+Der Wert gehört zu diesem Material. Speichere deshalb für jedes Material einen eigenen Prozess.
 
 ## Wenn etwas nicht passt
 
@@ -90,9 +90,12 @@ Das Fenster zeigt auch, wie stark die Wirkung ist, und fragt, bevor es etwas in 
 
 ## Andere Kunststoffe
 
-Die Treppe hat 14 Stufen und reicht damit auch für Kunststoffe, die sich viel stärker biegen, zum Beispiel Polypropylen. PETG
-braucht meist etwa die Hälfte. Bei anderen Kunststoffen als PETG sagt das Fenster nur, ob die Formel die Spannung senkt.
-Es ändert dann nichts, denn der Spannungsausgleich ist bisher nur für PETG gerechnet.
+Die Treppe hat 14 Stufen und reicht damit auch für Kunststoffe, die sich viel stärker biegen, zum Beispiel Polypropylen. PETG und
+PLA brauchen meist höchstens die Hälfte. Das Fenster erkennt am Typ des Filaments, um welchen Kunststoff es geht, und rechnet
+mit dessen Werten. Wähle deshalb vor dem Auswerten dasselbe Filament wie beim Druck.
+
+Kunststoffe mit Fasern biegen sich wenig, manche Kunststoffe biegen sich über die Treppe hinaus. Dann sagt das Fenster, dass die
+Messung weniger zählt.
 
 Die Vergleichswerte stammen aus einer Simulation, nicht aus einer Messreihe. Wie das Ganze funktioniert, steht in
 [stress-balance.md](../HLSD/stress-balance.md) (englisch).

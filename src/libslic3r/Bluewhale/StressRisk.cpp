@@ -7,8 +7,6 @@
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/calib.hpp"
 
-#include <boost/algorithm/string/predicate.hpp>
-
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -33,14 +31,11 @@ std::shared_ptr<StressRisk> StressRisk::create(const Print &print, const StressB
     const PrintConfig &cfg = print.config();
     if (print.calib_mode() != CalibMode::Calib_None || cfg.spiral_mode.value || cfg.belt_printer.value)
         return nullptr;
-    for (unsigned int f : print.extruders())
-        if (!boost::contains(cfg.filament_type.get_at(f), "PET"))
-            return nullptr;
 
     auto out        = std::make_shared<StressRisk>();
-    out->m_limits   = stress_limits(cfg, bed_temperature);
+    out->m_limits   = stress_limits(cfg, bed_temperature, stress_material(cfg, print.extruders()));
     out->m_nozzle   = nozzle_temperature;
-    out->m_parts    = balance != nullptr ? balance->parts() : stress_parts(print, nozzle_temperature);
+    out->m_parts    = balance != nullptr ? balance->parts() : stress_parts(print, nozzle_temperature, out->m_limits.material);
     if (balance != nullptr)
         out->m_settings.bed = balance->settings().bed;
     const Vec3d origin = print.get_plate_origin();

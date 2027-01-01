@@ -54,12 +54,14 @@ bool read(const TextInput *input, double &value)
 
 double share(const DynamicPrintConfig &config, const char *key) { return config.option<ConfigOptionPercent>(key)->value / 100.; }
 
-StressLimits limits_of(const DynamicPrintConfig &config)
+StressLimits limits_of(const DynamicPrintConfig &config, const StressMaterial &material)
 {
     StressLimits l;
+    l.material       = material;
+    l.bed            = material.bed;
     l.target         = share(config, "stress_balance_target");
     l.room           = config.opt_float("stress_balance_room_temperature");
-    l.min_fan        = share(config, "stress_balance_min_fan");
+    l.min_fan        = std::max(share(config, "stress_balance_min_fan"), material.min_fan);
     l.max_nozzle     = config.opt_float("stress_balance_max_nozzle");
     l.max_bed        = config.opt_float("stress_balance_max_bed");
     l.tension_effect = share(config, "stress_balance_tension_effect");
@@ -68,11 +70,10 @@ StressLimits limits_of(const DynamicPrintConfig &config)
     return l;
 }
 
-// The calculated values hold for PETG only, as does the formula.
-bool is_petg()
+StressMaterial edited_material()
 {
     const auto *type = wxGetApp().preset_bundle->filaments.get_edited_preset().config.option<ConfigOptionStrings>("filament_type");
-    return type && !type->empty() && type->get_at(0).find("PET") != std::string::npos;
+    return stress_material(type && !type->empty() ? type->get_at(0) : std::string());
 }
 
 void write(TextInput *input, double value) { input->GetTextCtrl()->SetValue(wxString::FromDouble(value)); }
@@ -154,10 +155,13 @@ void StressCalibrationDlg::on_start()
     PresetBundle      &presets = *wxGetApp().preset_bundle;
     const BedType      plate   = presets.project_config.opt_enum<BedType>("curr_bed_type");
     const std::array<std::string, 2> keys{get_bed_temp_1st_layer_key(plate), get_bed_temp_key(plate)};
-    bool change_bed = false;
-    if (const auto *bed = presets.filaments.get_edited_preset().config.option<ConfigOptionInts>(keys.back()); bed && is_petg() && bed->get_at(0) != STRESS_BED) {
+    // The calculated values belong to the usual bed of the material. Few printers heat further than this.
+    constexpr int BED_TOLERANCE = 5, BED_LIMIT = 110;
+    const int     wanted     = int(std::lround(edited_material().bed));
+    bool          change_bed = false;
+    if (const auto *bed = presets.filaments.get_edited_preset().config.option<ConfigOptionInts>(keys.back()); bed && wanted <= BED_LIMIT && std::abs(bed->get_at(0) - wanted) > BED_TOLERANCE) {
         MessageDialog ask(this, format_wxstr(_L("The filament heats the bed to %1% \u2103, but the evaluation is calculated for %2% \u2103. Use %2% \u2103 for "
-                                                "this print? The saved filament stays as it is."), bed->get_at(0), STRESS_BED),
+                                                "this print? The saved filament stays as it is."), bed->get_at(0), wanted),
                           _L("Stress calibration"), wxICON_QUESTION | wxYES_NO);
         change_bed = ask.ShowModal() == wxID_YES;
     }
@@ -170,7 +174,7 @@ void StressCalibrationDlg::on_start()
         DynamicPrintConfig &filament = presets.filaments.get_edited_preset().config;
         for (const std::string &key : keys)
             if (auto *bed = filament.option<ConfigOptionInts>(key))
-                std::fill(bed->values.begin(), bed->values.end(), STRESS_BED);
+                std::fill(bed->values.begin(), bed->values.end(), wanted);
         wxGetApp().get_tab(Preset::TYPE_FILAMENT)->update_dirty();
         wxGetApp().get_tab(Preset::TYPE_FILAMENT)->reload_config();
         m_plater->on_config_change(presets.full_config());
@@ -185,7 +189,7 @@ void StressCalibrationDlg::on_evaluate()
         if (double step = 0.; read(m_step[i], step) && step == std::floor(step) && step >= 0. && step <= STRESS_STEPS)
             readings.step[i] = int(step);
     read(m_room, readings.room);
-    const StressResult result = evaluate_stress(readings);
+    const StressResult result = evaluate_stress(readings, edited_material());
     if (!result.valid) {
         MessageDialog(this, format_wxstr(_L("Enter the number of a step for each of the three strips, a whole number from 0 to %1%."), STRESS_STEPS),
                       wxEmptyString, wxICON_WARNING | wxOK).ShowModal();
@@ -197,18 +201,15 @@ void StressCalibrationDlg::on_evaluate()
     text += "\n";
     if (result.uneven)
         text += _L("Strip 2 does not fit to the other two. Better measure all three again.") + "\n";
-    if (!is_petg()) {
-        text += "\n" + _L("The calculated values hold for PETG only. For this filament the test only shows whether less fan lowers the tension; nothing is changed.");
-        MessageDialog(this, text, _L("Stress calibration"), wxICON_INFORMATION | wxOK).ShowModal();
-        return;
-    }
+    if (result.coarse)
+        text += _L("The strips of this plastic bend too little or too much for the stair to show the difference exactly. The measurement therefore counts less.") + "\n";
     // An uncertain value is drawn towards the calculation instead of being refused.
     const double used = weighted_effect(result.tension);
     const std::vector<std::pair<const char *, double>> effects{{"stress_balance_tension_effect", used}};
     text += "\n" + format_wxstr(_L("%1%: measured %2%%% of the calculated value (uncertainty about %3% points), used %4%%%\n"), _L("Effect of the formula"),
                                 int(std::lround(result.tension.effect * 100.)), int(std::lround(result.tension.error * 100.)), int(std::lround(used * 100.)));
     text += "\n" + compare_choice(effects);
-    text += "\n" + _L("Write the calibrated formula into the current process?");
+    text += "\n" + _L("Write the calibrated formula into the current process? It belongs to this material, so save a process of its own for each material.");
     MessageDialog ask(this, text, _L("Stress calibration"), wxICON_QUESTION | wxYES_NO);
     if (ask.ShowModal() == wxID_YES) {
         apply(effects);
@@ -219,17 +220,24 @@ void StressCalibrationDlg::on_evaluate()
 wxString StressCalibrationDlg::compare_choice(const std::vector<std::pair<const char *, double>> &effects) const
 {
     constexpr double RISK = 0.3; // calculated, a tall part that is likely to crack
-    const DynamicPrintConfig &config = wxGetApp().preset_bundle->prints.get_edited_preset().config;
-    auto choose = [&config](const std::vector<std::pair<const char *, double>> &changed) {
+    const DynamicPrintConfig &config   = wxGetApp().preset_bundle->prints.get_edited_preset().config;
+    const auto               *speed    = wxGetApp().preset_bundle->filaments.get_edited_preset().config.option<ConfigOptionFloats>("fan_max_speed");
+    const StressMaterial      material = edited_material();
+    const double              fan      = speed && !speed->empty() ? std::clamp(speed->get_at(0) / 100., 0., 1.) : 0.3;
+    StressLimits              usual    = limits_of(config, material);
+    usual.room = 24.;
+    const double reference = RISK / stress_factor({fan, 0., 0.}, usual);
+    auto choose = [&](const std::vector<std::pair<const char *, double>> &changed) {
         DynamicPrintConfig used = config;
         for (const auto &[key, value] : changed)
             used.set_key_value(key, new ConfigOptionPercent(100. * value));
-        return choose_settings(RISK * share(used, "stress_balance_risk_scale"), 0.3, limits_of(used));
+        return choose_settings(reference * share(used, "stress_balance_risk_scale"), fan, limits_of(used, material));
     };
     auto line = [](const wxString &format, const StressSettings &s) {
         return format_wxstr(format, int(std::lround(s.fan * 100.)), int(std::lround(s.nozzle)), int(std::lround(s.bed))) + "\n";
     };
-    return format_wxstr(_L("Example, a part with a calculated crack risk of %1%%% and 30%% fan in the filament:"), int(std::lround(RISK * 100.))) + "\n" +
+    return format_wxstr(_L("Example, a part with a calculated crack risk of %1%%% and %2%%% fan in the filament:"), int(std::lround(RISK * 100.)),
+                        int(std::lround(fan * 100.))) + "\n" +
            line(_L("Formula so far: fan %1%%%, nozzle +%2% \u2103, bed +%3% \u2103"), choose({})) +
            line(_L("Calibrated formula: fan %1%%%, nozzle +%2% \u2103, bed +%3% \u2103"), choose(effects));
 }

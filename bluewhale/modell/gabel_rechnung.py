@@ -44,8 +44,8 @@ def bau(deck,bein):
             f[d]-=Ks[t][1][0]*(s[j-nb] if t else beine*s[0]);f[d[1::2]]-=g*1.27e-6*9.81*h*hz[t]*G.DICK/4
         u=np.zeros(nn);u[fr]=lu.solve(f[fr]);return u[fuss]
     return lift
+TL,AUS=5.1,13.1   # s je Leiste und Lage, s bis zur naechsten Lage; aus dem G-Code gelesen
 if __name__=='__main__':
-    TL,AUS=5.1,13.1   # s je Leiste und Lage, s bis zur naechsten Lage; aus dem G-Code gelesen
     l=bau(4.,7.12); rs={}
     def hoch(f,bein=.5,**k): return l(sigma(f,**{**dict(H=4.,tl=TL,aus=AUS,z0=7.12,dick=.9e-3),**k}),bein)
     F=(1.,.5,0.); stufe=lambda h:np.clip(np.floor((h-G.ERSTE)/G.STUFE+1e-9),0,G.STUFEN)

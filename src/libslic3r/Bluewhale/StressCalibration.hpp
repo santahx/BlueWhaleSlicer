@@ -1,5 +1,7 @@
 #pragma once
 
+#include "StressMaterial.hpp"
+
 #include <array>
 
 namespace Slic3r { namespace Bluewhale {
@@ -18,9 +20,9 @@ constexpr double STRESS_DECK_SPEED  = 50.;  // mm/s; the calculated lift holds f
 // PETG preset the strips would differ by less than three steps of the stair.
 constexpr double STRESS_FAN_FIRST   = 100.;
 constexpr double STRESS_FAN_LAST    = 0.;
-constexpr int    STRESS_BED         = 80;   // deg C, the calculated lift holds for this bed
 constexpr int    STRESS_STEPS       = 14;   // of the measuring stair (treppe.stl); PETG needs about five of them
 constexpr double STRESS_STEP        = 0.56; // mm from one step to the next
+constexpr double STRESS_STAIR       = STRESS_STEPS * STRESS_STEP; // mm, what bends more than this cannot be told apart
 
 // Strip at a distance from the front edge of the part
 int    stress_strip(double y);
@@ -49,9 +51,10 @@ struct StressResult
     StressEffect  tension; // how strongly the formula lowers the tension
     StressVerdict verdict = StressVerdict::Unclear;
     bool          uneven  = false; // the middle strip does not fit to the other two: probably misread
+    bool          coarse  = false; // the strips bend too little or too much for the stair, so the result counts less
 };
 // Needs the steps of all strips.
-StressResult evaluate_stress(const StressReadings &readings);
+StressResult evaluate_stress(const StressReadings &readings, const StressMaterial &material);
 
 // Mean of the measured value and the calculated one (1), weighted by their errors: a measurement that scatters a lot
 // changes the formula only a little.
