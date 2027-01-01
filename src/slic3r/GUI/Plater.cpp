@@ -10267,7 +10267,10 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
             view3D->reload_scene(true);
             view3D->set_as_dirty();
         }
-        if (!silence) wxGetApp().app_config->update_skein_dir(input_files[input_files.size() - 1].parent_path().make_preferred().string());
+        // BlueWhale: a calibration model comes from the program folder, which is no place to offer for saving the G-code
+        const fs::path last_dir = input_files[input_files.size() - 1].parent_path().make_preferred();
+        if (!silence && !boost::starts_with(last_dir.string(), fs::path(Slic3r::resources_dir()).make_preferred().string()))
+            wxGetApp().app_config->update_skein_dir(last_dir.string());
         // XXX: Plater.pm had @loaded_files, but didn't seem to fill them with the filenames...
     }
 
