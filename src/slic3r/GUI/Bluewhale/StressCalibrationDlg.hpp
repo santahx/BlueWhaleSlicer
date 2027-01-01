@@ -13,8 +13,8 @@ namespace Slic3r { namespace GUI {
 
 class Plater;
 
-// Stress calibration: puts the test part on the plate, and turns what was read from it into the "measured effect" settings of
-// the stress balance. What the formula did to the part is remembered between printing and measuring.
+// Stress calibration: puts the test part on the plate, and turns what was read from it into the "measured effect" setting of
+// the stress balance.
 class StressCalibrationDlg : public DPIDialog
 {
 public:
@@ -32,7 +32,7 @@ private:
 
     Plater    *m_plater;
     TextInput *m_room;
-    std::array<TextInput *, Slic3r::Bluewhale::STRESS_STRIPS> m_lift, m_split;
+    std::array<TextInput *, Slic3r::Bluewhale::STRESS_STRIPS> m_step;
 };
 
 }} // namespace Slic3r::GUI

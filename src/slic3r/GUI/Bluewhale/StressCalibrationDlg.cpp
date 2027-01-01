@@ -1,13 +1,13 @@
 #include "StressCalibrationDlg.hpp"
 
-#include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Bluewhale/StressBalance.hpp"
 #include "libslic3r/Config.hpp"
-#include "libslic3r/LocalesUtils.hpp"
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/PrintConfig.hpp"
+#include "libslic3r/Utils.hpp"
 #include "libslic3r/calib.hpp"
+#include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/GUI/I18N.hpp"
 #include "slic3r/GUI/MsgDialog.hpp"
@@ -20,9 +20,12 @@
 #include "slic3r/GUI/Widgets/TextInput.hpp"
 #include "slic3r/GUI/format.hpp"
 
+#include <wx/bitmap.h>
 #include <wx/colour.h>
+#include <wx/image.h>
 #include <wx/settings.h>
 #include <wx/sizer.h>
+#include <wx/statbmp.h>
 #include <wx/stattext.h>
 
 #include <algorithm>
@@ -38,7 +41,7 @@ using namespace Slic3r::Bluewhale;
 
 namespace {
 
-constexpr const char *SECTION = "stress_calibration";
+constexpr int PICTURE_WIDTH = 240;
 
 // Accepts a comma as well as a point.
 bool read(const TextInput *input, double &value)
@@ -82,37 +85,46 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     auto      label = [this](const wxString &text = wxEmptyString) { return new wxStaticText(this, wxID_ANY, text); };
     auto      help  = [this, label](const wxString &text) {
         wxStaticText *out = label(text);
-        out->Wrap(FromDIP(560));
+        out->Wrap(FromDIP(4 * PICTURE_WIDTH));
         return out;
     };
 
     // 1. Print
     auto *print = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("1. Print the test part")), wxVERTICAL);
-    print->Add(help(_L("Calibrates the formula behind stress balancing. Strip 1 is printed without the formula, strip 2 with half and strip 3 with its "
-                       "full strength. The pair of tongues next to each strip shows when a layer line cracks. Use the filament and the process you "
-                       "want to calibrate.")), 0, wxALL, small);
+    print->Add(help(_L("The tension in the plastic bends each of the three strips upwards. Strip 1 is printed without the formula of stress balancing, "
+                       "strip 2 with half and strip 3 with its full strength. If the formula works, strip 3 bends the least. Use the filament and the "
+                       "process you want to calibrate.")), 0, wxALL, small);
     auto *start = new Button(this, _L("Create test part"));
     start->SetStyle(ButtonStyle::Confirm, ButtonType::Choice);
     print->Add(start, 0, wxALL | wxALIGN_RIGHT, small);
     top->Add(print, 0, wxLEFT | wxRIGHT | wxTOP | wxEXPAND, gap);
 
     // 2. Measure
-    auto *measure = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("2. Enter the measured values")), wxVERTICAL);
-    measure->Add(help(_L("Let everything cool down. The number of notches tells the strip: one for strip 1. The wedge is 0.5 mm thick at its tip, "
-                         "and there is a mark every 0.5 mm, a wide one at 1, 2 and 3 mm.")), 0, wxALL, small);
-    measure->Add(help(_L("Lift: put the strip on a flat table and press down its first two legs. Push the wedge, lying on its side, under the foot "
-                         "at the other end until it touches, and read the thickness there.")), 0, wxALL, small);
-    measure->Add(help(_L("Crack: stand the wedge on the base between the two tongues and push it in slowly until a tongue cracks. Read the "
-                         "thickness where the wedge enters the gap.")), 0, wxALL, small);
-    auto *values = new wxFlexGridSizer(3, small, gap);
-    values->AddSpacer(0);
-    values->Add(label(_L("Lift")));
-    values->Add(label(_L_CONTEXT("Crack", "Stress calibration")));
+    auto *measure = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("2. Measure with the stair")), wxVERTICAL);
+    const std::array<wxString, 4> steps{
+        _L("Let the plate cool down, take it off and bend it a little. Do not pull at the strips."),
+        _L("Put the part on a flat table and tape only the grip down firmly."),
+        _L("Push the stair, its low end first, under the last foot of strip 1 until it stops."),
+        _L("Read the number of the highest step that fits under the foot. If none fits, it is 0. Do the same with strips 2 and 3.")};
+    auto *pictures = new wxFlexGridSizer(int(steps.size()), small, gap);
+    for (size_t i = 0; i < steps.size(); ++i) {
+        // Drawn by bluewhale/modell/anleitung.py
+        wxImage image;
+        if (image.LoadFile(from_u8(Slic3r::resources_dir() + "/calib/stress_balance/schritt_" + std::to_string(i + 1) + ".png"), wxBITMAP_TYPE_PNG))
+            image.Rescale(FromDIP(PICTURE_WIDTH), FromDIP(PICTURE_WIDTH) * 3 / 4, wxIMAGE_QUALITY_HIGH);
+        pictures->Add(new wxStaticBitmap(this, wxID_ANY, image.IsOk() ? wxBitmap(image) : wxBitmap()));
+    }
+    for (size_t i = 0; i < steps.size(); ++i) {
+        wxStaticText *text = label(wxString::Format("%d. ", int(i + 1)) + steps[i]);
+        text->Wrap(FromDIP(PICTURE_WIDTH));
+        pictures->Add(text);
+    }
+    measure->Add(pictures, 0, wxALL, small);
+    auto *values = new wxFlexGridSizer(2, small, gap);
     const std::array<wxString, STRESS_STRIPS> names{_L("Strip 1 (without formula)"), _L("Strip 2 (half strength)"), _L("Strip 3 (full strength)")};
     for (int i = 0; i < STRESS_STRIPS; ++i) {
         values->Add(label(names[i]), 0, wxALIGN_CENTER_VERTICAL);
-        values->Add(m_lift[i] = input(_L("mm")));
-        values->Add(m_split[i] = input(_L("mm")));
+        values->Add(m_step[i] = input(_L_CONTEXT("Step", "Stress calibration")));
     }
     values->Add(label(_L("Room temperature")), 0, wxALIGN_CENTER_VERTICAL);
     values->Add(m_room = input(wxString::FromUTF8("\u2103")));
@@ -132,64 +144,58 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
 
 void StressCalibrationDlg::on_start()
 {
-    // What the formula does to a part that would certainly crack. Within a layer only the fan can differ from strip to strip.
-    constexpr double          RISK = 1.;
-    const PresetBundle       &presets  = *wxGetApp().preset_bundle;
-    const DynamicPrintConfig &filament = presets.filaments.get_edited_preset().config;
-    const double              fan      = std::clamp(filament.option<ConfigOptionFloats>("fan_max_speed")->get_at(0) / 100., 0., 1.);
-    const StressSettings      full     = choose_settings(RISK, fan, limits_of(presets.prints.get_edited_preset().config));
+    PresetBundle      &presets = *wxGetApp().preset_bundle;
+    const BedType      plate   = presets.project_config.opt_enum<BedType>("curr_bed_type");
+    const std::array<std::string, 2> keys{get_bed_temp_1st_layer_key(plate), get_bed_temp_key(plate)};
+    bool change_bed = false;
+    if (const auto *bed = presets.filaments.get_edited_preset().config.option<ConfigOptionInts>(keys.back()); bed && bed->get_at(0) != STRESS_BED) {
+        MessageDialog ask(this, format_wxstr(_L("The filament heats the bed to %1% \u2103, but the evaluation is calculated for %2% \u2103. Use %2% \u2103 for "
+                                                "this print? The saved filament stays as it is."), bed->get_at(0), STRESS_BED),
+                          _L("Stress calibration"), wxICON_QUESTION | wxYES_NO);
+        change_bed = ask.ShowModal() == wxID_YES;
+    }
     Calib_Params params;
     params.mode  = CalibMode::Calib_Stress;
-    params.start = std::round(fan * 100.);
-    params.end   = std::round(full.fan * 100.);
-    if (params.start < params.end + 20.) {
-        MessageDialog(this, _L("The formula has too little room to act: the filament hardly uses the fan, or the lowest fan speed of stress balancing is "
-                               "too high."), wxEmptyString, wxICON_WARNING | wxOK).ShowModal();
-        return;
-    }
-    wxGetApp().app_config->set(SECTION, "fan_without", float_to_string_decimal_point(params.start));
-    wxGetApp().app_config->set(SECTION, "fan_full", float_to_string_decimal_point(params.end));
+    params.start = STRESS_FAN_FIRST;
+    params.end   = STRESS_FAN_LAST;
     m_plater->calib_stress(params);
+    if (change_bed) {
+        DynamicPrintConfig &filament = presets.filaments.get_edited_preset().config;
+        for (const std::string &key : keys)
+            if (auto *bed = filament.option<ConfigOptionInts>(key))
+                std::fill(bed->values.begin(), bed->values.end(), STRESS_BED);
+        wxGetApp().get_tab(Preset::TYPE_FILAMENT)->update_dirty();
+        wxGetApp().get_tab(Preset::TYPE_FILAMENT)->reload_config();
+        m_plater->on_config_change(presets.full_config());
+    }
     EndModal(wxID_OK);
 }
 
 void StressCalibrationDlg::on_evaluate()
 {
     StressReadings readings;
-    StressResult   result;
-    auto           value = [](const TextInput *input) { double v = 0.; return read(input, v) ? v : 0.; };
-    auto           printed = [](const char *key, double fallback) {
-        const std::string text = wxGetApp().app_config->get(SECTION, key);
-        size_t            read = 0;
-        return text.empty() ? fallback : string_to_double_decimal_point(text, &read);
-    };
-    readings.fan_first = printed("fan_without", readings.fan_first);
-    readings.fan_last  = printed("fan_full", readings.fan_last);
-    for (int i = 0; i < STRESS_STRIPS; ++i) {
-        readings.lift[i]  = value(m_lift[i]);
-        readings.split[i] = value(m_split[i]);
-    }
+    for (int i = 0; i < STRESS_STRIPS; ++i)
+        if (double step = 0.; read(m_step[i], step) && step == std::floor(step) && step >= 0. && step <= STRESS_STEPS)
+            readings.step[i] = int(step);
     read(m_room, readings.room);
-    readings.nozzle = wxGetApp().preset_bundle->filaments.get_edited_preset().config.opt_int("nozzle_temperature", 0);
-    result          = evaluate_stress(readings);
+    const StressResult result = evaluate_stress(readings);
     if (!result.valid) {
-        MessageDialog(this, _L("There are not enough values to evaluate. The lift of all three strips and at least one crack have to be measured."), wxEmptyString, wxICON_WARNING | wxOK).ShowModal();
+        MessageDialog(this, format_wxstr(_L("Enter the number of a step for each of the three strips, a whole number from 0 to %1%."), STRESS_STEPS),
+                      wxEmptyString, wxICON_WARNING | wxOK).ShowModal();
         return;
     }
-    wxString text;
-    std::vector<std::pair<const char *, double>> effects;
-    auto add = [&](const wxString &name, const char *key, const StressEffect &e) {
-        // An uncertain value is drawn towards the calculation instead of being refused.
-        const double used = weighted_effect(e);
-        text += format_wxstr(_L("%1%: measured %2%%% of the calculated value (uncertainty about %3% points), used %4%%%\n"), name,
-                             int(std::lround(e.effect * 100.)), int(std::lround(e.error * 100.)), int(std::lround(used * 100.)));
-        effects.emplace_back(key, used);
-    };
-    add(_L("Crack risk in the formula"), "stress_balance_risk_scale", result.risk);
-    add(_L("Effect of the formula"), "stress_balance_tension_effect", result.tension);
+    wxString text = result.verdict == StressVerdict::Works    ? _L("The formula works: strip 3 bends clearly less than strip 1.") :
+                    result.verdict == StressVerdict::NoEffect ? _L("No effect of the formula can be seen: strips 1 and 3 bend about the same.") :
+                                                                _L("Unclear: strips 1 and 3 differ by two steps only. Better measure again before you use the result.");
+    text += "\n";
+    if (result.uneven)
+        text += _L("Strip 2 does not fit to the other two. Better measure all three again.") + "\n";
+    // An uncertain value is drawn towards the calculation instead of being refused.
+    const double used = weighted_effect(result.tension);
+    const std::vector<std::pair<const char *, double>> effects{{"stress_balance_tension_effect", used}};
+    text += "\n" + format_wxstr(_L("%1%: measured %2%%% of the calculated value (uncertainty about %3% points), used %4%%%\n"), _L("Effect of the formula"),
+                                int(std::lround(result.tension.effect * 100.)), int(std::lround(result.tension.error * 100.)), int(std::lround(used * 100.)));
     text += "\n" + compare_choice(effects);
-    if (result.risk.error > 0.4 * std::max(1., result.risk.effect) || result.tension.error > 0.4)
-        text += "\n" + _L("The measured values scatter a lot. Better repeat the test before you use the result.") + "\n";
     text += "\n" + _L("Write the calibrated formula into the current process?");
     MessageDialog ask(this, text, _L("Stress calibration"), wxICON_QUESTION | wxYES_NO);
     if (ask.ShowModal() == wxID_YES) {

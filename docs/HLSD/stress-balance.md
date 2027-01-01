@@ -49,29 +49,28 @@ are no extrusion role: the G-code and the slicer's statistics know only the oute
 
 ## Calibration
 
-`Calib_Stress` prints one small part (`stress_short.stl`, about 20 minutes and 4 g). What varies is the strength of the
-formula: strip 1 is printed without it, strip 2 with half and strip 3 with its full strength for a part that would certainly
-crack. The limits of the process apply. Each strip has a pair of tongues, and there is a measuring wedge. Within one layer only
-the fan can follow the formula; nozzle and bed stay at the values of the presets.
+`Calib_Stress` prints one small part (about 24 minutes and 4.2 g): three strips that hang on one grip (`gabel.stl`) and a
+measuring stair (`treppe.stl`). Strip 1 is printed without the formula, strip 2 with half and strip 3 with its full strength.
+Within one layer only the fan can follow the formula; nozzle and bed stay at the values of the presets. The fan always goes
+from 100 over 50 to 0 %, because with the fan speeds of usual PETG presets the strips would differ by less than three steps.
 
-- **Strips: tension.** In the formula about 80 % of what the fan does is a change of tension. A strip stands on thin legs that
-  hold it straight while printing; taken off, it bends by the tension inside. Pressing down one end lifts the other about
-  three times as far as the middle would bow. The legs are needed: directly on the warm bed the tension relaxes.
-- **Tongues: bond.** The wedge bends two thin tongues apart until one cracks at the base, where all the pull meets in one
-  layer line.
+In the formula about 80 % of what the fan does is a change of tension. A strip stands on thin legs that hold it straight
+while printing; taken off, it bends up by the tension inside. The legs are needed: directly on the warm bed the tension
+relaxes. With the grip taped to a table, the highest step of the stair that fits under the last foot is the reading, without
+a calliper and with both hands free. `bluewhale/modell/anleitung.py` draws the four pictures of the dialog.
 
-Lift and spread, each divided by its calculated value, give `stress_balance_risk_scale`, which multiplies every calculated
-risk. The slope of the lift over the fan gives `stress_balance_tension_effect`. Uncertain values are drawn towards the
-calculation (`weighted_effect`).
+The difference between strips 1 and 3, divided by the calculated one, gives `stress_balance_tension_effect`; what moves all
+strips alike, such as the grip or the table, drops out. An uncertain value is drawn towards the calculation
+(`weighted_effect`). Three steps or more count as an effect, one or less as none. Strip 2 only shows a misreading.
 
-The part cools differently from a large one. The readings are therefore compared with calculated values of the part itself
-(`bluewhale/modell/stress_reference.py`), which hold for the height and speed of the strips set in `Plater::calib_stress`.
-Simulated readings with errors of 0.1 mm at the strips, 0.05 mm at the tongues and 10 % scatter of the cracking give 8 points
-of uncertainty for the risk and 9 for the effect of the formula, in addition to the unknown error of the model.
+The part cools differently from a large one. The reading is therefore compared with calculated values of the part itself
+(`bluewhale/modell/gabel_rechnung.py`), which hold for the height and speed of the strips set in `Plater::calib_stress` and a
+bed of 80 deg C; the dialog offers that bed temperature for the print. In simulated measurements with misread steps, three
+steps or more appear in 99.5 % of the prints if the formula works as calculated and in 0.2 % if it does not work. If the fan of
+the printer cools only half as well as assumed, a single print often stays unclear.
 
-The level rests on a beam calculation with assumed material values; it is the least certain of the results. Not calibrated:
-the influence of fan and nozzle on the bond (three tongue pairs scatter too much for that), room and bed temperature, infill,
-slowdown and corner flow.
+Not calibrated: `stress_balance_risk_scale` and the influence of fan and nozzle on the bond, because small parts scatter too
+much for that, and room and bed temperature, infill, slowdown and corner flow.
 
 ## Limits
 

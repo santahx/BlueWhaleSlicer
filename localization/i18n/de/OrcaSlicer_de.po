@@ -38773,8 +38773,63 @@ msgid "1. Print the test part"
 msgstr "1. Probeteil drucken"
 
 # AI Translated
-msgid "2. Enter the measured values"
-msgstr "2. Messwerte eintragen"
+msgid "The tension in the plastic bends each of the three strips upwards. Strip 1 is printed without the formula of stress balancing, strip 2 with half and strip 3 with its full strength. If the formula works, strip 3 bends the least. Use the filament and the process you want to calibrate."
+msgstr "Die Spannung im Kunststoff biegt jede der drei Leisten nach oben. Leiste 1 wird ohne die Formel des Spannungsausgleichs gedruckt, Leiste 2 mit halber und Leiste 3 mit voller Stärke. Wirkt die Formel, biegt sich Leiste 3 am wenigsten. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren wollen."
+
+# AI Translated
+msgid "2. Measure with the stair"
+msgstr "2. Mit der Treppe messen"
+
+# AI Translated
+msgctxt "Stress calibration"
+msgid "Step"
+msgstr "Stufe"
+
+# AI Translated
+msgid "Measuring stair"
+msgstr "Messtreppe"
+
+# AI Translated
+msgid "Let the plate cool down, take it off and bend it a little. Do not pull at the strips."
+msgstr "Platte abkühlen lassen, abnehmen und leicht biegen. Nicht an den Leisten ziehen."
+
+# AI Translated
+msgid "Put the part on a flat table and tape only the grip down firmly."
+msgstr "Teil auf einen ebenen Tisch stellen und nur den Griff mit Klebeband fest aufkleben."
+
+# AI Translated
+msgid "Push the stair, its low end first, under the last foot of strip 1 until it stops."
+msgstr "Die Treppe mit der flachen Seite voran unter den letzten Fuß von Leiste 1 schieben, bis sie anstößt."
+
+# AI Translated
+msgid "Read the number of the highest step that fits under the foot. If none fits, it is 0. Do the same with strips 2 and 3."
+msgstr "Die Zahl der höchsten Stufe ablesen, die unter den Fuß passt. Passt keine, ist es die 0. Bei Leiste 2 und 3 genauso."
+
+# AI Translated
+#, boost-format
+msgid "The filament heats the bed to %1% ℃, but the evaluation is calculated for %2% ℃. Use %2% ℃ for this print? The saved filament stays as it is."
+msgstr "Das Filament heizt das Bett auf %1% ℃, die Auswertung ist aber für %2% ℃ gerechnet. Für diesen Druck %2% ℃ verwenden? Das gespeicherte Filament bleibt, wie es ist."
+
+# AI Translated
+#, boost-format
+msgid "Enter the number of a step for each of the three strips, a whole number from 0 to %1%."
+msgstr "Tragen Sie für jede der drei Leisten die Nummer einer Stufe ein, eine ganze Zahl von 0 bis %1%."
+
+# AI Translated
+msgid "The formula works: strip 3 bends clearly less than strip 1."
+msgstr "Die Formel wirkt: Leiste 3 biegt sich deutlich weniger als Leiste 1."
+
+# AI Translated
+msgid "No effect of the formula can be seen: strips 1 and 3 bend about the same."
+msgstr "Keine Wirkung der Formel zu sehen: Leiste 1 und 3 biegen sich etwa gleich."
+
+# AI Translated
+msgid "Unclear: strips 1 and 3 differ by two steps only. Better measure again before you use the result."
+msgstr "Unklar: Leiste 1 und 3 unterscheiden sich nur um zwei Stufen. Messen Sie besser noch einmal, bevor Sie das Ergebnis verwenden."
+
+# AI Translated
+msgid "Strip 2 does not fit to the other two. Better measure all three again."
+msgstr "Leiste 2 passt nicht zu den anderen beiden. Messen Sie besser alle drei noch einmal."
 
 # AI Translated
 msgid "Strip 1 (without formula)"
@@ -38814,10 +38869,6 @@ msgid "%1%: measured %2%%% of the calculated value (uncertainty about %3% points
 msgstr "%1%: gemessen %2%%% des berechneten Werts (Unsicherheit rund %3% Punkte), übernommen %4%%%\n"
 
 # AI Translated
-msgid "Crack risk in the formula"
-msgstr "Rissrisiko in der Formel"
-
-# AI Translated
 #, boost-format
 msgid "Example, a part with a calculated crack risk of %1%%% and 30%% fan in the filament:"
 msgstr "Beispiel, ein Teil mit berechnetem Rissrisiko von %1%%% und 30 %% Lüfter im Filament:"
@@ -38837,8 +38888,8 @@ msgid "Measured crack risk"
 msgstr "Gemessenes Rissrisiko"
 
 # AI Translated
-msgid "How high the crack risk is on your printer with your filament, compared with the calculated one. Every calculated risk is multiplied by this, also for the stress relieved infill. The stress calibration determines it."
-msgstr "Wie hoch das Rissrisiko auf Ihrem Drucker mit Ihrem Filament ist, verglichen mit dem berechneten. Jedes berechnete Risiko wird damit multipliziert, auch für die entlastende Füllung. Die Spannungskalibrierung ermittelt diesen Wert."
+msgid "How high the crack risk is on your printer with your filament, compared with the calculated one. Every calculated risk is multiplied by this, also for the stress relieved infill. The stress calibration leaves this value as it is."
+msgstr "Wie hoch das Rissrisiko auf Ihrem Drucker mit Ihrem Filament ist, verglichen mit dem berechneten. Jedes berechnete Risiko wird damit multipliziert, auch für die entlastende Füllung. Die Spannungskalibrierung ändert diesen Wert nicht."
 
 # AI Translated
 msgid "Create test part"
@@ -38849,42 +38900,5 @@ msgid "Evaluate and apply"
 msgstr "Auswerten und übernehmen"
 
 # AI Translated
-msgid "The measured values scatter a lot. Better repeat the test before you use the result."
-msgstr "Die Messwerte streuen stark. Wiederholen Sie die Probe besser, bevor Sie das Ergebnis verwenden."
-
-# AI Translated
-msgid "Calibrates the formula behind stress balancing. Strip 1 is printed without the formula, strip 2 with half and strip 3 with its full strength. The pair of tongues next to each strip shows when a layer line cracks. Use the filament and the process you want to calibrate."
-msgstr "Kalibriert die Formel hinter dem Spannungsausgleich. Leiste 1 wird ohne die Formel gedruckt, Leiste 2 mit halber und Leiste 3 mit voller Stärke. Das Zungenpaar neben jeder Leiste zeigt, ab wann eine Schichtlinie reißt. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren wollen."
-
-# AI Translated
 msgid "Strip 2 (half strength)"
 msgstr "Leiste 2 (halbe Stärke)"
-
-# AI Translated
-msgid "Let everything cool down. The number of notches tells the strip: one for strip 1. The wedge is 0.5 mm thick at its tip, and there is a mark every 0.5 mm, a wide one at 1, 2 and 3 mm."
-msgstr "Alles abkühlen lassen. Die Zahl der Kerben nennt die Leiste: eine bei Leiste 1. Der Keil ist an der Spitze 0,5 mm dick und hat alle 0,5 mm einen Strich, bei 1, 2 und 3 mm einen breiten."
-
-# AI Translated
-msgid "Lift: put the strip on a flat table and press down its first two legs. Push the wedge, lying on its side, under the foot at the other end until it touches, and read the thickness there."
-msgstr "Anheben: Die Leiste auf einen ebenen Tisch stellen und ihre ersten beiden Beine andrücken. Den Keil flach liegend unter den Fuß am anderen Ende schieben, bis er anstößt, und dort die Dicke ablesen."
-
-# AI Translated
-msgid "Crack: stand the wedge on the base between the two tongues and push it in slowly until a tongue cracks. Read the thickness where the wedge enters the gap."
-msgstr "Riss: Den Keil hochkant auf den Fuß zwischen die beiden Zungen stellen und langsam hineinschieben, bis eine Zunge reißt. Die Dicke dort ablesen, wo der Keil in den Spalt eintritt."
-
-# AI Translated
-msgid "Lift"
-msgstr "Anheben"
-
-# AI Translated
-msgid "The formula has too little room to act: the filament hardly uses the fan, or the lowest fan speed of stress balancing is too high."
-msgstr "Die Formel hat zu wenig Spielraum: Das Filament nutzt den Lüfter kaum, oder die niedrigste Lüfterdrehzahl des Spannungsausgleichs ist zu hoch."
-
-# AI Translated
-msgid "There are not enough values to evaluate. The lift of all three strips and at least one crack have to be measured."
-msgstr "Das sind zu wenige Werte zum Auswerten. Nötig sind das Anheben aller drei Leisten und mindestens ein Riss."
-
-# AI Translated
-msgctxt "Stress calibration"
-msgid "Crack"
-msgstr "Riss"

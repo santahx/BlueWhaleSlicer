@@ -17893,10 +17893,30 @@ void Plater::calib_stress(const Calib_Params& params)
     wxGetApp().mainframe->select_tab(TAB_ID_PREPARE);
     if (params.mode != CalibMode::Calib_Stress)
         return;
-    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/stress_short.stl"))
+    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/gabel.stl"))
         return;
 
-    auto &config = model().objects[0]->config;
+    // The measuring stair belongs to the same object, so that the strips are cooled as calculated while it is printed, and lies
+    // behind the third strip.
+    ModelObject *object = model().objects[0];
+    TriangleMesh stair_mesh;
+    if (!stair_mesh.ReadSTLFile((Slic3r::resources_dir() + "/calib/stress_balance/treppe.stl").c_str()))
+        return;
+    const BoundingBoxf3 fork       = object->volumes[0]->mesh().transformed_bounding_box(object->volumes[0]->get_matrix());
+    const Vec3d         stair_size = stair_mesh.bounding_box().size();
+    ModelVolume        *stair      = object->add_volume(std::move(stair_mesh));
+    stair->name = into_u8(_L("Measuring stair"));
+    stair->set_offset(Vec3d(fork.min.x() + 33., fork.max.y() + 9., fork.min.z()) + 0.5 * stair_size);
+    stair->config.set_key_value("wall_loops", new ConfigOptionInt(2));
+    stair->config.set_key_value("sparse_infill_density", new ConfigOptionPercent(15));
+    stair->config.set_key_value("top_shell_layers", new ConfigOptionInt(2));
+    stair->config.set_key_value("bottom_shell_layers", new ConfigOptionInt(2));
+    stair->config.set_key_value("top_shell_thickness", new ConfigOptionFloat(0.));
+    stair->config.set_key_value("bottom_shell_thickness", new ConfigOptionFloat(0.));
+    object->invalidate_bounding_box();
+    sidebar().obj_list()->add_volumes_to_object_in_list(0);
+
+    auto &config = object->config;
     // Solid, so that only the fan differs.
     config.set_key_value("wall_loops", new ConfigOptionInt(10));
     config.set_key_value("sparse_infill_density", new ConfigOptionPercent(100));

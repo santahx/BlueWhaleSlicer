@@ -306,49 +306,53 @@ TEST_CASE("The stress calibration prints each strip with its own fan speed", "[S
     }
 }
 
-TEST_CASE("The readings of the stress calibration give risk and fan effect", "[StressBalance]")
+TEST_CASE("The steps read at the stress calibration give the effect of the formula", "[StressBalance]")
 {
-    // Calculated values for 100, 50 and 0 % fan, that is without the formula, with half and with full strength
-    // (bluewhale/modell/stress_reference.py)
+    // Calculated lifts of 3.64, 2.65 and 0.72 mm (bluewhale/modell/gabel_rechnung.py); step n is 0.4 + 0.56 n mm high
     StressReadings readings;
-    readings.lift  = {2.65, 2.03, 0.70};
-    readings.split = {1.874, 1.925, 2.039};
+    readings.step       = {5, 4, 0};
     StressResult result = evaluate_stress(readings);
     REQUIRE(result.valid);
-    CHECK_THAT(result.risk.effect, WithinAbs(1., 0.03));
-    CHECK_THAT(result.tension.effect, WithinAbs(1., 0.01));
-    CHECK(result.risk.error < 0.15);
-    CHECK(result.tension.error < 0.15);
+    CHECK_THAT(result.tension.effect, WithinAbs(1., 0.1));
+    CHECK(result.tension.error < 0.2);
+    CHECK(result.verdict == StressVerdict::Works);
+    CHECK_FALSE(result.uneven);
+
+    // A table that is not flat or a bent grip moves all strips alike.
+    readings.step = {7, 6, 2};
+    CHECK_THAT(evaluate_stress(readings).tension.effect, WithinAbs(result.tension.effect, 1e-9));
 
     // A colder room bends the strips more, which is not the fault of the filament.
+    readings.step = {6, 5, 0};
     readings.room = 18.;
-    readings.lift = {3.07, 2.41, 0.86};
-    CHECK_THAT(evaluate_stress(readings).risk.effect, WithinAbs(1., 0.05));
+    CHECK_THAT(evaluate_stress(readings).tension.effect, WithinAbs(1., 0.1));
+    readings.room = 24.;
 
-    // The same with the range of another filament
-    readings.room      = 24.;
-    readings.fan_first = 60.;
-    readings.lift      = {2.19, 1.66, 0.70};
-    CHECK_THAT(evaluate_stress(readings).tension.effect, WithinAbs(1., 0.01));
-    readings.fan_first = 100.;
+    readings.step = {5, 4, 2};
+    CHECK(evaluate_stress(readings).verdict == StressVerdict::Works);
+    readings.step = {5, 4, 3};
+    CHECK(evaluate_stress(readings).verdict == StressVerdict::Unclear);
+    readings.step = {5, 5, 4};
+    CHECK(evaluate_stress(readings).verdict == StressVerdict::NoEffect);
 
-    // Twice the bend, half the spread, and only one tongue read
-    readings.lift  = {5.30, 4.06, 1.40};
-    readings.split = {0., 1.56, 0.};
-    result         = evaluate_stress(readings);
-    REQUIRE(result.valid);
-    CHECK_THAT(result.risk.effect, WithinAbs(4., 0.1));
-    CHECK_THAT(result.tension.effect, WithinAbs(1., 0.01));
-
-    // The formula changes nothing
-    readings.lift = {1.5, 1.5, 1.5};
+    // The formula changes nothing, or even the wrong way
+    readings.step = {3, 3, 3};
     CHECK_THAT(evaluate_stress(readings).tension.effect, WithinAbs(0., 1e-9));
-    // Missing values
-    readings.split = {};
+    readings.step = {1, 2, 4};
+    result        = evaluate_stress(readings);
+    CHECK_THAT(result.tension.effect, WithinAbs(0., 1e-9));
+    CHECK(result.verdict == StressVerdict::NoEffect);
+
+    // The middle strip was misread
+    readings.step = {5, 0, 0};
+    CHECK(evaluate_stress(readings).uneven);
+
+    // Missing and impossible values
+    readings.step = {5, -1, 0};
     CHECK_FALSE(evaluate_stress(readings).valid);
-    readings.split = {2., 2., 2.};
-    readings.lift  = {1., 0., 2.};
+    readings.step = {STRESS_STEPS + 1, 4, 0};
     CHECK_FALSE(evaluate_stress(readings).valid);
+    CHECK_FALSE(evaluate_stress(StressReadings{}).valid);
 
     // The more a value scatters, the less it counts.
     StressEffect effect{true, 2., 0.};
