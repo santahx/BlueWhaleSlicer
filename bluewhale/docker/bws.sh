@@ -25,8 +25,8 @@ case "${1:-}" in
   build) shift; t=(); for x in "$@"; do t+=(--target "$x"); done; inc cmake --build /cache/app -j"$JOBS" "${t[@]}" -- -k "${BWS_KEEP_GOING:-1}" ;;
   test) shift; inc ctest --test-dir /cache/app/tests --output-on-failure -j"$JOBS" "$@" ;;
   # Orcas Paketskript erwartet resources/ und scripts/ neben dem Bauordner
-  paket) inc bash -ec 'rm -rf /cache/resources /cache/scripts; cp -al /cache/app/bluewhale-resources /cache/resources; cp -r scripts /cache/scripts
-         cmake --build /cache/app --target gettext_po_to_mo; cp -r /cache/app/bluewhale-resources/i18n /cache/resources/
+  paket) inc bash -ec 'cmake --build /cache/app --target OrcaSlicer; rm -rf /cache/resources /cache/scripts
+         cp -al /cache/app/bluewhale-resources /cache/resources; cp -r scripts /cache/scripts
          cd /cache/app; ./src/build_linux_image.sh -i; ls -lh /cache/app/*.AppImage' ;;
   run) shift; inc "$@" ;;
   *) sed -n 2,6p "$0"; exit 2 ;;
