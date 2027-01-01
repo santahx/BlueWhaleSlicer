@@ -193,7 +193,7 @@ void Button::SetVertical(bool vertical)
 //                           Background                                             Foreground                       Border on focus
 // Button Colors             0-Disabled 1-Pressed  2-Hover    3-Normal   4-Enabled  5-Disabled 6-Normal   7-Hover    8-Dark     9-Light
 wxString btn_regular[10]  = {"#DFDFDF", "#DFDFDF", "#D4D4D4", "#DFDFDF", "#DFDFDF", "#6B6A6A", "#262E30", "#262E30", "#1F73B7", "#1F73B7"};
-wxString btn_confirm[10]  = {"#DFDFDF", "#1F73B7", "#4A97D4", "#1F73B7", "#1F73B7", "#6B6A6A", "#FEFEFE", "#FEFEFE", "#22bfb0", "#00FFD4"};
+wxString btn_confirm[10]  = {"#DFDFDF", "#1F73B7", "#4A97D4", "#1F73B7", "#1F73B7", "#6B6A6A", "#FEFEFE", "#FEFEFE", "#4fb0f0", "#9BD4FF"};
 wxString btn_alert[10]    = {"#DFDFDF", "#DFDFDF", "#E14747", "#DFDFDF", "#DFDFDF", "#6B6A6A", "#262E30", "#FFFFFD", "#1F73B7", "#1F73B7"};
 wxString btn_disabled[10] = {"#DFDFDF", "#DFDFDF", "#DFDFDF", "#DFDFDF", "#DFDFDF", "#6B6A6A", "#6B6A6A", "#262E30", "#DFDFDF", "#DFDFDF"};
 
