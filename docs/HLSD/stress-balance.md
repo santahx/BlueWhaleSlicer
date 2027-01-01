@@ -32,9 +32,24 @@ OrcaSlicer's own files only contain short calls, marked `BlueWhale`.
 
 ## Calibration
 
-`Calib_Stress` prints a part with two columns of notched segments, each segment with another nozzle temperature or fan
-speed. The user breaks the segments on a kitchen scale; the dialog fits the slope of the breaking loads and stores the
-ratio to the assumed effect in the process (`stress_balance_nozzle_effect`, `stress_balance_fan_effect`).
+`Calib_Stress` has two test parts, chosen by `Calib_Params::test_model` (`StressTest`):
+
+- **Strips** (`stress_strips.stl`), the main test. In the formula about 80 % of what the fan does is a change of tension,
+  which a break test cannot show. Five strips stand on thin legs that hold them straight while printing; taken off, each
+  bends by the tension inside. All strips are printed at the same height and each layer switches the fan from strip to
+  strip, so that bed temperature and height are equal for all. The gap below the middle is read with the printed wedge.
+  Result: `stress_balance_tension_effect`.
+- **Break test** (`stress_test.stl`). Four equal columns with four notches; fan and nozzle take a high and a low value
+  independently of each other, and the regression removes the height. Result: `stress_balance_fan_effect` and
+  `stress_balance_nozzle_effect`.
+
+Both parts cool differently from a large part. The measured slopes are therefore compared with the calculated slopes of the
+test parts themselves (`bluewhale/modell/stress_reference.py`), which hold for the speeds set in `Plater::calib_stress`.
+Each result carries the standard error that follows from the scatter of the values. Calculated from simulated readings: an
+error of 0.1 mm at the strips gives 14 points; 10 % scatter of the breaking loads gives 11 points for the fan, but 56
+points for the nozzle.
+
+Not calibrated: room and bed temperature, infill, slowdown and corner flow.
 
 ## Limits
 

@@ -17884,30 +17884,38 @@ void Plater::calib_retraction(const Calib_Params& params)
     p->background_process.fff_print()->set_calib_params(params);
 }
 
-// BlueWhale: break test for the stress balance
+// BlueWhale: strips and break test for the stress balance
 void Plater::calib_stress(const Calib_Params& params)
 {
     new_project(false, false, _L("Stress calibration"));
     wxGetApp().mainframe->select_tab(TAB_ID_PREPARE);
     if (params.mode != CalibMode::Calib_Stress)
         return;
-    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/stress_test.stl"))
+    const bool strips = params.test_model == int(Slic3r::Bluewhale::StressTest::Tension);
+    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/" + (strips ? "stress_strips.stl" : "stress_test.stl")))
         return;
 
-    auto *obj = model().objects[0];
-    // The notches have to be solid, so that only the bond between the layers is measured.
-    obj->config.set_key_value("wall_loops", new ConfigOptionInt(4));
-    obj->config.set_key_value("sparse_infill_density", new ConfigOptionPercent(100));
-    obj->config.set_key_value("alternate_extra_wall", new ConfigOptionBool(false));
-    obj->config.set_key_value("layer_height", new ConfigOptionFloat(0.2));
-    obj->config.set_key_value("enable_support", new ConfigOptionBool(false));
-    obj->config.set_key_value("stress_infill", new ConfigOptionBool(false));
+    auto &config = model().objects[0]->config;
+    // Solid, so that only the values of the calibration differ. The speed is fixed because the cooling depends on the time
+    // per layer, and the evaluation compares with a calculation for this speed.
+    config.set_key_value("wall_loops", new ConfigOptionInt(strips ? 10 : 4));
+    config.set_key_value("sparse_infill_density", new ConfigOptionPercent(100));
+    config.set_key_value("alternate_extra_wall", new ConfigOptionBool(false));
+    config.set_key_value("layer_height", new ConfigOptionFloat(0.2));
+    config.set_key_value("enable_support", new ConfigOptionBool(false));
+    config.set_key_value("brim_type", new ConfigOptionEnum<BrimType>(btNoBrim));
+    config.set_key_value("stress_infill", new ConfigOptionBool(false));
+    config.set_key_value("enable_overhang_speed", new ConfigOptionBoolsNullable(1, false));
+    // The foot of the columns is large and does not count, it keeps the speed of the process.
+    ModelConfig *fixed = &config;
+    if (!strips) {
+        fixed = &model().objects[0]->layer_config_ranges[{3., 60.}];
+        fixed->set_key_value("layer_height", new ConfigOptionFloat(0.2));
+    }
+    const double speed = strips ? Slic3r::Bluewhale::STRESS_STRIP_SPEED : Slic3r::Bluewhale::STRESS_BOND_SPEED;
+    for (const char *key : {"outer_wall_speed", "inner_wall_speed", "sparse_infill_speed", "internal_solid_infill_speed", "top_surface_speed", "gap_infill_speed"})
+        fixed->set_key_value(key, new ConfigOptionFloatsNullable(1, speed));
     changed_objects({ 0 });
-
-    // The nose of a segment lies 9 mm above its notch, which is half a segment into the next one.
-    const double height = (Slic3r::Bluewhale::stress_test_segments(params.start, params.end, params.step) + 0.5) * Slic3r::Bluewhale::STRESS_TEST_SEGMENT;
-    if (height < obj->bounding_box_exact().size().z() - EPSILON)
-        cut_horizontal(0, 0, height, ModelObjectCutAttribute::KeepLower);
 
     p->background_process.fff_print()->set_calib_params(params);
 }
