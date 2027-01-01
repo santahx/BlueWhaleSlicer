@@ -16,7 +16,7 @@ namespace Slic3r { namespace GUI {
 
 class Plater;
 
-// Stress calibration: puts one of the two test parts on the plate, and turns what was measured on it into the
+// Stress calibration: puts one of the test parts on the plate, and turns what was measured on it into the
 // "measured effect" settings of the stress balance. The range is remembered between printing and measuring.
 class StressCalibrationDlg : public DPIDialog
 {
@@ -30,6 +30,8 @@ private:
     struct Range { double fan_first = 0., fan_last = 0., nozzle_low = 0., nozzle_high = 0.; };
 
     Slic3r::Bluewhale::StressTest test() const;
+    bool strips() const { return test() != Slic3r::Bluewhale::StressTest::Bond; }    // has strips
+    bool columns() const { return test() != Slic3r::Bluewhale::StressTest::Tension; } // has columns
     bool read_range(Range &range) const;
     void load_range();
     void save_range() const;
@@ -37,6 +39,8 @@ private:
     void update_labels();
     void on_start();
     void on_evaluate();
+    // What the balance would choose for an example part with the given effects, compared with the current process
+    wxString compare_choice(const std::vector<std::pair<const char *, double>> &effects) const;
     void apply(const std::vector<std::pair<const char *, double>> &effects);
 
     Plater       *m_plater;

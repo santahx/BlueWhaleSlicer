@@ -44,6 +44,8 @@ struct StressField
     // Risk at a position; positions outside take the nearest voxel.
     float  sample(double x, double y, double z) const;
     double layer_risk_at(double z) const;
+    // Multiplies every risk, to match the model to a measurement.
+    void   scale(double factor);
 };
 
 // A part as the model sees it: fill grade 0..1 per voxel, and the layers as they cool.

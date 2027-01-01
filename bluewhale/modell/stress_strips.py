@@ -27,6 +27,8 @@ def keil():
         d = .5 + .5*i; x = (d - .5)*20; w = .8 if i % 2 else .4
         if 0 < x < lang: k -= quader(x - w, x + w, -1, 6, fuss - .6, fuss + 1)
     return k.translate((-46, -12.5, 0))
-g = M.batch_boolean([streifen(i + 1).translate((0, i*PITCH, 0)) for i in range(N)] + [keil()], m.OpType.Add); k = g.to_mesh()
-t = trimesh.Trimesh(k.vert_properties[:, :3], k.tri_verts); assert t.is_watertight and len(g.decompose()) == N + 1
-t.export(sys.argv[1]); b = g.bounding_box(); print(b, 'erster Streifen', round(-b[1], 2), 'mm ueber dem Rand,', round(g.volume()/1000*1.27, 1), 'g')
+def teile(): return [streifen(i + 1).translate((0, i*PITCH, 0)) for i in range(N)] + [keil()]
+if __name__ == '__main__':
+    g = M.batch_boolean(teile(), m.OpType.Add); k = g.to_mesh()
+    t = trimesh.Trimesh(k.vert_properties[:, :3], k.tri_verts); assert t.is_watertight and len(g.decompose()) == N + 1
+    t.export(sys.argv[1]); b = g.bounding_box(); print(b, 'erster Streifen', round(-b[1], 2), 'mm ueber dem Rand,', round(g.volume()/1000*1.27, 1), 'g')

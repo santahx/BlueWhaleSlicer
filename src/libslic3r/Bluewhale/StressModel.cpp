@@ -161,6 +161,15 @@ float StressField::sample(double x, double y, double z) const
     return at(index(x - x0, size[0]), index(y - y0, size[1]), index(z - 0.05, size[2]));
 }
 
+void StressField::scale(double factor)
+{
+    for (float &r : risk)
+        r = float(r * factor);
+    for (double &r : layer_risk)
+        r *= factor;
+    max_risk *= factor;
+}
+
 double StressField::layer_risk_at(double z) const
 {
     return layer_risk.empty() ? 0. : layer_risk[std::clamp(int(std::floor((z - 0.05) / cell)), 0, int(layer_risk.size()) - 1)];

@@ -38772,18 +38772,6 @@ msgid "2. Enter the measured values"
 msgstr "2. Messwerte eintragen"
 
 # AI Translated
-msgid "Tension (strips)"
-msgstr "Spannung (Streifen)"
-
-# AI Translated
-msgid "Layer bond (break test)"
-msgstr "Schichthalt (Bruchprobe)"
-
-# AI Translated
-msgid "Four equal columns with four notches each. Fan and nozzle temperature change from segment to segment, so that one print shows both effects. This is the smaller part of the effect; print the strips first."
-msgstr "Vier gleiche Säulen mit je vier Kerben. Lüfter und Düsentemperatur wechseln von Abschnitt zu Abschnitt, damit ein Druck beide Wirkungen zeigt. Das ist der kleinere Teil der Wirkung; drucken Sie zuerst die Streifen."
-
-# AI Translated
 msgid "Five strips, each printed with its own fan speed. The layers pull together while they cool and bend the strip: the straightest strip has the least tension. Strip 1 is next to the measuring wedge and has one notch at its end, strip 5 has five."
 msgstr "Fünf Streifen, jeder mit eigener Lüfterdrehzahl. Die Schichten ziehen sich beim Abkühlen zusammen und biegen den Streifen: Der geradeste hat die geringste Spannung. Streifen 1 liegt neben dem Messkeil und hat eine Kerbe am Ende, Streifen 5 hat fünf."
 
@@ -38883,6 +38871,58 @@ msgstr "Gemessene Wirkung der Düse auf den Schichthalt"
 # AI Translated
 msgid "How strongly the fan raises the tension in the part on your printer, compared with the simulation. This is the most important of the three measured values. The stress calibration determines it."
 msgstr "Wie stark der Lüfter auf Ihrem Drucker die Spannung im Teil erhöht, verglichen mit der Simulation. Das ist der wichtigste der drei Messwerte. Die Spannungskalibrierung ermittelt ihn."
+
+# AI Translated
+msgid "Whole formula"
+msgstr "Ganze Formel"
+
+# AI Translated
+msgid "Only the fan (strips)"
+msgstr "Nur Lüfter (Streifen)"
+
+# AI Translated
+msgid "Only the layer bond (break test)"
+msgstr "Nur Schichthalt (Bruchprobe)"
+
+# AI Translated
+msgid "One print for everything in the stress formula that can be measured. The five strips bend by the tension inside them, the four columns behind them show how well the layers hold. Together they give the crack risk on your printer, and how fan and nozzle change it. Use the filament and the process you want to calibrate."
+msgstr "Ein Druck für alles, was sich an der Spannungsformel messen lässt. Die fünf Streifen biegen sich durch ihre innere Spannung, die vier Säulen dahinter zeigen, wie gut die Schichten halten. Zusammen ergeben sie das Rissrisiko auf Ihrem Drucker und wie Lüfter und Düse es verändern. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren wollen."
+
+# AI Translated
+msgid "Four equal columns with four notches each. Fan and nozzle temperature change from segment to segment, so that one print shows both effects. This is the smaller part of the effect."
+msgstr "Vier gleiche Säulen mit je vier Kerben. Lüfter und Düsentemperatur wechseln von Abschnitt zu Abschnitt, damit ein Druck beide Wirkungen zeigt. Das ist der kleinere Teil der Wirkung."
+
+# AI Translated
+#, boost-format
+msgid "%1%: measured %2%%% of the calculated value (uncertainty about %3% points), used %4%%%\n"
+msgstr "%1%: gemessen %2%%% des berechneten Werts (Unsicherheit rund %3% Punkte), übernommen %4%%%\n"
+
+# AI Translated
+msgid "Crack risk"
+msgstr "Rissrisiko"
+
+# AI Translated
+#, boost-format
+msgid "Example, a part with a calculated crack risk of %1%%% and 30%% fan in the filament:"
+msgstr "Beispiel, ein Teil mit berechnetem Rissrisiko von %1%%% und 30 %% Lüfter im Filament:"
+
+# AI Translated
+#, boost-format
+msgid "Formula so far: fan %1%%%, nozzle +%2% ℃, bed +%3% ℃"
+msgstr "Formel bisher: Lüfter %1%%%, Düse +%2% ℃, Bett +%3% ℃"
+
+# AI Translated
+#, boost-format
+msgid "Calibrated formula: fan %1%%%, nozzle +%2% ℃, bed +%3% ℃"
+msgstr "Kalibrierte Formel: Lüfter %1%%%, Düse +%2% ℃, Bett +%3% ℃"
+
+# AI Translated
+msgid "Measured crack risk"
+msgstr "Gemessenes Rissrisiko"
+
+# AI Translated
+msgid "How high the crack risk is on your printer with your filament, compared with the calculated one. Every calculated risk is multiplied by this, also for the stress relieved infill. The calibration of the whole formula determines it."
+msgstr "Wie hoch das Rissrisiko auf Ihrem Drucker mit Ihrem Filament ist, verglichen mit dem berechneten. Jedes berechnete Risiko wird damit multipliziert, auch für die entlastende Füllung. Die Kalibrierung der ganzen Formel ermittelt diesen Wert."
 
 # AI Translated
 msgid "Create test part"

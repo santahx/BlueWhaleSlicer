@@ -938,7 +938,7 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
         toggle_line(el, relieve, -1, _L("Turn on stress relieved infill to show this setting."));
     for (auto el : { "stress_balance_strength", "stress_balance_target", "stress_balance_room_temperature", "stress_balance_min_fan",
                      "stress_balance_max_nozzle", "stress_balance_max_bed", "stress_balance_aux_fan_off", "stress_balance_slowdown",
-                     "stress_balance_corner_flow", "stress_balance_nozzle_effect", "stress_balance_tension_effect", "stress_balance_fan_effect" })
+                     "stress_balance_corner_flow", "stress_balance_risk_scale", "stress_balance_nozzle_effect", "stress_balance_tension_effect", "stress_balance_fan_effect" })
         toggle_line(el, config->opt_bool("stress_balance"), -1, _L("Turn on stress balancing to show this setting."));
 
     // Orca: separate infills

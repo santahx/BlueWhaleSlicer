@@ -190,9 +190,10 @@ void relieve_infill(PrintObject &object)
         return;
 
     const ThrowIfCanceled canceled = [print]() { if (print->canceled()) throw CanceledException(); };
-    const StressField     field    = compute_stress(make_stress_input(object), StressConditions(), canceled);
+    StressField           field    = compute_stress(make_stress_input(object), StressConditions(), canceled);
     if (field.empty())
         return;
+    field.scale(print->config().stress_balance_risk_scale.value / 100.);
     const StressInput     before = make_stress_input(object, CHECK_CELL);
     std::vector<Surfaces> original;
     for (const Layer *layer : object.layers())

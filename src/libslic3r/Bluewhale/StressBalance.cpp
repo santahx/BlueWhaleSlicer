@@ -113,7 +113,7 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
     if (calibration) {
         const Calib_Params &params = print.calib_params();
         out->m_calibration = true;
-        out->m_test        = params.test_model == int(StressTest::Bond) ? StressTest::Bond : StressTest::Tension;
+        out->m_test        = StressTest(std::clamp(params.test_model, 0, int(StressTest::Formula)));
         out->m_fan_first   = params.start;
         out->m_fan_last    = params.end;
         out->m_nozzle_low  = params.stress_nozzle_low;
@@ -149,6 +149,7 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
             continue;
         Part part;
         part.field = compute_stress(make_stress_input(*source), reference, [&print]() { if (print.canceled()) throw CanceledException(); });
+        part.field.scale(cfg.stress_balance_risk_scale.value / 100.);
         part.z0    = source->layers().front()->print_z - source->layers().front()->height;
         for (const PrintInstance &instance : object->instances())
             part.shifts.push_back(unscale(instance.shift_without_plate_offset()));
@@ -209,13 +210,18 @@ bool StressBalance::overloaded(double x, double y, double z) const
 
 bool StressBalance::calibration_value(double y, double z, double &fan, double &nozzle) const
 {
-    if (!m_calibration || z <= (m_test == StressTest::Tension ? STRESS_STRIP_Z : FIRST_Z))
+    if (!m_calibration || z <= (m_test == StressTest::Bond ? FIRST_Z : STRESS_STRIP_Z))
         return false;
-    if (m_test == StressTest::Tension) {
+    // The formula part: first the strips, then, above them, the columns
+    const double base    = m_test == StressTest::Formula ? STRESS_FORMULA_BASE : 0.;
+    const bool   columns = m_test == StressTest::Bond || (m_test == StressTest::Formula && z > base + 0.05);
+    if (!columns) {
+        if (m_test == StressTest::Formula && stress_formula_column(y - m_part_y))
+            return false; // the blocks below the columns
         fan    = stress_strip_fan(stress_strip(y - m_part_y), m_fan_first, m_fan_last);
         nozzle = 0.;
     } else {
-        const int segment = stress_bond_segment(z);
+        const int segment = stress_bond_segment(z - base);
         fan    = STRESS_BOND_FAN_HIGH[segment] ? m_fan_last : m_fan_first;
         nozzle = STRESS_BOND_NOZZLE_HIGH[segment] ? m_nozzle_high : m_nozzle_low;
     }
@@ -326,7 +332,7 @@ std::string StressBalance::process_layer(std::string &&gcode)
             if (!m_header_written && boost::starts_with(line, ";LAYER_CHANGE")) {
                 m_header_written = true;
                 if (m_calibration)
-                    emit("; stress balance: calibration, " + std::string(m_test == StressTest::Tension ? "strips" : "columns") + ", fan " +
+                    emit("; stress balance: calibration, " + std::string(m_test == StressTest::Tension ? "strips" : m_test == StressTest::Bond ? "columns" : "formula") + ", fan " +
                          number(m_fan_first, 0) + " to " + number(m_fan_last, 0) + " %, nozzle " + number(m_nozzle_low, 0) + " to " +
                          number(m_nozzle_high, 0));
                 else

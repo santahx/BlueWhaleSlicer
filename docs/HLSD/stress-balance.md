@@ -35,9 +35,14 @@ OrcaSlicer's own files only contain short calls, marked `BlueWhale`.
 
 ## Calibration
 
-`Calib_Stress` has two test parts, chosen by `Calib_Params::test_model` (`StressTest`):
+`Calib_Stress` has three test parts, chosen by `Calib_Params::test_model` (`StressTest`):
 
-- **Strips** (`stress_strips.stl`), the main test. In the formula about 80 % of what the fan does is a change of tension,
+- **Whole formula** (`stress_formula.stl`), the default: the two parts below in one print. Besides the three slopes it gives
+  the absolute level: bend and breaking load at 30 % fan, each compared with the calculation, give
+  `stress_balance_risk_scale`, which multiplies every calculated risk. The columns stand on blocks as high as the strips,
+  because the nozzle temperature can only change for a whole layer. Uncertain values are drawn towards the calculation
+  (`weighted_effect`).
+- **Strips** (`stress_strips.stl`). In the formula about 80 % of what the fan does is a change of tension,
   which a break test cannot show. Five strips stand on thin legs that hold them straight while printing; taken off, each
   bends by the tension inside. All strips are printed at the same height and each layer switches the fan from strip to
   strip, so that bed temperature and height are equal for all. The gap below the middle is read with the printed wedge.
@@ -52,6 +57,7 @@ Each result carries the standard error that follows from the scatter of the valu
 error of 0.1 mm at the strips gives 14 points; 10 % scatter of the breaking loads gives 11 points for the fan, but 56
 points for the nozzle.
 
+The level rests on a beam and a notch calculation with assumed material values; it is the least certain of the results.
 Not calibrated: room and bed temperature, infill, slowdown and corner flow.
 
 ## Limits
