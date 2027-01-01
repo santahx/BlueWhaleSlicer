@@ -38607,3 +38607,222 @@ msgstr ""
 
 #~ msgid "Only printer names with user printer presets will be displayed, and each preset you choose will be exported as a ZIP archive."
 #~ msgstr "Nur Druckernamen mit Benutzerdruckerprofilen  werden angezeigt, und jedes Profil, das Sie auswählen, wird als ZIP exportiert."
+
+# AI Translated
+msgid "Turn on stress relieved infill to show this setting."
+msgstr "Entlastende Füllung einschalten, um diese Einstellung zu zeigen."
+
+# AI Translated
+msgid "Turn on stress balancing to show this setting."
+msgstr "Spannungsausgleich einschalten, um diese Einstellung zu zeigen."
+
+# AI Translated
+msgid "Stress balancing"
+msgstr "Spannungsausgleich"
+
+# AI Translated
+msgid "Stress calibration"
+msgstr "Spannungskalibrierung"
+
+# AI Translated
+msgid "Stress balancing was skipped because its formula only applies to PETG."
+msgstr "Der Spannungsausgleich wurde übersprungen, weil seine Formel nur für PETG gilt."
+
+# AI Translated
+#, boost-format
+msgid "Stress balancing: the calculated crack risk falls from %1%%% to %2%%%, but stays above the target of %3%%%. A lower or divided part helps more than further settings."
+msgstr "Spannungsausgleich: Das berechnete Rissrisiko sinkt von %1%%% auf %2%%%, bleibt aber über dem Ziel von %3%%%. Ein niedrigeres oder geteiltes Teil hilft mehr als weitere Einstellungen."
+
+# AI Translated
+msgid "Calculates where the part would pull itself apart along its layer lines while it cools, and chooses fan, nozzle and bed temperature so that the tension spreads over the whole part. Only what the part needs is changed.\nApplies to PETG. Overhangs and bridges keep their own fan speed. The values come from a simulation; the stress calibration adapts them to your printer."
+msgstr "Berechnet, wo sich das Teil beim Abkühlen an den Schichtlinien selbst auseinanderziehen würde, und wählt Lüfter, Düsen- und Betttemperatur so, dass sich der Zug über das ganze Teil verteilt. Geändert wird nur, was das Teil braucht.\nGilt für PETG. Überhänge und Brücken behalten ihren Lüfter. Die Werte stammen aus einer Simulation; die Spannungskalibrierung passt sie an Ihren Drucker an."
+
+# AI Translated
+msgid "Strength of the balancing"
+msgstr "Stärke des Ausgleichs"
+
+# AI Translated
+msgid "How much of the calculated change is applied. 100 applies the calculated value, less weakens it and more strengthens it, up to the limits below."
+msgstr "Wie viel der berechneten Änderung angewendet wird. 100 wendet den berechneten Wert an, weniger schwächt ihn ab und mehr verstärkt ihn, bis zu den Grenzen darunter."
+
+# AI Translated
+msgid "Target crack risk"
+msgstr "Ziel für das Rissrisiko"
+
+# AI Translated
+msgid "The tension at the worst place may reach this share of the strength between two layers. A lower value changes more."
+msgstr "So viel Prozent der Festigkeit zwischen zwei Schichten darf der Zug an der schlimmsten Stelle erreichen. Ein kleinerer Wert ändert mehr."
+
+# AI Translated
+msgid "Room temperature"
+msgstr "Raumtemperatur"
+
+# AI Translated
+msgid "Temperature around the printer. The colder the room, the stronger the balancing."
+msgstr "Temperatur rund um den Drucker. Je kälter der Raum, desto stärker der Ausgleich."
+
+# AI Translated
+msgid "Lowest fan speed"
+msgstr "Niedrigste Lüfterdrehzahl"
+
+# AI Translated
+msgid "The part cooling fan is never reduced below this value. Overhangs keep their own fan speed."
+msgstr "Der Bauteillüfter wird nie unter diesen Wert gesenkt. Überhänge behalten ihre eigene Lüfterdrehzahl."
+
+# AI Translated
+msgid "Nozzle at most warmer by"
+msgstr "Düse höchstens wärmer um"
+
+# AI Translated
+msgid "Layers at risk are printed up to this much hotter so that they weld better. The highest recommended temperature of the filament is never exceeded. 0 leaves the nozzle temperature unchanged."
+msgstr "Gefährdete Schichten werden bis zu so viel heißer gedruckt, damit sie besser verschweißen. Die höchste empfohlene Temperatur des Filaments wird nie überschritten. 0 lässt die Düsentemperatur unverändert."
+
+# AI Translated
+msgid "Bed at most warmer by"
+msgstr "Druckbett höchstens wärmer um"
+
+# AI Translated
+msgid "The bed is heated up to this much more after the first layers. 0 leaves the bed temperature unchanged."
+msgstr "Das Druckbett wird nach den ersten Schichten bis zu so viel stärker geheizt. 0 lässt die Betttemperatur unverändert."
+
+# AI Translated
+msgid "Turn off auxiliary fan"
+msgstr "Zusatzlüfter ausschalten"
+
+# AI Translated
+msgid "Turns the auxiliary part cooling fan off after the first layers. The calculation assumes still air around the part."
+msgstr "Schaltet den zusätzlichen Bauteillüfter nach den ersten Schichten aus. Die Berechnung nimmt ruhige Luft um das Teil an."
+
+# AI Translated
+msgid "Slow down around places at risk"
+msgstr "Um gefährdete Stellen langsamer"
+
+# AI Translated
+msgid "Walls within 24 mm of a place at risk are printed up to this much slower, the place itself at normal speed. 0 turns this off. In the simulation this alone changes little and costs time."
+msgstr "Wände im Umkreis von 24 mm um eine gefährdete Stelle werden bis zu so viel langsamer gedruckt, die Stelle selbst mit normalem Tempo. 0 schaltet das aus. In der Simulation ändert das allein wenig und kostet Zeit."
+
+# AI Translated
+msgid "Extra flow at places at risk"
+msgstr "Mehr Fluss an gefährdeten Stellen"
+
+# AI Translated
+msgid "Extra material for the walls at places at risk. About 4% welds the layers better; more does not help. Needs relative extrusion. 0 turns this off."
+msgstr "Zusätzliches Material für die Wände an gefährdeten Stellen. Etwa 4 % verschweißen die Schichten besser, mehr hilft nicht weiter. Braucht relative Extrusion. 0 schaltet das aus."
+
+# AI Translated
+msgid "Measured nozzle effect"
+msgstr "Gemessene Wirkung der Düse"
+
+# AI Translated
+msgid "How strongly a hotter nozzle improves the bond between the layers on your printer, compared with the simulation. The stress calibration determines this value."
+msgstr "Wie stark eine heißere Düse den Halt zwischen den Schichten auf Ihrem Drucker verbessert, verglichen mit der Simulation. Die Spannungskalibrierung ermittelt diesen Wert."
+
+# AI Translated
+msgid "Measured fan effect"
+msgstr "Gemessene Wirkung des Lüfters"
+
+# AI Translated
+msgid "How strongly the fan weakens the bond between the layers on your printer, compared with the simulation. The stress calibration determines this value."
+msgstr "Wie stark der Lüfter den Halt zwischen den Schichten auf Ihrem Drucker schwächt, verglichen mit der Simulation. Die Spannungskalibrierung ermittelt diesen Wert."
+
+# AI Translated
+msgid "Stress relieved infill"
+msgstr "Entlastende Füllung"
+
+# AI Translated
+msgid "Keeps the sparse infill away from walls that are already under high tension, so that it does not pull on them as well. Works with every infill pattern. Below solid layers the infill closes up to the wall again to support them."
+msgstr "Hält die Füllung von Wänden fern, die schon stark unter Zug stehen, damit sie nicht zusätzlich daran zieht. Funktioniert mit jedem Füllmuster. Unter massiven Schichten schließt die Füllung wieder bis zur Wand auf, um sie zu stützen."
+
+# AI Translated
+msgid "Relieve from crack risk"
+msgstr "Entlasten ab Rissrisiko"
+
+# AI Translated
+msgid "Walls above this calculated crack risk get a gap to the infill. A lower value relieves more walls."
+msgstr "Wände über diesem berechneten Rissrisiko bekommen einen Abstand zur Füllung. Ein kleinerer Wert entlastet mehr Wände."
+
+# AI Translated
+msgid "Gap to the wall"
+msgstr "Abstand zur Wand"
+
+# AI Translated
+msgid "Width of the gap at walls with a high risk; it is narrower where the risk is only just above the limit. In the simulation more than 4 mm brings no further gain."
+msgstr "Breite des Abstands an stark gefährdeten Wänden; wo das Risiko nur knapp über der Grenze liegt, ist er schmaler. In der Simulation bringen mehr als 4 mm keinen weiteren Gewinn."
+
+# AI Translated
+msgid "Remaining contact"
+msgstr "Verbleibender Kontakt"
+
+# AI Translated
+msgid "Share of these walls that the infill still touches. 0 leaves no infill at the wall, a higher value keeps the wall stiffer but relieves it less."
+msgstr "Anteil dieser Wände, den die Füllung noch berührt. 0 lässt keine Füllung an der Wand, ein höherer Wert hält die Wand steifer, entlastet sie aber weniger."
+
+# AI Translated
+#. TRN %1$s is the version of OrcaSlicer this program is based on
+#, c-format, boost-format
+msgid "BlueWhaleSlicer is a modified version (since 2027) of %1$s %2$s. It adds stress balancing against cracks between layers. It is free software under the same licence, the GNU Affero General Public License, version 3."
+msgstr "BlueWhaleSlicer ist eine veränderte Fassung (seit 2027) von %1$s %2$s. Sie ergänzt einen Spannungsausgleich gegen Risse zwischen den Schichten. Sie ist freie Software unter derselben Lizenz, der GNU Affero General Public License, Version 3."
+
+# AI Translated
+msgid "1. Print the test part"
+msgstr "1. Probeteil drucken"
+
+# AI Translated
+msgid "Every segment of the two columns is printed with its own value, starting at the bottom. Use the filament and the process you want to calibrate."
+msgstr "Jeder Abschnitt der beiden Säulen wird mit einem eigenen Wert gedruckt, von unten nach oben. Nehmen Sie das Filament und den Prozess, die Sie kalibrieren möchten."
+
+# AI Translated
+msgid "Value of the lowest segment"
+msgstr "Wert des untersten Abschnitts"
+
+# AI Translated
+msgid "Value of the highest segment"
+msgstr "Wert des obersten Abschnitts"
+
+# AI Translated
+msgid "Step per segment"
+msgstr "Schritt je Abschnitt"
+
+# AI Translated
+msgid "Create test part"
+msgstr "Probeteil anlegen"
+
+# AI Translated
+msgid "2. Enter the breaking loads"
+msgstr "2. Bruchlasten eintragen"
+
+# AI Translated
+msgid "Hold the foot, press a kitchen scale against the nose of the highest segment and note the highest reading when it breaks. Work downwards, and enter the mean of both columns. Leave segments empty that were not measured."
+msgstr "Halten Sie den Fuß fest, drücken Sie eine Küchenwaage gegen die Nase des obersten Abschnitts und notieren Sie den höchsten Wert beim Brechen. Arbeiten Sie sich nach unten vor und tragen Sie den Mittelwert beider Säulen ein. Nicht gemessene Abschnitte bleiben leer."
+
+# AI Translated
+msgid "Evaluate and apply"
+msgstr "Auswerten und übernehmen"
+
+# AI Translated
+#, boost-format
+msgid "Segment %1% (+%2% ℃)"
+msgstr "Abschnitt %1% (+%2% ℃)"
+
+# AI Translated
+#, boost-format
+msgid "Segment %1% (fan %2%%%)"
+msgstr "Abschnitt %1% (Lüfter %2%%%)"
+
+# AI Translated
+#, boost-format
+msgid "Please enter a range with at least two and at most %1% segments."
+msgstr "Bitte einen Bereich mit mindestens zwei und höchstens %1% Abschnitten eingeben."
+
+# AI Translated
+msgid "Please enter the breaking loads of at least two segments."
+msgstr "Bitte die Bruchlasten von mindestens zwei Abschnitten eintragen."
+
+# AI Translated
+#, boost-format
+msgid "Measured effect: %1%%% of the calculated one.\nStrongest segment: %2%.\nWrite the effect into the current process?"
+msgstr "Gemessene Wirkung: %1%%% der berechneten.\nFestester Abschnitt: %2%.\nDie Wirkung in den aktuellen Prozess schreiben?"
+
+# AI Translated
+msgid "The measured values scatter a lot. Better repeat the test before you use the result."
+msgstr "Die Messwerte streuen stark. Wiederholen Sie die Probe besser, bevor Sie das Ergebnis verwenden."

@@ -931,6 +931,16 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     // Orca: center of surface pattern
     toggle_line("center_of_surface_pattern", has_centered_surface, -1, _L("Use a top or bottom shell with the Archimedean Chords or Octagram Spiral surface pattern."));
 
+    // BlueWhale: the values show only while their option is on
+    const bool relieve = have_infill && config->opt_bool("stress_infill");
+    toggle_line("stress_infill", have_infill, -1, _L("This setting is hidden because sparse infill density is zero."));
+    for (auto el : { "stress_infill_threshold", "stress_infill_gap", "stress_infill_contact" })
+        toggle_line(el, relieve, -1, _L("Turn on stress relieved infill to show this setting."));
+    for (auto el : { "stress_balance_strength", "stress_balance_target", "stress_balance_room_temperature", "stress_balance_min_fan",
+                     "stress_balance_max_nozzle", "stress_balance_max_bed", "stress_balance_aux_fan_off", "stress_balance_slowdown",
+                     "stress_balance_corner_flow", "stress_balance_nozzle_effect", "stress_balance_fan_effect" })
+        toggle_line(el, config->opt_bool("stress_balance"), -1, _L("Turn on stress balancing to show this setting."));
+
     // Orca: separate infills
     toggle_line("separated_infills", is_separable_infill_pattern(pattern), -1, _L("The selected sparse infill pattern does not support separated infills."));
 

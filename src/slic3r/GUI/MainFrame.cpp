@@ -47,6 +47,7 @@
 #include <wx/base64.h>
 #include <ctime>
 #include <boost/filesystem/operations.hpp>
+#include "slic3r/GUI/Bluewhale/StressCalibrationDlg.hpp"
 #include "slic3r/GUI/calib_dlg.hpp"
 #include "slic3r/GUI/ParamsPanel.hpp"
 #include "slic3r/GUI/UnsavedChangesDialog.hpp"
@@ -3736,6 +3737,9 @@ void MainFrame::init_menubar_as_editor()
     m_topbar->GetCalibMenu()->AppendSubMenu(input_shaping_menu, _L("Input Shaping"));
 
     // VFA
+    append_menu_item(m_topbar->GetCalibMenu(), wxID_ANY, _L("Stress balancing"), _L("Stress calibration"), // BlueWhale
+        [this](wxCommandEvent&) { run_calibration(CalibKind::Stress); }, "", nullptr,
+        [this]() {return m_plater->is_view3D_shown(); }, this);
     append_menu_item(m_topbar->GetCalibMenu(), wxID_ANY, _L("VFA"), _L("VFA"),
         [this](wxCommandEvent&) { run_calibration(CalibKind::VFA); }, "", nullptr,
         [this]() {return m_plater->is_view3D_shown();; }, this);
@@ -3842,6 +3846,9 @@ void MainFrame::init_menubar_as_editor()
     calib_menu->AppendSubMenu(input_shaping_menu, _L("Input Shaping"));
 
     // VFA
+    append_menu_item(calib_menu, wxID_ANY, _L("Stress balancing"), _L("Stress calibration"), // BlueWhale
+        [this](wxCommandEvent&) { run_calibration(CalibKind::Stress); }, "", nullptr,
+        [this]() {return m_plater->is_view3D_shown(); }, this);
     append_menu_item(calib_menu, wxID_ANY, _L("VFA"), _L("VFA"),
         [this](wxCommandEvent&) { run_calibration(CalibKind::VFA); }, "", nullptr,
         [this]() {return m_plater->is_view3D_shown();; }, this);
@@ -3945,7 +3952,7 @@ void MainFrame::init_menubar_as_gcodeviewer()
             [](wxCommandEvent&) { start_new_slicer(); }, "", nullptr,
             []() {return true; }, this);
         fileMenu->AppendSeparator();
-        append_menu_item(fileMenu, wxID_EXIT, _L("&Quit"), wxString::Format(_L("Quit %s"), SLIC3R_APP_NAME),
+        append_menu_item(fileMenu, wxID_EXIT, _L("&Quit"), wxString::Format(_L("Quit %s"), SLIC3R_APP_FULL_NAME),
             [this](wxCommandEvent&) { Close(false); });
     }
 
@@ -4769,6 +4776,11 @@ void MainFrame::run_calibration(CalibKind calib_kind)
         if (!m_vfa_test_dlg)
             m_vfa_test_dlg = new VFA_Test_Dlg((wxWindow*) this, wxID_ANY, m_plater);
         m_vfa_test_dlg->ShowModal();
+        break;
+    }
+    case CalibKind::Stress: { // BlueWhale
+        StressCalibrationDlg dlg(this, m_plater);
+        dlg.ShowModal();
         break;
     }
     }

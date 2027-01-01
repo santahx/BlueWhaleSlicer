@@ -1,0 +1,37 @@
+# BlueWhaleSlicer
+
+BlueWhaleSlicer ist OrcaSlicer mit einem Zusatz: Er verteilt die Spannung im Druckteil so, dass es an den Schichtlinien
+nicht reißt. Alles Eigene liegt in eigenen Ordnern, damit sich neue Orca-Versionen weiter übernehmen lassen.
+OrcaSlicer, Bambu Studio, PrusaSlicer und Slic3r bleiben als Urheber genannt; die Lizenz ist wie dort AGPL-3.0.
+
+## Was dazugekommen ist
+
+- **Prozess, Reiter Festigkeit, Spannungsausgleich:** wählt Lüfter, Düse und Bett je Teil. Nur für PETG.
+- **Ebenda, Entlastende Füllung:** hält jedes Füllmuster von stark gezogenen Wänden fern.
+- **Kalibrierung, Spannungskalibrierung:** Probeteil drucken, Bruchlasten mit der Küchenwaage messen, Werte übernehmen.
+
+Alles ist ab Werk ausgeschaltet. Die Wirkung ist gerechnet, nicht gemessen. Genaueres steht in
+`docs/HLSD/stress-balance.md`.
+
+## Bauen
+
+    bluewhale/docker/bws.sh image       # einmal: Container
+    bluewhale/docker/bws.sh deps        # einmal: Bibliotheken, dauert lange
+    bluewhale/docker/bws.sh configure
+    bluewhale/docker/bws.sh build OrcaSlicer fff_print_tests
+    bluewhale/docker/bws.sh test -R StressBalance
+    bluewhale/docker/bws.sh paket       # fertiges Programm als Archiv
+
+Der Bauordner bleibt erhalten (`BWS_CACHE`, sonst `~/.cache/bluewhale-build`). Danach wird nur Geändertes übersetzt.
+
+## Neue Orca-Version übernehmen
+
+    bluewhale/update.sh                 # zeigt die neuesten Versionen
+    bluewhale/update.sh v2.5.6          # übernimmt eine davon
+
+Das Skript stellt für die Zusammenführung kurz Orcas Farben her, damit es dort keine Konflikte gibt. Eigene Stellen in
+Orcas Dateien sind mit `BlueWhale` markiert.
+
+## Aussehen
+
+`branding/logo.py` zeichnet die Logos, `branding/marke.py` färbt eine Kopie der Orca-Symbole beim Bauen blau.

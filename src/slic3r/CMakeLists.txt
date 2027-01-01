@@ -67,6 +67,10 @@ set(SLIC3R_GUI_SOURCES
     GUI/BuildCommit.hpp
     GUI/CrealityDiscoveryDialog.cpp
     GUI/CrealityDiscoveryDialog.hpp
+    GUI/Bluewhale/Branding.cpp
+    GUI/Bluewhale/Branding.hpp
+    GUI/Bluewhale/StressCalibrationDlg.cpp
+    GUI/Bluewhale/StressCalibrationDlg.hpp
     GUI/calib_dlg.cpp
     GUI/calib_dlg.hpp
     GUI/Calibration.cpp

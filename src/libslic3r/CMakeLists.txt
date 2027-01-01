@@ -81,6 +81,16 @@ set(lisbslic3r_sources
     Arrange.hpp
     BlacklistedLibraryCheck.cpp
     BlacklistedLibraryCheck.hpp
+    Bluewhale/StressBalance.cpp
+    Bluewhale/StressBalance.hpp
+    Bluewhale/StressCalibration.cpp
+    Bluewhale/StressCalibration.hpp
+    Bluewhale/StressInfill.cpp
+    Bluewhale/StressInfill.hpp
+    Bluewhale/StressModel.cpp
+    Bluewhale/StressModel.hpp
+    Bluewhale/StressOptions.cpp
+    Bluewhale/StressOptions.hpp
     BoundingBox.cpp
     BoundingBox.hpp
     BridgeDetector.cpp

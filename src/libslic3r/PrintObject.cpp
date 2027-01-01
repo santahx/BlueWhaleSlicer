@@ -10,6 +10,7 @@
 #include "Print.hpp"
 #include "BeltTransform.hpp"
 
+#include "Bluewhale/StressInfill.hpp"
 #include "BoundingBox.hpp"
 #include "ClipperUtils.hpp"
 #include "ConnectedBodies.hpp"
@@ -809,6 +810,9 @@ void PrintObject::prepare_infill()
     // combine fill surfaces to honor the "infill every N layers" option
     this->combine_infill();
     m_print->throw_if_canceled();
+
+    // BlueWhale: keep the sparse infill off overloaded walls
+    Bluewhale::relieve_infill(*this);
 
 #ifdef SLIC3R_DEBUG_SLICE_PROCESSING
     for (size_t region_id = 0; region_id < this->num_printing_regions(); ++ region_id) {
@@ -1737,6 +1741,7 @@ bool PrintObject::invalidate_state_by_config_options(
                    // Invalidating preparation also invalidates infill, including top/bottom surfaces.
                    || opt_key == "center_of_surface_pattern"
                    || opt_key == "separated_infills"
+                   || boost::starts_with(opt_key, "stress_infill") // BlueWhale
                    || opt_key == "sparse_infill_smooth_factor"
                    || opt_key == "symmetric_infill_y_axis"
                    || opt_key == "infill_shift_step"

@@ -3241,6 +3241,26 @@ void TabPrint::build()
         optgroup->append_single_option_line("separated_infills", "strength_settings_infill#separated-infills");
         optgroup->append_single_option_line("infill_wall_overlap", "strength_settings_infill#infill-wall-overlap");
 
+        // BlueWhale
+        optgroup->append_single_option_line("stress_infill");
+        optgroup->append_single_option_line("stress_infill_threshold");
+        optgroup->append_single_option_line("stress_infill_gap");
+        optgroup->append_single_option_line("stress_infill_contact");
+
+        optgroup = page->new_optgroup(L("Stress balancing"), L"param_infill");
+        optgroup->append_single_option_line("stress_balance");
+        optgroup->append_single_option_line("stress_balance_strength");
+        optgroup->append_single_option_line("stress_balance_target");
+        optgroup->append_single_option_line("stress_balance_room_temperature");
+        optgroup->append_single_option_line("stress_balance_min_fan");
+        optgroup->append_single_option_line("stress_balance_max_nozzle");
+        optgroup->append_single_option_line("stress_balance_max_bed");
+        optgroup->append_single_option_line("stress_balance_aux_fan_off");
+        optgroup->append_single_option_line("stress_balance_slowdown");
+        optgroup->append_single_option_line("stress_balance_corner_flow");
+        optgroup->append_single_option_line("stress_balance_nozzle_effect");
+        optgroup->append_single_option_line("stress_balance_fan_effect");
+
         optgroup = page->new_optgroup(L("Advanced"), L"param_advanced");
         optgroup->append_single_option_line("align_infill_direction_to_model", "strength_settings_advanced#align-directions-to-model");
         optgroup->append_single_option_line("extra_solid_infills", "strength_settings_infill#extra-solid-infill");

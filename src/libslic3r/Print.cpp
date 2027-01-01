@@ -404,6 +404,11 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
         "high_precision_gcode",
         "gcode_label_objects", 
         "exclude_object",
+        // BlueWhale
+        "stress_balance", "stress_balance_strength", "stress_balance_target",
+        "stress_balance_room_temperature", "stress_balance_min_fan", "stress_balance_max_nozzle",
+        "stress_balance_max_bed", "stress_balance_aux_fan_off", "stress_balance_slowdown",
+        "stress_balance_corner_flow", "stress_balance_nozzle_effect", "stress_balance_fan_effect",
         "exclude_object_tolerance",
         "support_material_interface_fan_speed",
         "internal_bridge_fan_speed", // ORCA: Add support for separate internal bridge fan speed control

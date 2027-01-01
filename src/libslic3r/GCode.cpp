@@ -3743,6 +3743,11 @@ void GCode::_do_export(Print& print, GCodeOutputStream &file, ThumbnailsGenerato
     // Orca: Initialise AdaptivePA processor filter
     m_pa_processor = std::make_unique<AdaptivePAProcessor>(*this);
 
+    // BlueWhale
+    m_stress_balance = Bluewhale::StressBalance::create(print,
+        print.config().nozzle_temperature.get_at(get_filament_config_index((int) initial_extruder_id)),
+        get_bed_temperature(initial_extruder_id, false, print.config().curr_bed_type));
+
     // Update output variables after the extruders were initialized.
     m_placeholder_parser_integration.init(m_writer);
 
@@ -5254,7 +5259,8 @@ void GCode::process_layers(
         );
     
     const auto output = tbb::make_filter<std::string, void>(slic3r_tbb_filtermode::serial_in_order,
-        [&output_stream](std::string s) { output_stream.write(s); }
+        // BlueWhale: the stress balance works on finished layers
+        [this, &output_stream](std::string s) { output_stream.write(m_stress_balance ? m_stress_balance->process_layer(std::move(s)) : s); }
     );
 
     const auto fan_mover = tbb::make_filter<std::string, std::string>(slic3r_tbb_filtermode::serial_in_order,
@@ -5350,7 +5356,8 @@ void GCode::process_layers(
     );
     
     const auto output = tbb::make_filter<std::string, void>(slic3r_tbb_filtermode::serial_in_order,
-        [&output_stream](std::string s) { output_stream.write(s); }
+        // BlueWhale: the stress balance works on finished layers
+        [this, &output_stream](std::string s) { output_stream.write(m_stress_balance ? m_stress_balance->process_layer(std::move(s)) : s); }
     );
 
     const auto fan_mover = tbb::make_filter<std::string, std::string>(slic3r_tbb_filtermode::serial_in_order,

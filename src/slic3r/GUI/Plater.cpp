@@ -1,4 +1,5 @@
 #include "Plater.hpp"
+#include "libslic3r/Bluewhale/StressCalibration.hpp"
 #include "../Utils/NetworkAgent.hpp"
 #include "IPrinterAgent.hpp"
 #include "CalibUtils.hpp"
@@ -17880,6 +17881,34 @@ void Plater::calib_retraction(const Calib_Params& params)
     }
 
     _calib_apply_belt_mode();
+    p->background_process.fff_print()->set_calib_params(params);
+}
+
+// BlueWhale: break test for the stress balance
+void Plater::calib_stress(const Calib_Params& params)
+{
+    new_project(false, false, _L("Stress calibration"));
+    wxGetApp().mainframe->select_tab(TAB_ID_PREPARE);
+    if (params.mode != CalibMode::Calib_Stress)
+        return;
+    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/stress_test.stl"))
+        return;
+
+    auto *obj = model().objects[0];
+    // The notches have to be solid, so that only the bond between the layers is measured.
+    obj->config.set_key_value("wall_loops", new ConfigOptionInt(4));
+    obj->config.set_key_value("sparse_infill_density", new ConfigOptionPercent(100));
+    obj->config.set_key_value("alternate_extra_wall", new ConfigOptionBool(false));
+    obj->config.set_key_value("layer_height", new ConfigOptionFloat(0.2));
+    obj->config.set_key_value("enable_support", new ConfigOptionBool(false));
+    obj->config.set_key_value("stress_infill", new ConfigOptionBool(false));
+    changed_objects({ 0 });
+
+    // The nose of a segment lies 9 mm above its notch, which is half a segment into the next one.
+    const double height = (Slic3r::Bluewhale::stress_test_segments(params.start, params.end, params.step) + 0.5) * Slic3r::Bluewhale::STRESS_TEST_SEGMENT;
+    if (height < obj->bounding_box_exact().size().z() - EPSILON)
+        cut_horizontal(0, 0, height, ModelObjectCutAttribute::KeepLower);
+
     p->background_process.fff_print()->set_calib_params(params);
 }
 

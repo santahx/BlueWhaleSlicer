@@ -297,6 +297,7 @@ std::vector<NativeCommand> build_command_catalog()
         [](const std::string&) { return calib_command(CalibKind::InputShapingFreq); });
     add_with_icon("calib_input_shaping_damp", L("Input Shaping Damping Calibration"), L("Calibration"), "param_resonance_avoidance",
         [](const std::string&) { return calib_command(CalibKind::InputShapingDamp); });
+    add_with_icon("calib_stress", L("Stress calibration"), L("Calibration"), "param_infill", [](const std::string&) { return calib_command(CalibKind::Stress); }); // BlueWhale
     add_with_icon("calib_vfa", L("VFA Calibration"), L("Calibration"), "param_speed", [](const std::string&) { return calib_command(CalibKind::VFA); });
 
     // ---- View ----

@@ -40,6 +40,10 @@
 
 #include <wx/intl.h>
 #include <wx/version.h>
+#include "slic3r/GUI/Bluewhale/Branding.hpp"
+
+// BlueWhale: every translated text passes brand(), which puts in the name of this program.
+#define wxGetTranslation(...) Slic3r::GUI::Bluewhale::brand(wxGetTranslation(__VA_ARGS__))
 
 namespace Slic3r { namespace GUI { 
 
@@ -83,6 +87,7 @@ namespace I18N {
 	inline std::string translate_utf8(const wxString &s, const char* ctx)     { return _wxGetTranslation_ctx(s, ctx).ToUTF8().data(); }
 
 #undef _wxGetTranslation_ctx
+#undef wxGetTranslation // BlueWhale
 } // namespace I18N
 
 // Return translated std::string as a wxString

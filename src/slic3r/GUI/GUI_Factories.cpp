@@ -184,7 +184,8 @@ std::map<std::string, std::vector<SimpleSettingData>> SettingsFactory::PART_CATE
        {"infill_direction", "", 1},
        {"bridge_angle", "", 1},
        {"internal_bridge_angle", "", 1},
-       {"minimum_sparse_infill_area", "", 1}}},
+       {"minimum_sparse_infill_area", "", 1},
+       {"stress_infill", "", 1}, {"stress_infill_threshold", "", 1}, {"stress_infill_gap", "", 1}, {"stress_infill_contact", "", 1}}}, // BlueWhale
      {L("Speed"),
       {{"outer_wall_speed", "", 1},
        {"inner_wall_speed", "", 2},

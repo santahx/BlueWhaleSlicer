@@ -1,4 +1,5 @@
 #include "PrintConfig.hpp"
+#include "Bluewhale/StressOptions.hpp"
 #include "CommonDefs.hpp"
 #include "Point.hpp"
 #include "Polygon.hpp"
@@ -1345,6 +1346,9 @@ void PrintConfigDef::init_common_params()
 
 void PrintConfigDef::init_fff_params()
 {
+    // BlueWhale
+    Bluewhale::define_stress_options([this](const std::string &key, ConfigOptionType type) { return this->add(key, type); });
+
     ConfigOptionDef* def;
 
     // Maximum extruder temperature, bumped to 1500 to support printing of glass.

@@ -1235,6 +1235,12 @@ static std::vector<std::string> s_Preset_print_options{
     "extra_solid_infills",
     "center_of_surface_pattern",
     "separated_infills",
+    // BlueWhale
+    "stress_infill", "stress_infill_threshold", "stress_infill_gap", "stress_infill_contact",
+    "stress_balance", "stress_balance_strength", "stress_balance_target",
+    "stress_balance_room_temperature", "stress_balance_min_fan", "stress_balance_max_nozzle",
+    "stress_balance_max_bed", "stress_balance_aux_fan_off", "stress_balance_slowdown",
+    "stress_balance_corner_flow", "stress_balance_nozzle_effect", "stress_balance_fan_effect",
     "minimum_sparse_infill_area",
     "reduce_infill_retraction",
     "internal_solid_infill_pattern",
