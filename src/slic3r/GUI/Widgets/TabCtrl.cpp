@@ -7,6 +7,8 @@
 #include <utility>
 #include <wx/colour.h>
 #include <algorithm>
+#include <cmath>
+#include <wx/font.h>
 #include <wx/dc.h>
 #include <wx/event.h>
 #include <wx/gdicmn.h>
@@ -96,7 +98,7 @@ bool TabCtrl::SetFont(wxFont const& font)
     StaticBox::SetFont(font);
     bold = font.Bold();
     for (size_t i = 0; i < btns.size(); ++i)
-        btns[i]->SetFont(i == sel ? bold : font);
+        btns[i]->SetFont((i == sel ? bold : font).Scaled(fit_scale));
     return true;
 }
 
@@ -104,7 +106,7 @@ int TabCtrl::AppendItem(const wxString& item, int image, int selImage, void* cli
 {
     Button* btn = new Button();
     btn->Create(this, item, "", wxBORDER_NONE);
-    btn->SetFont(GetFont());
+    btn->SetFont(GetFont().Scaled(fit_scale));
     btn->SetTextColor(
         StateColor(std::make_pair(0xA8C4E0, (int) StateColor::NotChecked), std::make_pair(wxColour("#262E30"), (int) StateColor::Normal)));
     btn->SetBackgroundColor(StateColor());
@@ -197,14 +199,14 @@ bool TabCtrl::GetItemBold(unsigned int item) const
 {
     if (item >= btns.size())
         return false;
-    return btns[item]->GetFont() == bold;
+    return btns[item]->GetFont().GetWeight() == bold.GetWeight();
 }
 
 void TabCtrl::SetItemBold(unsigned int item, bool bold)
 {
     if (item >= btns.size())
         return;
-    btns[item]->SetFont(bold ? this->bold : GetFont());
+    btns[item]->SetFont((bold ? this->bold : GetFont()).Scaled(fit_scale));
     btns[item]->Rescale();
 }
 
@@ -264,8 +266,41 @@ WXLRESULT TabCtrl::MSWWindowProc(WXUINT nMsg, WXWPARAM wParam, WXLPARAM lParam)
 
 #endif
 
+// BlueWhale: long labels, as in German, shrink a little when that is enough to show all tabs; otherwise relayout() pages.
+void TabCtrl::fit_font()
+{
+    const int width = GetSize().x;
+    if (btns.empty() || !bold.IsOk() || width <= 0)
+        return;
+    // Counted as if all were bold, so that the size does not change with the selection.
+    const auto needed = [this](float scale) {
+        int sum = 10;
+        for (const Button* btn : btns) {
+            int now = 0, then = 0, height = 0;
+            btn->GetTextExtent(btn->GetLabel(), &now, &height);
+            const wxFont font = bold.Scaled(scale);
+            btn->GetTextExtent(btn->GetLabel(), &then, &height, nullptr, nullptr, &font);
+            sum += btn->GetMinSize().x - now + then;
+        }
+        return sum;
+    };
+    float scale = 1.f;
+    while (scale > 0.8f && needed(scale) > width)
+        scale -= 0.04f;
+    if (needed(scale) > width)
+        scale = 1.f;
+    if (std::abs(scale - fit_scale) < 0.01f)
+        return;
+    fit_scale = scale;
+    for (size_t i = 0; i < btns.size(); ++i) {
+        btns[i]->SetFont((int(i) == sel ? bold : GetFont()).Scaled(fit_scale));
+        btns[i]->Rescale();
+    }
+}
+
 void TabCtrl::relayout()
 {
+    fit_font(); // BlueWhale
     int offset = 10;
     int item   = sel + 1;
     int first  = 0;

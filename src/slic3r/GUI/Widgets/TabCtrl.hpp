@@ -24,6 +24,7 @@ class TabCtrl : public StaticBox
 
     int sel = -1;
     wxFont bold;
+    float  fit_scale = 1.f; // BlueWhale: of the font, so that all tabs fit
 
 public:
     TabCtrl(wxWindow* parent, wxWindowID id, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize, long style = 0);
@@ -83,6 +84,7 @@ private:
 #endif
 
     void relayout();
+    void fit_font(); // BlueWhale
 
     void buttonClicked(wxCommandEvent& event);
     void keyDown(wxKeyEvent& event);
