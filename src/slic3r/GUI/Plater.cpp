@@ -3453,6 +3453,7 @@ Sidebar::Sidebar(Plater *parent)
         auto* add_label = new wxStaticText(p->m_btn_add_mixed_filament, wxID_ANY, _L("Add Mixed Filament"),
                                            wxDefaultPosition, wxDefaultSize, 0);
         add_label->SetFont(::Label::Body_13);
+        add_label->SetForegroundColour(StateColor::darkModeColorFor(wxColour("#363636"))); // BlueWhale
         btn_sizer->AddStretchSpacer();
         btn_sizer->Add(icon_add, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(4));
         btn_sizer->Add(add_label, 0, wxALIGN_CENTER_VERTICAL);

@@ -6,8 +6,8 @@
 .BtnItem:hover { background-color: #124072; }
 .BtnItemSelected, .BtnItemSelected:hover { background: linear-gradient(90deg, #2A8CE6, #1B78CF); color: #FFFFFF; font-weight: 600; }
 #MenuArea {
-	position: relative; overflow: hidden; box-sizing: border-box; flex: 0 0 auto; height: auto; min-height: 190px; padding: 34px 300px 34px 32px;
-	border-radius: 18px; align-items: center; flex-wrap: wrap; gap: 14px;
+	position: relative; overflow: hidden; box-sizing: border-box; flex: 0 0 auto; height: auto; min-height: 190px; padding: 34px 32px;
+	border-radius: 18px; align-items: center; flex-wrap: nowrap; gap: 14px;
 	background:
 		url("../img/wal.svg") no-repeat right 48px top 14px / auto 134px,
 		url("../img/wellen.svg") no-repeat left bottom / 100% 96px,
@@ -24,4 +24,4 @@
 #recnet_context_menu { background-color: #0F3B69; color: #FFFFFF; border: 1px solid #2A6BB0; border-radius: 10px; }
 .CT_Item:hover { background-color: #1F7FD9; }
 /* schmales Fenster: Kacheln bleiben nebeneinander, der Wal weicht */
-@media (max-width: 1020px) { #MenuArea { padding-right: 32px; background-size: 0 0, 100% 96px, auto; } }
+@media (max-width: 1140px) { #MenuArea { background-size: 0 0, 100% 96px, auto; } }
