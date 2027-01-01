@@ -32,6 +32,18 @@ def tausche(text, zurueck=False):
     return muster.sub(neu, text)
 
 
+# Der kleine Orca in den Hinweissymbolen (Info, Warnung, Frage, fertig) ist ueberall dieselbe Gruppe aus drei Pfaden.
+ORCA_FIGUR = re.compile(r'<path d="M23\.527,29\.084a.*?<path d="M26\.361,28\.441c.*?/>', re.S)
+PROGRAMMNAME = re.compile(r"(?<![\w/.-])Orca ?Slicer(?![\w/:])")  # nur sichtbarer Text, keine Pfade und Adressen
+WAL_FIGUR = re.compile(r"<svg[^>]*>(.*)</svg>", re.S)
+
+
+def walfigur(text):
+    if not ORCA_FIGUR.search(text): return text
+    wal = WAL_FIGUR.search((HIER / "images/OrcaSlicer_gradient.svg").read_text())[1]
+    return ORCA_FIGUR.sub(f'<g transform="translate(17.2 16.6) scale(.245)">{wal}</g>', text)
+
+
 def schreibe(ziel, daten):
     if ziel.is_symlink() or not ziel.exists() or ziel.read_bytes() != daten:
         ziel.parent.mkdir(parents=True, exist_ok=True); ziel.unlink(missing_ok=True); ziel.write_bytes(daten)
@@ -39,7 +51,9 @@ def schreibe(ziel, daten):
 
 def resources(quelle, ziel):
     quelle, ziel = pathlib.Path(quelle).resolve(), pathlib.Path(ziel).resolve()
-    eigene = {f"images/{p.name}": p for p in (HIER / "images").iterdir()}
+    eigene = {p.relative_to(HIER).as_posix(): p for o in ("images", "web") for p in (HIER / o).rglob("*") if p.is_file()}
+    for sprache in (REPO / "localization/i18n").iterdir():  # Ziel fuer die .mo-Dateien
+        if sprache.is_dir(): (ziel / "i18n" / sprache.name).mkdir(parents=True, exist_ok=True)
     bleibt = set()
     for ordner, _, namen in os.walk(quelle):
         for name in namen:
@@ -49,7 +63,10 @@ def resources(quelle, ziel):
             umfaerben = rel.startswith(("images/", "web/")) and p.suffix in (".svg", ".css", ".html", ".js") and not name.endswith(".min.js")
             if umfaerben:
                 roh = p.read_bytes()
-                try: daten = tausche(roh.decode("utf-8")).encode("utf-8")
+                try:
+                    text = walfigur(tausche(roh.decode("utf-8")))
+                    if rel.startswith("web/"): text = PROGRAMMNAME.sub("BlueWhaleSlicer", text)
+                    daten = text.encode("utf-8")
                 except UnicodeDecodeError: daten = roh
                 schreibe(z, daten)
             else:

@@ -186,8 +186,10 @@ void StressCalibrationDlg::show_test()
         _L("Let everything cool down and take the strips off without bending them. Lay a strip on a flat table with its legs up. Push "
            "the wedge under the middle, its flat side on the table, until it touches, and read the thickness at the front edge: "
            "there is a mark every 0.5 mm, a wide one at 1, 2, 3 and 4 mm."));
-    for (wxStaticText *text : {m_about, m_how})
+    for (wxStaticText *text : {m_about, m_how}) {
+        text->Wrap(-1); // otherwise the same width again does nothing
         text->Wrap(FromDIP(520));
+    }
     m_fan_first_label->SetLabel(bond ? _L("Low fan speed") : _L("Fan speed of strip 1"));
     m_fan_last_label->SetLabel(bond ? _L("High fan speed") : _L("Fan speed of strip 5"));
     m_nozzle_low_label->SetLabel(_L("Nozzle, low offset"));

@@ -64,8 +64,10 @@ struct StressInput
 
 using ThrowIfCanceled = std::function<void()>;
 
-// Reads the sliced walls and the fill surfaces; valid once the fill surfaces are prepared.
-StressInput make_stress_input(const PrintObject &object);
+// Reads the sliced walls and the fill surfaces; valid once the fill surfaces are prepared. The constants belong to 6 mm
+// cells; finer ones tell walls from infill, but only their comparison counts. In 6 mm cells the gaps of the stress
+// relieved infill count as filled, because such cells cannot show what the gaps are good for.
+StressInput make_stress_input(const PrintObject &object, double max_cell = 6.);
 StressField compute_stress(const StressInput &input, const StressConditions &conditions, const ThrowIfCanceled &throw_if_canceled);
 
 // Weld quality 0..1 of each layer.

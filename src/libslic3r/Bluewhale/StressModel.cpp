@@ -166,7 +166,7 @@ double StressField::layer_risk_at(double z) const
     return layer_risk.empty() ? 0. : layer_risk[std::clamp(int(std::floor((z - 0.05) / cell)), 0, int(layer_risk.size()) - 1)];
 }
 
-StressInput make_stress_input(const PrintObject &object)
+StressInput make_stress_input(const PrintObject &object, double max_cell)
 {
     StressInput in;
     BoundingBox bbox;
@@ -179,7 +179,7 @@ StressInput make_stress_input(const PrintObject &object)
     const double base = object.layers().front()->print_z - object.layers().front()->height;
     const double top  = object.layers().back()->print_z;
     // 6 mm is the cell the model was calibrated with; slim parts need at least a few cells across.
-    in.cell = std::clamp(std::min(size.x(), size.y()) / 6., 3., 6.);
+    in.cell = std::min(max_cell, std::clamp(std::min(size.x(), size.y()) / 6., 3., 6.));
     in.x0   = unscale<double>(bbox.min.x()) - 0.25;
     in.y0   = unscale<double>(bbox.min.y()) - 0.25;
     in.size = {int((size.x() + 0.5) / in.cell) + 1, int((size.y() + 0.5) / in.cell) + 1, int((top - base - 0.05) / in.cell) + 1};
@@ -207,6 +207,9 @@ StressInput make_stress_input(const PrintObject &object)
                     for (const Surface &s : region->fill_surfaces.surfaces)
                         if (s.surface_type != stInternalVoid)
                             rasterize(s.expolygon, s.surface_type == stInternal ? share * sparse * s.thickness_layers : share, in, z, crossings);
+                    if (max_cell >= 6. && region->region().config().stress_infill.value)
+                        for (const ExPolygon &e : diff_ex(region->fill_expolygons, to_expolygons(region->fill_surfaces.surfaces)))
+                            rasterize(e, share * sparse, in, z, crossings);
                 }
             }
     });

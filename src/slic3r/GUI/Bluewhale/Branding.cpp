@@ -57,6 +57,8 @@ wxString brand(const wxString &text)
     return out;
 }
 
+wxString about_orca(const char *text) { return (wxGetTranslation)(wxString::FromUTF8(text)); } // the parentheses bypass the macro with brand()
+
 wxString origin_notice()
 {
     // TRN %1$s is the version of OrcaSlicer this program is based on

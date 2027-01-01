@@ -38730,24 +38730,24 @@ msgid "Stress relieved infill"
 msgstr "Entlastende Füllung"
 
 # AI Translated
-msgid "Keeps the sparse infill away from walls that are already under high tension, so that it does not pull on them as well. Works with every infill pattern. Below solid layers the infill closes up to the wall again to support them."
-msgstr "Hält die Füllung von Wänden fern, die schon stark unter Zug stehen, damit sie nicht zusätzlich daran zieht. Funktioniert mit jedem Füllmuster. Unter massiven Schichten schließt die Füllung wieder bis zur Wand auf, um sie zu stützen."
+msgid "Keeps the sparse infill away from walls that are already under high tension, so that it does not pull on them as well. Works with every infill pattern. Below solid layers the infill closes up to the wall again to support them. The gap is only made if the calculation shows that it lowers the tension of this part."
+msgstr "Hält die Füllung von Wänden fern, die schon stark unter Zug stehen, damit sie nicht zusätzlich daran zieht. Funktioniert mit jedem Füllmuster. Unter massiven Schichten schließt die Füllung wieder bis zur Wand auf, um sie zu stützen. Der Abstand entsteht nur, wenn er laut Berechnung den Zug in diesem Teil senkt."
 
 # AI Translated
 msgid "Relieve from crack risk"
 msgstr "Entlasten ab Rissrisiko"
 
 # AI Translated
-msgid "Walls above this calculated crack risk get a gap to the infill. A lower value relieves more walls."
-msgstr "Wände über diesem berechneten Rissrisiko bekommen einen Abstand zur Füllung. Ein kleinerer Wert entlastet mehr Wände."
+msgid "Walls around places above this calculated crack risk get a gap to the infill. A lower value relieves more walls, 0 relieves all of them. Without infill the part carries less."
+msgstr "Wände rund um Stellen über diesem berechneten Rissrisiko bekommen einen Abstand zur Füllung. Ein kleinerer Wert entlastet mehr Wände, 0 entlastet alle. Ohne Füllung trägt das Teil weniger."
 
 # AI Translated
 msgid "Gap to the wall"
 msgstr "Abstand zur Wand"
 
 # AI Translated
-msgid "Width of the gap at walls with a high risk; it is narrower where the risk is only just above the limit. In the simulation more than 4 mm brings no further gain."
-msgstr "Breite des Abstands an stark gefährdeten Wänden; wo das Risiko nur knapp über der Grenze liegt, ist er schmaler. In der Simulation bringen mehr als 4 mm keinen weiteren Gewinn."
+msgid "Width of the gap between the wall and the infill. In the simulation more than 4 mm brings no further gain."
+msgstr "Breite des Abstands zwischen Wand und Füllung. In der Simulation bringen mehr als 4 mm keinen weiteren Gewinn."
 
 # AI Translated
 msgid "Remaining contact"

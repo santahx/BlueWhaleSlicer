@@ -224,10 +224,11 @@ TEST_CASE("Stress relieved infill leans out by at most 45 degrees", "[StressBala
             if (s.surface_type == stInternal)
                 sparse.push_back(s.expolygon);
         }
-        // Everything printed inside the walls stands on the infill below, give or take one layer height (plus the rounding of slivers).
+        // Everything printed inside the walls stands on the infill or the walls below, give or take one layer height (plus the rounding of slivers).
+        INFO("z " << layer->print_z);
         if (!below.empty())
             CHECK(area(diff_ex(all, offset_ex(below, scaled<float>(layer->height + 0.45)))) < 1.);
-        below = all;
+        below = diff_ex(layer->lslices, diff_ex(layer->regions().front()->fill_expolygons, all));
     }
 }
 
