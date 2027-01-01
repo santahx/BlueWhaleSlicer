@@ -38794,8 +38794,8 @@ msgid "Let the plate cool down completely, take it off and bend it a little unti
 msgstr "Platte ganz abkühlen lassen, abnehmen und leicht biegen, bis sich alle Füße der Leisten lösen. Der Griff bleibt auf der Platte."
 
 # AI Translated
-msgid "Lay the plate down flat. If the grip came loose too, tape it down firmly."
-msgstr "Platte flach hinlegen. Hat sich der Griff auch gelöst, mit Klebeband fest aufkleben."
+msgid "Lay the plate down flat and wait about an hour, because the strips go on rising at first. If the grip came loose too, tape it down."
+msgstr "Platte flach hinlegen und etwa eine Stunde warten, denn die Leisten steigen anfangs noch weiter. Hat sich der Griff auch gelöst, mit Klebeband aufkleben."
 
 # AI Translated
 msgid "Push the stair, its low end first, under the last foot of strip 1 until it stops."

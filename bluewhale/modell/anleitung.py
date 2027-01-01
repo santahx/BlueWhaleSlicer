@@ -1,6 +1,7 @@
-"""Zeichnet die Bildanleitung des Messfensters: resources/calib/stress_balance/schritt_1.png bis schritt_4.png.
-Aufruf: anleitung.py ../../resources/calib/stress_balance (braucht dazu pillow). Ohne Text, damit die Bilder in jeder Sprache
-passen; die Erklaerung steht im Fenster darunter."""
+"""Zeichnet die Bildanleitung der Spannungskalibrierung, aus dem Ordner bluewhale/modell:
+anleitung.py ../../resources/calib/stress_balance   schritt_1.png bis schritt_4.png fuer das Messfenster
+anleitung.py ../../docs/stress-calibration alle     bild_1.png bis bild_6.png fuer die Anleitung zum Nachlesen
+Braucht dazu pillow. Ohne Text, damit die Bilder in jeder Sprache passen."""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, trimesh, gabel as G
 from PIL import Image, ImageDraw
@@ -54,10 +55,14 @@ def s1():
     pl=np.concatenate([dreiecke(G.quader(-24+8*i,-16+8*i,-14,50,-1,0)) for i in range(20)])
     im,px=bild([(biegen(pl),PLATTE)]+gabel(),(-28,20),[(-24,-14,-26),(136,50,12)],(W,H),30); d=ImageDraw.Draw(im)
     q=px((128,18,-20)); pfeil(d,(q[0],q[1]+5),(q[0],q[1]+90)); return im
+def uhr(d,x,y,r=46):
+    """Eine Stunde warten: ganzer Umlauf"""
+    d.ellipse((x-r,y-r,x+r,y+r),fill='white',outline=TEXT,width=7); d.line((x,y,x,y-r*.66),fill=TEXT,width=6); d.line((x,y,x+r*.42,y+r*.2),fill=TEXT,width=7)
+    R=r+17; d.arc((x-R,y-R,x+R,y+R),-75,265,fill=ROT,width=8); a=np.radians(265); q=np.array([x+(R-4)*np.cos(a),y+(R-4)*np.sin(a)]); t=np.array([-np.sin(a),np.cos(a)]); n=np.array([np.cos(a),np.sin(a)])
+    d.polygon([tuple(q+n*15),tuple(q-n*15),tuple(q+t*24)],fill=ROT)
 def s2():
-    """Platte flach hinlegen, der Griff haelt das Teil fest"""
-    im,px=bild(tafel(-24,136,-14,50,0,PLATTE)+gabel(HOCH),(-28,24),[(-24,-14,-2),(136,50,14)],(W,H),14); d=ImageDraw.Draw(im)
-    q=px((-6.5,8,G.BEIN)); pfeil(d,(q[0],q[1]-135),(q[0],q[1]-12),w=14); return im
+    """Platte flach hinlegen und warten, der Griff haelt das Teil fest"""
+    im,px=bild(tafel(-24,136,-14,50,0,PLATTE)+gabel(HOCH),(-28,24),[(-24,-14,-2),(136,50,14)],(W,H),14); uhr(ImageDraw.Draw(im),100,95); return im
 def s3():
     """Treppe unter den letzten Fuss schieben, bis sie anstoesst"""
     n=STUFE[0]; x=LB-G.LAENGE/2+.1+G.LAENGE-G.LAUF*n-.1; im,px=bild(tafel(96,186,-9,12,0,TISCH)+gabel(HOCH)[4:5]+treppe(x,-5.3),(-14,16),[(104,-6,0),(168,6,14)],(W,H),10); d=ImageDraw.Draw(im)
@@ -67,5 +72,21 @@ def s4():
     n=STUFE[0]; x=LB-G.LAENGE/2+.1+G.LAENGE-G.LAUF*n-.1
     im,px=bild(tafel(100,180,-9,12,0,TISCH)+gabel(HOCH)[4:5]+treppe(x,-5.3),(-8,52),[(x,-4,0),(x+46,8,10)],(W,H),14); d=ImageDraw.Draw(im)
     q=px((x+(n-.5)*G.LAUF,0,G.ERSTE+n*G.STUFE)); d.ellipse((q[0]-44,q[1]-44,q[0]+44,q[1]+44),outline=ROT,width=8); return im
+def teil():
+    """Das gedruckte Teil: Gabel und Treppe"""
+    return bild(tafel(-24,136,-14,50,0,PLATTE)+gabel()+treppe(21,G.PITCH*2+10),(-28,34),[(-22,-12,0),(134,46,12)],(W,H),14)[0]
+def fuesse():
+    """Links richtig: alle Fuesse frei. Rechts falsch: ein Fuss klebt noch"""
+    im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im); x0=LB-G.TEILUNG*1.6
+    for i,frei in enumerate((True,False)):
+        t=dreiecke(G.leiste(0)^G.quader(x0,LB+9,-5,5,-1,20))
+        if frei: t=t+[0,0,3.]
+        k,px=bild(tafel(x0-6,LB+8,-8,8,0,PLATTE)+[(t,BLAU)],(-18,12),[(x0-4,-7,-1),(LB+7,7,15)],(W//2-10,H-110),6); im.paste(k,(i*W//2+5,100)); x,y=W*(1+2*i)//4,62
+        if frei: d.line((x-30,y,x-8,y+24,x+34,y-28),fill=GRUEN,width=13,joint='curve')
+        else:
+            d.line((x-26,y-26,x+26,y+26),fill=ROT,width=13); d.line((x-26,y+26,x+26,y-26),fill=ROT,width=13)
+            q=px((LB,0,.5))+[i*W//2+5,100]; d.ellipse((q[0]-34,q[1]-34,q[0]+34,q[1]+34),outline=ROT,width=7)
+    return im
 if __name__=='__main__':
-    for i,s in enumerate((s1,s2,s3,s4)): s().quantize(128).save(f'{sys.argv[1]}/schritt_{i+1}.png',optimize=True)
+    alle=len(sys.argv)>2
+    for i,s in enumerate((teil,s1,fuesse,s2,s3,s4) if alle else (s1,s2,s3,s4)): s().quantize(128).save(f'{sys.argv[1]}/{"bild" if alle else "schritt"}_{i+1}.png',optimize=True)

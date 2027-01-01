@@ -58,7 +58,11 @@ In the formula about 80 % of what the fan does is a change of tension. A strip s
 while printing; taken off, it bends up by the tension inside. The legs are needed: directly on the warm bed the tension
 relaxes. Bending the plate a little frees the feet while the grip stays on it, so the plate itself holds
 the part. The highest step of the stair that fits under the last foot is the reading, without
-a calliper and with both hands free. `bluewhale/modell/anleitung.py` draws the four pictures of the dialog.
+a calliper and with both hands free. `bluewhale/modell/anleitung.py` draws the pictures of the dialog
+and of the [step-by-step guide](../stress-calibration/README.md).
+
+The strips go on rising for a while after they are freed, so the guide asks for an hour of waiting. The calculation lets the
+part cool down for about half an hour and does not contain this creep.
 
 The difference between strips 1 and 3, divided by the calculated one, gives `stress_balance_tension_effect`; what moves all
 strips alike, such as the grip or the plate, drops out. An uncertain value is drawn towards the calculation
