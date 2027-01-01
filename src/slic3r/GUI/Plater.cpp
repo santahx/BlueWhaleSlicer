@@ -17884,23 +17884,19 @@ void Plater::calib_retraction(const Calib_Params& params)
     p->background_process.fff_print()->set_calib_params(params);
 }
 
-// BlueWhale: strips and break test for the stress balance
+// BlueWhale: test part for the stress balance
 void Plater::calib_stress(const Calib_Params& params)
 {
     new_project(false, false, _L("Stress calibration"));
     wxGetApp().mainframe->select_tab(TAB_ID_PREPARE);
     if (params.mode != CalibMode::Calib_Stress)
         return;
-    using Slic3r::Bluewhale::StressTest;
-    const bool bond    = params.test_model == int(StressTest::Bond);
-    const bool formula = params.test_model == int(StressTest::Formula);
-    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/" + (formula ? "stress_formula.stl" : bond ? "stress_test.stl" : "stress_strips.stl")))
+    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/stress_short.stl"))
         return;
 
     auto &config = model().objects[0]->config;
-    // Solid, so that only the values of the calibration differ. The speed is fixed because the cooling depends on the time
-    // per layer, and the evaluation compares with a calculation for this speed.
-    config.set_key_value("wall_loops", new ConfigOptionInt(bond ? 4 : 10));
+    // Solid, so that only the fan differs.
+    config.set_key_value("wall_loops", new ConfigOptionInt(10));
     config.set_key_value("sparse_infill_density", new ConfigOptionPercent(100));
     config.set_key_value("alternate_extra_wall", new ConfigOptionBool(false));
     config.set_key_value("layer_height", new ConfigOptionFloat(0.2));
@@ -17908,18 +17904,16 @@ void Plater::calib_stress(const Calib_Params& params)
     config.set_key_value("brim_type", new ConfigOptionEnum<BrimType>(btNoBrim));
     config.set_key_value("stress_infill", new ConfigOptionBool(false));
     config.set_key_value("enable_overhang_speed", new ConfigOptionBoolsNullable(1, false));
-    auto set_speed = [](ModelConfig &target, double speed) {
-        for (const char *key : {"outer_wall_speed", "inner_wall_speed", "sparse_infill_speed", "internal_solid_infill_speed", "top_surface_speed", "gap_infill_speed"})
-            target.set_key_value(key, new ConfigOptionFloatsNullable(1, speed));
-    };
-    if (!bond)
-        set_speed(config, Slic3r::Bluewhale::STRESS_STRIP_SPEED);
-    if (bond || formula) {
-        // Only the columns: their foot is large and does not count.
-        ModelConfig &columns = model().objects[0]->layer_config_ranges[{formula ? Slic3r::Bluewhale::STRESS_FORMULA_BASE : 3., 100.}];
-        columns.set_key_value("layer_height", new ConfigOptionFloat(0.2));
-        set_speed(columns, Slic3r::Bluewhale::STRESS_BOND_SPEED);
-    }
+    // A scarf seam would go over large parts of the thin walls twice.
+    config.set_key_value("seam_slope_type", new ConfigOptionEnum<SeamScarfType>(SeamScarfType::None));
+    auto &ranges = model().objects[0]->layer_config_ranges;
+    ranges[{Slic3r::Bluewhale::STRESS_LEG_Z, Slic3r::Bluewhale::STRESS_DECK_Z}].set_key_value("layer_height", new ConfigOptionFloat(Slic3r::Bluewhale::STRESS_LEG_LAYER));
+    // The speed of the strips is fixed because the cooling depends on the time per layer, and the evaluation compares with a
+    // calculation for this speed.
+    ModelConfig &deck = ranges[{Slic3r::Bluewhale::STRESS_DECK_Z, 100.}];
+    deck.set_key_value("layer_height", new ConfigOptionFloat(0.2));
+    for (const char *key : {"outer_wall_speed", "inner_wall_speed", "sparse_infill_speed", "internal_solid_infill_speed", "top_surface_speed", "gap_infill_speed"})
+        deck.set_key_value(key, new ConfigOptionFloatsNullable(1, Slic3r::Bluewhale::STRESS_DECK_SPEED));
     changed_objects({ 0 });
 
     p->background_process.fff_print()->set_calib_params(params);

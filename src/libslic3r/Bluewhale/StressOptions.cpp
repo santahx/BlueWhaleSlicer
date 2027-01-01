@@ -68,16 +68,16 @@ void define_stress_options(const std::function<ConfigOptionDef*(const std::strin
           "extrusion. 0 turns this off."), 0, 10, 0);
     percent("stress_balance_risk_scale", L("Measured crack risk"),
         L("How high the crack risk is on your printer with your filament, compared with the calculated one. Every calculated risk is "
-          "multiplied by this, also for the stress relieved infill. The calibration of the whole formula determines it."), 25, 400, 100);
+          "multiplied by this, also for the stress relieved infill. The stress calibration determines it."), 25, 400, 100);
     percent("stress_balance_nozzle_effect", L("Measured nozzle effect on bonding"),
         L("How strongly a hotter nozzle improves the bond between the layers on your printer, compared with the simulation. "
-          "The stress calibration determines this value."), 0, 400, 100);
+          "The stress calibration leaves this value as it is."), 0, 400, 100);
     percent("stress_balance_tension_effect", L("Measured fan effect on tension"),
         L("How strongly the fan raises the tension in the part on your printer, compared with the simulation. This is the most "
           "important of the three measured values. The stress calibration determines it."), 0, 400, 100);
     percent("stress_balance_fan_effect", L("Measured fan effect on bonding"),
         L("How strongly the fan weakens the bond between the layers on your printer, compared with the simulation. The stress "
-          "calibration determines this value."), 0, 400, 100);
+          "calibration leaves this value as it is."), 0, 400, 100);
 
     def = option("stress_infill", coBool, L("Stress relieved infill"),
         L("Keeps the sparse infill away from walls that are already under high tension, so that it does not pull on them as well. "

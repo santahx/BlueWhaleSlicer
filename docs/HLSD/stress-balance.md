@@ -35,30 +35,27 @@ OrcaSlicer's own files only contain short calls, marked `BlueWhale`.
 
 ## Calibration
 
-`Calib_Stress` has three test parts, chosen by `Calib_Params::test_model` (`StressTest`):
+`Calib_Stress` prints one small part (`stress_short.stl`, about 20 minutes and 4 g). It contains three strips, each with a
+pair of tongues and its own fan speed (`STRESS_STRIPS`, 0, 30 and 60 %), and a measuring wedge.
 
-- **Whole formula** (`stress_formula.stl`), the default: the two parts below in one print. Besides the three slopes it gives
-  the absolute level: bend and breaking load at 30 % fan, each compared with the calculation, give
-  `stress_balance_risk_scale`, which multiplies every calculated risk. The columns stand on blocks as high as the strips,
-  because the nozzle temperature can only change for a whole layer. Uncertain values are drawn towards the calculation
-  (`weighted_effect`).
-- **Strips** (`stress_strips.stl`). In the formula about 80 % of what the fan does is a change of tension,
-  which a break test cannot show. Five strips stand on thin legs that hold them straight while printing; taken off, each
-  bends by the tension inside. All strips are printed at the same height and each layer switches the fan from strip to
-  strip, so that bed temperature and height are equal for all. The gap below the middle is read with the printed wedge.
-  Result: `stress_balance_tension_effect`.
-- **Break test** (`stress_test.stl`). Four equal columns with four notches; fan and nozzle take a high and a low value
-  independently of each other, and the regression removes the height. Result: `stress_balance_fan_effect` and
-  `stress_balance_nozzle_effect`.
+- **Strips: tension.** In the formula about 80 % of what the fan does is a change of tension. A strip stands on thin legs that
+  hold it straight while printing; taken off, it bends by the tension inside. Pressing down one end lifts the other about
+  three times as far as the middle would bow. The legs are needed: directly on the warm bed the tension relaxes.
+- **Tongues: bond.** The wedge bends two thin tongues apart until one cracks at the base, where all the pull meets in one
+  layer line.
 
-Both parts cool differently from a large part. The measured slopes are therefore compared with the calculated slopes of the
-test parts themselves (`bluewhale/modell/stress_reference.py`), which hold for the speeds set in `Plater::calib_stress`.
-Each result carries the standard error that follows from the scatter of the values. Calculated from simulated readings: an
-error of 0.1 mm at the strips gives 14 points; 10 % scatter of the breaking loads gives 11 points for the fan, but 56
-points for the nozzle.
+Lift and spread, each divided by its calculated value, give `stress_balance_risk_scale`, which multiplies every calculated
+risk. The slope of the lift over the fan gives `stress_balance_tension_effect`. Uncertain values are drawn towards the
+calculation (`weighted_effect`).
 
-The level rests on a beam and a notch calculation with assumed material values; it is the least certain of the results.
-Not calibrated: room and bed temperature, infill, slowdown and corner flow.
+The part cools differently from a large one. The readings are therefore compared with calculated values of the part itself
+(`bluewhale/modell/stress_reference.py`), which hold for the height and speed of the strips set in `Plater::calib_stress`.
+Simulated readings with errors of 0.1 mm at the strips, 0.05 mm at the tongues and 10 % scatter of the cracking give 8 points
+of uncertainty for the risk and 9 for the fan, in addition to the unknown error of the model.
+
+The level rests on a beam calculation with assumed material values; it is the least certain of the results. Not calibrated:
+the influence of fan and nozzle on the bond (three tongue pairs scatter too much for that), room and bed temperature, infill,
+slowdown and corner flow.
 
 ## Limits
 

@@ -78,11 +78,9 @@ private:
     bool                m_aux_fan_off   = false;
     bool                m_change_nozzle = true;
     int                 m_max_nozzle_temperature = 0;
-    // Calibration: one value per strip or segment of the test part. Fan in percent, nozzle as offset in deg C.
-    bool                calibration_value(double y, double z, double &fan, double &nozzle) const;
+    // Calibration: each strip of the test part has its own fan speed, percent.
     bool                m_calibration = false;
-    StressTest          m_test = StressTest::Tension;
-    double              m_fan_first = 0., m_fan_last = 0., m_nozzle_low = 0., m_nozzle_high = 0.;
+    double              m_fan_first = 0., m_fan_last = 0.;
     double              m_part_y = 0.; // front edge of the test part in G-code coordinates
 
     // State across layers

@@ -270,165 +270,78 @@ TEST_CASE("The stress calibration prints each strip with its own fan speed", "[S
 {
     Print        print;
     Model        model;
-    // Five bars where the strips are, and the front edge where the wedge is
-    TriangleMesh part = make_cube(40, 3, 5);
+    TriangleMesh part;
     for (int i = 0; i < STRESS_STRIPS; ++i) {
-        TriangleMesh bar = make_cube(40, 5, 16);
-        bar.translate(0.f, float(STRESS_STRIP_FIRST + i * STRESS_STRIP_PITCH - 2.5), 0.f);
+        TriangleMesh bar = make_cube(40, 5, 8);
+        bar.translate(0.f, float(i * STRESS_STRIP_PITCH), 0.f);
         part.merge(bar);
     }
-    init_print({part}, print, model, petg());
-    Calib_Params params;
-    params.mode       = CalibMode::Calib_Stress;
-    params.test_model = int(StressTest::Tension);
-    params.start = 0., params.end = 60.;
-    print.set_calib_params(params);
-    print.process();
-    const std::string  text = Slic3r::Test::gcode(print);
-    double             low = 1e9, high = -1e9;
-    visit_calibration(text, [&](double y, double, double, double) { low = std::min(low, y), high = std::max(high, y); });
-    const double       front = high + 0.5 - (STRESS_STRIP_FIRST + 4 * STRESS_STRIP_PITCH + 2.5);
-    std::array<int, 5> seen{}, wrong{};
-    visit_calibration(text, [&](double y, double z, double fan, double nozzle) {
-        if (z < STRESS_STRIP_Z + 0.5)
-            return;
-        const int strip = stress_strip(y - front);
-        ++seen[strip];
-        wrong[strip] += std::abs(fan - std::round(strip * 0.15 * 255.)) > 1. || nozzle != 240.;
-    });
-    for (int i = 0; i < 5; ++i) {
-        CAPTURE(i, low, high);
-        CHECK(seen[i] > 0);
-        CHECK(wrong[i] == 0);
-    }
-}
-
-TEST_CASE("The break test prints every combination of fan and nozzle", "[StressBalance]")
-{
-    Print print;
-    Model model;
-    init_print({make_cube(20, 20, 48)}, print, model, petg());
-    Calib_Params params;
-    params.mode       = CalibMode::Calib_Stress;
-    params.test_model = int(StressTest::Bond);
-    params.start = 0., params.end = 60., params.stress_nozzle_low = -10., params.stress_nozzle_high = 10.;
-    print.set_calib_params(params);
-    print.process();
-    std::set<std::pair<int, int>> combinations;
-    visit_calibration(Slic3r::Test::gcode(print), [&](double, double z, double fan, double nozzle) {
-        const double inside = std::fmod(z, STRESS_BOND_SEGMENT);
-        if (inside < 2. || inside > 10.)
-            return;
-        const int s = stress_bond_segment(z);
-        REQUIRE_THAT(fan, WithinAbs(STRESS_BOND_FAN_HIGH[s] ? 153. : 0., 1.));
-        REQUIRE_THAT(nozzle, WithinAbs(STRESS_BOND_NOZZLE_HIGH[s] ? 250. : 230., 1.));
-        combinations.emplace(int(fan), int(nozzle));
-    });
-    CHECK(combinations.size() == 4);
-}
-
-TEST_CASE("The strips give the effect of the fan on the tension", "[StressBalance]")
-{
-    // Calculated bends for 0, 15, 30, 45 and 60 % fan (bluewhale/modell/stress_reference.py)
-    const StressEffect reference = evaluate_stress_strips(0., 60., 24., {0.84, 1.28, 1.49, 1.64, 1.75});
-    REQUIRE(reference.valid);
-    CHECK_THAT(reference.effect, WithinAbs(1., 0.03));
-    CHECK(reference.error < 0.1);
-    // The same strips with a fan that acts half as much, and with a colder room
-    CHECK_THAT(evaluate_stress_strips(0., 60., 24., {0.84, 1.09, 1.23, 1.33, 1.42}).effect, WithinAbs(0.77, 0.03));
-    CHECK_THAT(evaluate_stress_strips(0., 60., 18., {1.10, 1.59, 1.81, 1.96, 2.08}).effect, WithinAbs(1., 0.03));
-    // Gaps without a trend, and too few of them
-    CHECK_THAT(evaluate_stress_strips(0., 60., 24., {1., 1., 1., 1., 1.}).effect, WithinAbs(0., 1e-9));
-    CHECK_FALSE(evaluate_stress_strips(0., 60., 24., {1., 0., 0., 0., 1.5}).valid);
-}
-
-TEST_CASE("The break test separates fan, nozzle and height", "[StressBalance]")
-{
-    std::array<std::array<double, STRESS_BOND_COLUMNS>, STRESS_BOND_SEGMENTS> grams;
-    for (int s = 0; s < STRESS_BOND_SEGMENTS; ++s)
-        for (double &g : grams[s])
-            g = 1700. * std::exp(1.5 * 0.0048 * (STRESS_BOND_NOZZLE_HIGH[s] ? 10. : -10.) -
-                                 0.5 * 0.65 * (STRESS_BOND_FAN_HIGH[s] ? std::pow(0.6, 0.7) : 0.) - 0.05 * s);
-    grams[2][1] = 0.; // not measured
-    const StressBondResult result = evaluate_stress_bond(0., 60., -10., 10., grams);
-    REQUIRE(result.fan.valid);
-    REQUIRE(result.nozzle.valid);
-    CHECK_THAT(result.nozzle.effect, WithinRel(1.5, 1e-3));
-    CHECK_THAT(result.fan.effect, WithinRel(0.5, 1e-3));
-    CHECK_FALSE(evaluate_stress_bond(0., 60., -10., 10., {}).fan.valid);
-}
-
-TEST_CASE("The formula part prints strips first and columns above them", "[StressBalance]")
-{
-    Print        print;
-    Model        model;
-    TriangleMesh part = make_cube(40, 3, 5);
-    for (int i = 0; i < STRESS_STRIPS; ++i) {
-        TriangleMesh bar = make_cube(40, 5, 16);
-        bar.translate(0.f, float(STRESS_STRIP_FIRST + i * STRESS_STRIP_PITCH - 2.5), 0.f);
-        part.merge(bar);
-    }
-    TriangleMesh column = make_cube(40, 10, STRESS_FORMULA_BASE + 48.);
-    column.translate(0.f, float(STRESS_STRIP_FIRST + STRESS_STRIPS * STRESS_STRIP_PITCH - 5.), 0.f);
-    part.merge(column);
-    // The layers are so long that the fan would stop without reduce_fan_stop_start_freq.
+    // The front edge of the part, which is further away from the first strip than the bars are wide
+    TriangleMesh front_edge = make_cube(40, 1, 2);
+    front_edge.translate(0.f, 2.5f - float(STRESS_STRIP_FIRST), 0.f);
+    part.merge(front_edge);
+    // The fan would stop in long layers without reduce_fan_stop_start_freq.
     init_print({part}, print, model, petg({{"layer_height", "0.2"}, {"initial_layer_print_height", "0.2"}, {"reduce_fan_stop_start_freq", "1"}}));
     Calib_Params params;
-    params.mode       = CalibMode::Calib_Stress;
-    params.test_model = int(StressTest::Formula);
-    params.start = 0., params.end = 60., params.stress_nozzle_low = -10., params.stress_nozzle_high = 10.;
+    params.mode  = CalibMode::Calib_Stress;
+    params.start = 0., params.end = 60.;
     print.set_calib_params(params);
     print.process();
     const std::string text = Slic3r::Test::gcode(print);
     double            high = -1e9;
     visit_calibration(text, [&](double y, double, double, double) { high = std::max(high, y); });
-    const double      front = high + 0.5 - (STRESS_STRIP_FIRST + STRESS_STRIPS * STRESS_STRIP_PITCH + 5.);
-    std::array<int, STRESS_STRIPS + STRESS_BOND_SEGMENTS + 1> seen{}, wrong{};
+    const double front = high + 0.3 - (STRESS_STRIP_FIRST + (STRESS_STRIPS - 1) * STRESS_STRIP_PITCH + 2.5);
+    std::array<int, STRESS_STRIPS> seen{}, wrong{};
     visit_calibration(text, [&](double y, double z, double fan, double nozzle) {
-        int    place;
-        double expected_fan, expected_nozzle = 240.;
-        if (z > STRESS_FORMULA_BASE + 0.1) {
-            const double above = z - STRESS_FORMULA_BASE, inside = std::fmod(above, STRESS_BOND_SEGMENT);
-            if (inside < 2. || inside > 10.)
-                return;
-            const int s     = stress_bond_segment(above);
-            place           = STRESS_STRIPS + s;
-            expected_fan    = STRESS_BOND_FAN_HIGH[s] ? 153. : 0.;
-            expected_nozzle = STRESS_BOND_NOZZLE_HIGH[s] ? 250. : 230.;
-        } else if (z > STRESS_STRIP_Z + 0.5 && z < STRESS_FORMULA_BASE - 0.1) {
-            const bool column = stress_formula_column(y - front);
-            place             = column ? STRESS_STRIPS + STRESS_BOND_SEGMENTS : stress_strip(y - front);
-            expected_fan      = column ? std::round(0.3 * 255.) : std::round(place * 0.15 * 255.);
-        } else
+        if (z < 2.5)
             return;
-        ++seen[place];
-        wrong[place] += std::abs(fan - expected_fan) > 1. || std::abs(nozzle - expected_nozzle) > 1.;
+        const int strip = stress_strip(y - front);
+        ++seen[strip];
+        wrong[strip] += std::abs(fan - std::round(strip * 0.3 * 255.)) > 1. || nozzle != 240.;
     });
-    for (size_t i = 0; i < seen.size(); ++i) {
+    for (int i = 0; i < STRESS_STRIPS; ++i) {
         CAPTURE(i);
         CHECK(seen[i] > 0);
         CHECK(wrong[i] == 0);
     }
 }
 
-TEST_CASE("The formula part gives every measurable value of the formula", "[StressBalance]")
+TEST_CASE("The readings of the stress calibration give risk and fan effect", "[StressBalance]")
 {
-    const StressFormulaRange range{0., 60., -10., 10., 250., 24.};
-    // Twice the calculated bend, and columns that hold 20 % less than calculated, half as sensitive to the fan
-    const std::vector<double> gaps{1.68, 2.56, 2.98, 3.28, 3.50};
-    std::array<std::array<double, STRESS_BOND_COLUMNS>, STRESS_BOND_SEGMENTS> grams;
-    for (int s = 0; s < STRESS_BOND_SEGMENTS; ++s)
-        for (double &g : grams[s])
-            g = 0.8 * 2150. * std::exp(0.0053 * (10. + (STRESS_BOND_NOZZLE_HIGH[s] ? 10. : -10.)) -
-                                       0.36 * ((STRESS_BOND_FAN_HIGH[s] ? std::pow(0.6, 0.7) : 0.) - std::pow(0.3, 0.7)));
-    const StressFormulaResult result = evaluate_stress_formula(range, gaps, grams);
+    // Calculated values for 0, 30 and 60 % fan (bluewhale/modell/stress_reference.py)
+    StressReadings readings;
+    readings.lift  = {0.70, 1.66, 2.19};
+    readings.split = {2.04, 1.96, 1.91};
+    StressResult result = evaluate_stress(readings);
     REQUIRE(result.valid);
-    CHECK_THAT(result.risk.effect, WithinRel(2. / 0.8, 0.02));
+    CHECK_THAT(result.risk.effect, WithinAbs(1., 0.03));
     CHECK_THAT(result.tension.effect, WithinAbs(1., 0.03));
-    CHECK_THAT(result.fan.effect, WithinRel(0.5, 1e-3));
-    CHECK_THAT(result.nozzle.effect, WithinRel(1., 1e-3));
-    CHECK_FALSE(evaluate_stress_formula(range, {}, grams).valid);
-    CHECK_FALSE(evaluate_stress_formula(range, gaps, {}).valid);
+    CHECK(result.risk.error < 0.15);
+    CHECK(result.tension.error < 0.15);
+
+    // A colder room bends the strips more, which is not the fault of the filament.
+    readings.room = 18.;
+    readings.lift = {0.86, 1.99, 2.58};
+    CHECK_THAT(evaluate_stress(readings).risk.effect, WithinAbs(1., 0.04));
+
+    // Twice the bend, half the spread, and only one tongue read
+    readings.room  = 24.;
+    readings.lift  = {1.40, 3.32, 4.38};
+    readings.split = {0., 1.58, 0.};
+    result         = evaluate_stress(readings);
+    REQUIRE(result.valid);
+    CHECK_THAT(result.risk.effect, WithinAbs(4., 0.1));
+    CHECK_THAT(result.tension.effect, WithinAbs(1., 0.03));
+
+    // No influence of the fan
+    readings.lift = {1.5, 1.5, 1.5};
+    CHECK_THAT(evaluate_stress(readings).tension.effect, WithinAbs(0., 1e-9));
+    // Missing values
+    readings.split = {};
+    CHECK_FALSE(evaluate_stress(readings).valid);
+    readings.split = {2., 2., 2.};
+    readings.lift  = {1., 0., 2.};
+    CHECK_FALSE(evaluate_stress(readings).valid);
 
     // The more a value scatters, the less it counts.
     StressEffect effect{true, 2., 0.};
