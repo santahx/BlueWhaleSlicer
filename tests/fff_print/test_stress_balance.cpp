@@ -371,7 +371,8 @@ TEST_CASE("The formula part prints strips first and columns above them", "[Stres
     TriangleMesh column = make_cube(40, 10, STRESS_FORMULA_BASE + 48.);
     column.translate(0.f, float(STRESS_STRIP_FIRST + STRESS_STRIPS * STRESS_STRIP_PITCH - 5.), 0.f);
     part.merge(column);
-    init_print({part}, print, model, petg({{"layer_height", "0.2"}, {"initial_layer_print_height", "0.2"}}));
+    // The layers are so long that the fan would stop without reduce_fan_stop_start_freq.
+    init_print({part}, print, model, petg({{"layer_height", "0.2"}, {"initial_layer_print_height", "0.2"}, {"reduce_fan_stop_start_freq", "1"}}));
     Calib_Params params;
     params.mode       = CalibMode::Calib_Stress;
     params.test_model = int(StressTest::Formula);

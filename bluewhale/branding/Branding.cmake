@@ -13,7 +13,7 @@ if (BLUEWHALE_PYTHON)
         set(SLIC3R_RESOURCES_DIR "${_bw_dst}")
         add_custom_target(bluewhale_resources ALL COMMAND ${_bw_cmd} COMMENT "BlueWhaleSlicer: resources abgleichen")
         # Das Programmziel entsteht erst spaeter. Ohne die Abhaengigkeit bliebe die Kopie bei "build OrcaSlicer" alt.
-        cmake_language(DEFER CALL add_dependencies OrcaSlicer bluewhale_resources)
+        cmake_language(DEFER CALL add_dependencies OrcaSlicer bluewhale_resources gettext_po_to_mo)
     else ()
         message(WARNING "marke.py ist gescheitert, es bleiben die Bilder von OrcaSlicer")
     endif ()
