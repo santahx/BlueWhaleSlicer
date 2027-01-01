@@ -2111,6 +2111,7 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionPercent,            stress_balance_slowdown))
     ((ConfigOptionPercent,            stress_balance_corner_flow))
     ((ConfigOptionPercent,            stress_balance_nozzle_effect))
+    ((ConfigOptionPercent,            stress_balance_tension_effect))
     ((ConfigOptionPercent,            stress_balance_fan_effect))
     ((ConfigOptionBool,               spiral_mode_smooth))
     ((ConfigOptionFloatOrPercent,     spiral_mode_max_xy_smoothing))

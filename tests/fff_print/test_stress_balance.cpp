@@ -22,6 +22,7 @@
 #include <cmath>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace Slic3r;
@@ -236,50 +237,112 @@ TEST_CASE("Stress relieved infill is off by default and can be undone", "[Stress
     CHECK_THAT(full, WithinRel(sparse_area(plain, 20.1), 1e-6));
 }
 
-TEST_CASE("The stress calibration prints each segment with its own value", "[StressBalance]")
+// Fan and nozzle while extruding, at places of a calibration part
+template<class Visitor> void visit_calibration(const std::string &gcode, Visitor visitor)
 {
-    Print print;
-    Model model;
-    init_print({make_cube(20, 20, 42)}, print, model, petg());
+    double      fan = 0., nozzle = 0.;
+    GCodeReader reader;
+    reader.parse_buffer(gcode, [&](GCodeReader &self, const GCodeReader::GCodeLine &line) {
+        float s = 0.f;
+        if ((line.cmd_is("M104") || line.cmd_is("M109")) && line.has_value('S', s) && s > 150)
+            nozzle = s;
+        else if (line.cmd_is("M106") && line.has_value('S', s) && !line.has('P'))
+            fan = s;
+        else if (line.cmd_is("M107"))
+            fan = 0.;
+        else if (line.extruding(self))
+            visitor(0.5 * (self.y() + line.new_Y(self)), self.z(), fan, nozzle);
+    });
+}
+
+TEST_CASE("The stress calibration prints each strip with its own fan speed", "[StressBalance]")
+{
+    Print        print;
+    Model        model;
+    // Five bars where the strips are, and the front edge where the wedge is
+    TriangleMesh part = make_cube(40, 3, 5);
+    for (int i = 0; i < STRESS_STRIPS; ++i) {
+        TriangleMesh bar = make_cube(40, 5, 16);
+        bar.translate(0.f, float(STRESS_STRIP_FIRST + i * STRESS_STRIP_PITCH - 2.5), 0.f);
+        part.merge(bar);
+    }
+    init_print({part}, print, model, petg());
     Calib_Params params;
-    params.mode = CalibMode::Calib_Stress;
-    params.start = 0., params.end = 6., params.step = 3.;
-    const bool nozzle = GENERATE(true, false);
-    params.test_model = nozzle ? 1 : 0;
-    if (!nozzle)
-        params.end = 60., params.step = 30.;
+    params.mode       = CalibMode::Calib_Stress;
+    params.test_model = int(StressTest::Tension);
+    params.start = 0., params.end = 60.;
     print.set_calib_params(params);
     print.process();
-    const std::string text = Slic3r::Test::gcode(print);
-    std::array<double, 3> value{-1., -1., -1.};
-    double                now = 0.;
-    GCodeReader           reader;
-    reader.parse_buffer(text, [&](GCodeReader &self, const GCodeReader::GCodeLine &line) {
-        float s = 0.f;
-        if ((nozzle ? line.cmd_is("M104") || line.cmd_is("M109") : line.cmd_is("M106")) && line.has_value('S', s) && (!nozzle || s > 150))
-            now = s;
-        else if (line.cmd_is("M107") && !nozzle)
-            now = 0.;
-        else if (line.extruding(self))
-            for (int i = 0; i < 3; ++i)
-                if (std::abs(self.z() - (i * 12. + 6.)) < 1.)
-                    value[i] = now;
+    const std::string  text = Slic3r::Test::gcode(print);
+    double             low = 1e9, high = -1e9;
+    visit_calibration(text, [&](double y, double, double, double) { low = std::min(low, y), high = std::max(high, y); });
+    const double       front = high + 0.5 - (STRESS_STRIP_FIRST + 4 * STRESS_STRIP_PITCH + 2.5);
+    std::array<int, 5> seen{}, wrong{};
+    visit_calibration(text, [&](double y, double z, double fan, double nozzle) {
+        if (z < STRESS_STRIP_Z + 0.5)
+            return;
+        const int strip = stress_strip(y - front);
+        ++seen[strip];
+        wrong[strip] += std::abs(fan - std::round(strip * 0.15 * 255.)) > 1. || nozzle != 240.;
     });
-    for (int i = 0; i < 3; ++i) {
-        CAPTURE(nozzle, i);
-        CHECK_THAT(value[i], WithinAbs(nozzle ? 240. + 3. * i : std::round(i * 0.3 * 255.), 1.));
+    for (int i = 0; i < 5; ++i) {
+        CAPTURE(i, low, high);
+        CHECK(seen[i] > 0);
+        CHECK(wrong[i] == 0);
     }
 }
 
-TEST_CASE("The stress calibration finds the effect behind the breaking loads", "[StressBalance]")
+TEST_CASE("The break test prints every combination of fan and nozzle", "[StressBalance]")
 {
-    std::vector<double> grams;
-    for (int i = 0; i < 6; ++i)
-        grams.push_back(1700. * std::exp(1.5 * 0.0056 * 3. * i));
-    grams[2] = 0.; // not measured
-    const StressTestResult result = evaluate_stress_test(true, 0., 3., grams);
-    REQUIRE(result.valid);
-    CHECK_THAT(result.effect, WithinRel(1.5, 1e-3));
-    CHECK_THAT(result.best, WithinAbs(15., 1e-9));
-    CHECK_FALSE(evaluate_stress_test(true, 0., 3., {1700., 0., 0.}).valid);
+    Print print;
+    Model model;
+    init_print({make_cube(20, 20, 48)}, print, model, petg());
+    Calib_Params params;
+    params.mode       = CalibMode::Calib_Stress;
+    params.test_model = int(StressTest::Bond);
+    params.start = 0., params.end = 60., params.stress_nozzle_low = -10., params.stress_nozzle_high = 10.;
+    print.set_calib_params(params);
+    print.process();
+    std::set<std::pair<int, int>> combinations;
+    visit_calibration(Slic3r::Test::gcode(print), [&](double, double z, double fan, double nozzle) {
+        const double inside = std::fmod(z, STRESS_BOND_SEGMENT);
+        if (inside < 2. || inside > 10.)
+            return;
+        const int s = stress_bond_segment(z);
+        REQUIRE_THAT(fan, WithinAbs(STRESS_BOND_FAN_HIGH[s] ? 153. : 0., 1.));
+        REQUIRE_THAT(nozzle, WithinAbs(STRESS_BOND_NOZZLE_HIGH[s] ? 250. : 230., 1.));
+        combinations.emplace(int(fan), int(nozzle));
+    });
+    CHECK(combinations.size() == 4);
+}
+
+TEST_CASE("The strips give the effect of the fan on the tension", "[StressBalance]")
+{
+    // Calculated bends for 0, 15, 30, 45 and 60 % fan (bluewhale/modell/stress_reference.py)
+    const StressEffect reference = evaluate_stress_strips(0., 60., 24., {0.84, 1.28, 1.49, 1.64, 1.75});
+    REQUIRE(reference.valid);
+    CHECK_THAT(reference.effect, WithinAbs(1., 0.03));
+    CHECK(reference.error < 0.1);
+    // The same strips with a fan that acts half as much, and with a colder room
+    CHECK_THAT(evaluate_stress_strips(0., 60., 24., {0.84, 1.09, 1.23, 1.33, 1.42}).effect, WithinAbs(0.77, 0.03));
+    CHECK_THAT(evaluate_stress_strips(0., 60., 18., {1.10, 1.59, 1.81, 1.96, 2.08}).effect, WithinAbs(1., 0.03));
+    // Gaps without a trend, and too few of them
+    CHECK_THAT(evaluate_stress_strips(0., 60., 24., {1., 1., 1., 1., 1.}).effect, WithinAbs(0., 1e-9));
+    CHECK_FALSE(evaluate_stress_strips(0., 60., 24., {1., 0., 0., 0., 1.5}).valid);
+}
+
+TEST_CASE("The break test separates fan, nozzle and height", "[StressBalance]")
+{
+    std::array<std::array<double, STRESS_BOND_COLUMNS>, STRESS_BOND_SEGMENTS> grams;
+    for (int s = 0; s < STRESS_BOND_SEGMENTS; ++s)
+        for (double &g : grams[s])
+            g = 1700. * std::exp(1.5 * 0.0048 * (STRESS_BOND_NOZZLE_HIGH[s] ? 10. : -10.) -
+                                 0.5 * 0.65 * (STRESS_BOND_FAN_HIGH[s] ? std::pow(0.6, 0.7) : 0.) - 0.05 * s);
+    grams[2][1] = 0.; // not measured
+    const StressBondResult result = evaluate_stress_bond(0., 60., -10., 10., grams);
+    REQUIRE(result.fan.valid);
+    REQUIRE(result.nozzle.valid);
+    CHECK_THAT(result.nozzle.effect, WithinRel(1.5, 1e-3));
+    CHECK_THAT(result.fan.effect, WithinRel(0.5, 1e-3));
+    CHECK_FALSE(evaluate_stress_bond(0., 60., -10., 10., {}).fan.valid);
 }

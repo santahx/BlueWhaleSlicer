@@ -8,7 +8,8 @@ OrcaSlicer, Bambu Studio, PrusaSlicer und Slic3r bleiben als Urheber genannt; di
 
 - **Prozess, Reiter Festigkeit, Spannungsausgleich:** wählt Lüfter, Düse und Bett je Teil. Nur für PETG.
 - **Ebenda, Entlastende Füllung:** hält jedes Füllmuster von stark gezogenen Wänden fern.
-- **Kalibrierung, Spannungskalibrierung:** Probeteil drucken, Bruchlasten mit der Küchenwaage messen, Werte übernehmen.
+- **Kalibrierung, Spannungskalibrierung:** Spannungsstreifen drucken, Spalt mit dem Messkeil ablesen, Wert übernehmen.
+  Dazu wahlweise eine Bruchprobe mit der Küchenwaage.
 
 Alles ist ab Werk ausgeschaltet. Die Wirkung ist gerechnet, nicht gemessen. Genaueres steht in
 `docs/HLSD/stress-balance.md`.

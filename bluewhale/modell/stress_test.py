@@ -1,8 +1,9 @@
-"""Erzeugt resources/calib/stress_balance/stress_test.stl: zwei Saeulen mit 6 Kerben im Abstand 12 mm.
-Form nach der Bruchprobe vom 1.1.2027; neu: 6 statt 4 Abschnitte, breiterer Fuss gegen Kippen."""
+"""Erzeugt resources/calib/stress_balance/stress_test.stl: vier gleiche Saeulen mit 4 Kerben im Abstand 12 mm.
+Form nach der Bruchprobe vom 1.1.2027. Vier kurze statt zwei hoher Saeulen: gleich viele Bruchstellen, aber halb so hoch
+und damit steifer beim Drucken; die vier Wiederholungen zeigen, wie stark die Messwerte streuen."""
 import sys, numpy as np, manifold3d as m, trimesh
 M, CS = m.Manifold, m.CrossSection
-B, D, NB, ND, N, AB, K0, FUSS = 9, 6, 5, 3.5, 6, 12., 6., 1.6
+B, D, NB, ND, N, AB, K0, FUSS = 9, 6, 5, 3.5, 4, 12., 6., 1.6
 def prisma(z):
     return [M.hull_points(np.array([(s*x/2, t*y/2, a) for s in (-1, 1) for t in (-1, 1)] + [(s*u/2, t*v/2, b) for s in (-1, 1) for t in (-1, 1)], float))
             for (a, x, y), (b, u, v) in zip(z, z[1:])]
@@ -16,7 +17,7 @@ def saeule(x):
         h = q + 9
         s += M.hull_points(np.array([(a, -D/2 + .1, c) for a in (-2, 2) for c in (h - 1.4, h + .9)] + [(a, -D/2 - 1.1, c) for a in (-2, 2) for c in (h - .2, h + .2)], float))
     return s.translate((x, 0, 0))
-fuss = M.extrude(CS([[(-22, -14), (22, -14), (22, 14), (-22, 14)]]).offset(3, m.JoinType.Round, 2, 48), FUSS)
-g = M.batch_boolean([fuss, saeule(-11), saeule(11)], m.OpType.Add); k = g.to_mesh()
+fuss = M.extrude(CS([[(-38, -11), (38, -11), (38, 11), (-38, 11)]]).offset(3, m.JoinType.Round, 2, 48), FUSS)
+g = M.batch_boolean([fuss] + [saeule(x) for x in (-33, -11, 11, 33)], m.OpType.Add); k = g.to_mesh()
 t = trimesh.Trimesh(k.vert_properties[:, :3], k.tri_verts); assert t.is_watertight and len(g.decompose()) == 1
 t.export(sys.argv[1]); print(g.bounding_box(), round(g.volume()/1000*1.27, 1), 'g')

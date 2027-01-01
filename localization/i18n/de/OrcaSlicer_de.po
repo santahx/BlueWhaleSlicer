@@ -38768,60 +38768,129 @@ msgid "1. Print the test part"
 msgstr "1. Probeteil drucken"
 
 # AI Translated
-msgid "Every segment of the two columns is printed with its own value, starting at the bottom. Use the filament and the process you want to calibrate."
-msgstr "Jeder Abschnitt der beiden Säulen wird mit einem eigenen Wert gedruckt, von unten nach oben. Nehmen Sie das Filament und den Prozess, die Sie kalibrieren möchten."
+msgid "2. Enter the measured values"
+msgstr "2. Messwerte eintragen"
 
 # AI Translated
-msgid "Value of the lowest segment"
-msgstr "Wert des untersten Abschnitts"
+msgid "Tension (strips)"
+msgstr "Spannung (Streifen)"
 
 # AI Translated
-msgid "Value of the highest segment"
-msgstr "Wert des obersten Abschnitts"
+msgid "Layer bond (break test)"
+msgstr "Schichthalt (Bruchprobe)"
 
 # AI Translated
-msgid "Step per segment"
-msgstr "Schritt je Abschnitt"
+msgid "Four equal columns with four notches each. Fan and nozzle temperature change from segment to segment, so that one print shows both effects. This is the smaller part of the effect; print the strips first."
+msgstr "Vier gleiche Säulen mit je vier Kerben. Lüfter und Düsentemperatur wechseln von Abschnitt zu Abschnitt, damit ein Druck beide Wirkungen zeigt. Das ist der kleinere Teil der Wirkung; drucken Sie zuerst die Streifen."
+
+# AI Translated
+msgid "Five strips, each printed with its own fan speed. The layers pull together while they cool and bend the strip: the straightest strip has the least tension. Strip 1 is next to the measuring wedge and has one notch at its end, strip 5 has five."
+msgstr "Fünf Streifen, jeder mit eigener Lüfterdrehzahl. Die Schichten ziehen sich beim Abkühlen zusammen und biegen den Streifen: Der geradeste hat die geringste Spannung. Streifen 1 liegt neben dem Messkeil und hat eine Kerbe am Ende, Streifen 5 hat fünf."
+
+# AI Translated
+msgid "Hold the foot, press the nose of the highest segment against a narrow block on a kitchen scale, and note the highest reading when it breaks. Work downwards. The order of the columns does not matter. Leave empty what was not measured."
+msgstr "Am Fuß festhalten, die Nase des obersten Abschnitts auf einen schmalen Klotz auf der Küchenwaage drücken und den höchsten Wert beim Brechen notieren. Von oben nach unten arbeiten. Die Reihenfolge der Säulen ist egal. Nicht Gemessenes leer lassen."
+
+# AI Translated
+msgid "Let everything cool down and take the strips off without bending them. Lay a strip on a flat table with its legs up. Push the wedge under the middle, its flat side on the table, until it touches, and read the thickness at the front edge: there is a mark every 0.5 mm, a wide one at 1, 2, 3 and 4 mm."
+msgstr "Alles abkühlen lassen und die Streifen lösen, ohne sie zu verbiegen. Einen Streifen mit den Beinen nach oben auf einen ebenen Tisch legen. Den Keil mit der geraden Seite auf dem Tisch unter die Mitte schieben, bis er anstößt, und an der Vorderkante die Dicke ablesen: alle 0,5 mm ein Strich, bei 1, 2, 3 und 4 mm ein breiter."
+
+# AI Translated
+msgid "Low fan speed"
+msgstr "Lüfter niedrig"
+
+# AI Translated
+msgid "High fan speed"
+msgstr "Lüfter hoch"
+
+# AI Translated
+msgid "Fan speed of strip 1"
+msgstr "Lüfter Streifen 1"
+
+# AI Translated
+msgid "Fan speed of strip 5"
+msgstr "Lüfter Streifen 5"
+
+# AI Translated
+msgid "Nozzle, low offset"
+msgstr "Düse, Abweichung nach unten"
+
+# AI Translated
+msgid "Nozzle, high offset"
+msgstr "Düse, Abweichung nach oben"
+
+# AI Translated
+#, boost-format
+msgid "Strip %1% (fan %2%%%)"
+msgstr "Streifen %1% (Lüfter %2%%%)"
+
+# AI Translated
+#, boost-format
+msgid "Segment %1% (fan %2%%%, nozzle %3% ℃)"
+msgstr "Abschnitt %1% (Lüfter %2%%%, Düse %3% ℃)"
+
+# AI Translated
+msgid "Please enter a range that is wide enough to measure: at least 20% for the fan and 10 ℃ for the nozzle, the lower value first."
+msgstr "Bitte einen Bereich eingeben, der groß genug zum Messen ist: mindestens 20 % beim Lüfter und 10 ℃ bei der Düse, der kleinere Wert zuerst."
+
+# AI Translated
+#, boost-format
+msgid "The filament may be printed at up to %1% ℃. Please lower the high offset to %2% ℃ or less."
+msgstr "Das Filament darf bis %1% ℃ gedruckt werden. Bitte die Abweichung nach oben auf höchstens %2% ℃ senken."
+
+# AI Translated
+#, boost-format
+msgid "%1%: %2%%% of the calculated effect, uncertainty about %3% points\n"
+msgstr "%1%: %2%%% der berechneten Wirkung, Unsicherheit rund %3% Punkte\n"
+
+# AI Translated
+msgid "Fan on tension"
+msgstr "Lüfter auf die Spannung"
+
+# AI Translated
+msgid "Fan on layer bond"
+msgstr "Lüfter auf den Schichthalt"
+
+# AI Translated
+msgid "Nozzle on layer bond"
+msgstr "Düse auf den Schichthalt"
+
+# AI Translated
+#, boost-format
+msgid "Without fan, a part has about %1%%% less tension than with 30%% fan.\n"
+msgstr "Ohne Lüfter hat ein Teil rund %1%%% weniger Spannung als mit 30 %% Lüfter.\n"
+
+# AI Translated
+msgid "There are not enough values to evaluate. At least three strips, or all four segments of two columns, have to be measured, and the range has to be the one that was printed."
+msgstr "Das sind zu wenige Werte zum Auswerten. Nötig sind mindestens drei Streifen oder alle vier Abschnitte von zwei Säulen, und der Bereich muss der gedruckte sein."
+
+# AI Translated
+msgid "Write the result into the current process?"
+msgstr "Das Ergebnis in den aktuellen Prozess übernehmen?"
+
+# AI Translated
+msgid "Measured fan effect on tension"
+msgstr "Gemessene Wirkung des Lüfters auf die Spannung"
+
+# AI Translated
+msgid "Measured fan effect on bonding"
+msgstr "Gemessene Wirkung des Lüfters auf den Schichthalt"
+
+# AI Translated
+msgid "Measured nozzle effect on bonding"
+msgstr "Gemessene Wirkung der Düse auf den Schichthalt"
+
+# AI Translated
+msgid "How strongly the fan raises the tension in the part on your printer, compared with the simulation. This is the most important of the three measured values. The stress calibration determines it."
+msgstr "Wie stark der Lüfter auf Ihrem Drucker die Spannung im Teil erhöht, verglichen mit der Simulation. Das ist der wichtigste der drei Messwerte. Die Spannungskalibrierung ermittelt ihn."
 
 # AI Translated
 msgid "Create test part"
 msgstr "Probeteil anlegen"
 
 # AI Translated
-msgid "2. Enter the breaking loads"
-msgstr "2. Bruchlasten eintragen"
-
-# AI Translated
-msgid "Hold the foot, press a kitchen scale against the nose of the highest segment and note the highest reading when it breaks. Work downwards, and enter the mean of both columns. Leave segments empty that were not measured."
-msgstr "Halten Sie den Fuß fest, drücken Sie eine Küchenwaage gegen die Nase des obersten Abschnitts und notieren Sie den höchsten Wert beim Brechen. Arbeiten Sie sich nach unten vor und tragen Sie den Mittelwert beider Säulen ein. Nicht gemessene Abschnitte bleiben leer."
-
-# AI Translated
 msgid "Evaluate and apply"
 msgstr "Auswerten und übernehmen"
-
-# AI Translated
-#, boost-format
-msgid "Segment %1% (+%2% ℃)"
-msgstr "Abschnitt %1% (+%2% ℃)"
-
-# AI Translated
-#, boost-format
-msgid "Segment %1% (fan %2%%%)"
-msgstr "Abschnitt %1% (Lüfter %2%%%)"
-
-# AI Translated
-#, boost-format
-msgid "Please enter a range with at least two and at most %1% segments."
-msgstr "Bitte einen Bereich mit mindestens zwei und höchstens %1% Abschnitten eingeben."
-
-# AI Translated
-msgid "Please enter the breaking loads of at least two segments."
-msgstr "Bitte die Bruchlasten von mindestens zwei Abschnitten eintragen."
-
-# AI Translated
-#, boost-format
-msgid "Measured effect: %1%%% of the calculated one.\nStrongest segment: %2%.\nWrite the effect into the current process?"
-msgstr "Gemessene Wirkung: %1%%% der berechneten.\nFestester Abschnitt: %2%.\nDie Wirkung in den aktuellen Prozess schreiben?"
 
 # AI Translated
 msgid "The measured values scatter a lot. Better repeat the test before you use the result."

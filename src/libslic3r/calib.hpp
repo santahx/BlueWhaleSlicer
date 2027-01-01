@@ -47,6 +47,7 @@ struct Calib_Params
     bool      print_numbers = false;
     double freqStartX = 0.0, freqEndX = 1.0, freqStartY = 0.0, freqEndY = 1.0;
     int test_model = 0;
+    double stress_nozzle_low = 0.0, stress_nozzle_high = 0.0; // BlueWhale: offsets for the break test
     std::string shaper_type;
     std::vector<double> accelerations;
     std::vector<double> speeds;

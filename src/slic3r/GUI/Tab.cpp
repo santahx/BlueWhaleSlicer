@@ -3259,6 +3259,7 @@ void TabPrint::build()
         optgroup->append_single_option_line("stress_balance_slowdown");
         optgroup->append_single_option_line("stress_balance_corner_flow");
         optgroup->append_single_option_line("stress_balance_nozzle_effect");
+        optgroup->append_single_option_line("stress_balance_tension_effect");
         optgroup->append_single_option_line("stress_balance_fan_effect");
 
         optgroup = page->new_optgroup(L("Advanced"), L"param_advanced");

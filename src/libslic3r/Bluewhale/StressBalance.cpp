@@ -1,6 +1,7 @@
 #include "StressBalance.hpp"
-#include "StressCalibration.hpp"
 
+#include "libslic3r/BoundingBox.hpp"
+#include "libslic3r/ExPolygon.hpp"
 #include "libslic3r/Layer.hpp"
 #include "libslic3r/LocalesUtils.hpp"
 #include "libslic3r/Point.hpp"
@@ -49,9 +50,9 @@ std::string number(double v, int digits) { return float_to_string_decimal_point(
 
 double stress_factor(const StressSettings &s, const StressLimits &l)
 {
-    // The fan acts on the shrinkage (0.784) and on the weld (0.21); only the latter shows in a break test.
+    // The fan acts on the tension (0.784, measured with the strips) and on the bond (0.21, measured with the break test).
     return std::exp(-0.0188 + 1.8663 * std::log(std::max(5., 80. - l.room) / 56.) +
-                    (0.784 + 0.21 * l.fan_effect) * (std::pow(s.fan, 0.7) - std::pow(REFERENCE_FAN, 0.7)) -
+                    (0.784 * l.tension_effect + 0.21 * l.fan_effect) * (std::pow(s.fan, 0.7) - std::pow(REFERENCE_FAN, 0.7)) -
                     0.0088 * l.nozzle_effect * s.nozzle - 0.0211 * (l.bed + s.bed - 80.));
 }
 
@@ -110,11 +111,16 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
 
     if (calibration) {
         const Calib_Params &params = print.calib_params();
-        out->m_calibration      = true;
-        out->m_calibrate_nozzle = params.test_model == 1;
-        out->m_start            = params.start;
-        out->m_step             = params.step;
-        out->m_segments         = stress_test_segments(params.start, params.end, params.step);
+        out->m_calibration = true;
+        out->m_test        = params.test_model == int(StressTest::Bond) ? StressTest::Bond : StressTest::Tension;
+        out->m_fan_first   = params.start;
+        out->m_fan_last    = params.end;
+        out->m_nozzle_low  = params.stress_nozzle_low;
+        out->m_nozzle_high = params.stress_nozzle_high;
+        out->m_aux_fan_off = true;
+        if (const PrintObject *object = print.objects().empty() ? nullptr : print.objects().front(); object && !object->layers().empty() && !object->instances().empty())
+            out->m_part_y = unscale<double>(get_extents(object->layers().front()->lslices).min.y()) +
+                            unscale(object->instances().front().shift_without_plate_offset()).y();
         return out;
     }
 
@@ -126,6 +132,7 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
     l.max_nozzle    = out->m_change_nozzle ? cfg.stress_balance_max_nozzle.value : 0.;
     l.max_nozzle    = std::max(0., std::min(l.max_nozzle, out->m_max_nozzle_temperature - nozzle_temperature));
     l.max_bed       = cfg.stress_balance_max_bed.value;
+    l.tension_effect = cfg.stress_balance_tension_effect.value / 100.;
     l.fan_effect    = cfg.stress_balance_fan_effect.value / 100.;
     l.nozzle_effect = cfg.stress_balance_nozzle_effect.value / 100.;
     out->m_strength     = cfg.stress_balance_strength.value / 100.;
@@ -198,13 +205,28 @@ bool StressBalance::overloaded(double x, double y, double z) const
     return false;
 }
 
+bool StressBalance::calibration_value(double y, double z, double &fan, double &nozzle) const
+{
+    if (!m_calibration || z <= (m_test == StressTest::Tension ? STRESS_STRIP_Z : FIRST_Z))
+        return false;
+    if (m_test == StressTest::Tension) {
+        fan    = stress_strip_fan(stress_strip(y - m_part_y), m_fan_first, m_fan_last);
+        nozzle = 0.;
+    } else {
+        const int segment = stress_bond_segment(z);
+        fan    = STRESS_BOND_FAN_HIGH[segment] ? m_fan_last : m_fan_first;
+        nozzle = STRESS_BOND_NOZZLE_HIGH[segment] ? m_nozzle_high : m_nozzle_low;
+    }
+    return true;
+}
+
 double StressBalance::nozzle_offset(double z) const
 {
     if (!m_change_nozzle || z <= FIRST_Z)
         return 0.;
     if (m_calibration) {
-        const int segment = stress_test_segment(z, m_segments);
-        return m_calibrate_nozzle && segment >= 0 ? m_start + segment * m_step : 0.;
+        double fan = 0., nozzle = 0.;
+        return calibration_value(0., z, fan, nozzle) ? nozzle : 0.;
     }
     // Only as warm as this height needs; the neighbours count too, because the nozzle takes time to follow.
     double risk = 0.;
@@ -221,10 +243,6 @@ double StressBalance::fan_limit(double z) const
 {
     if (z <= FIRST_Z)
         return 1.;
-    if (m_calibration) {
-        const int segment = stress_test_segment(z, m_segments);
-        return !m_calibrate_nozzle && segment >= 0 ? std::clamp((m_start + segment * m_step) / 100., 0., 1.) : 1.;
-    }
     return m_settings.fan;
 }
 
@@ -256,9 +274,11 @@ std::string StressBalance::process_layer(std::string &&gcode)
     std::string out;
     out.reserve(gcode.size() + 512);
     auto emit = [&out](std::string_view line) { out.append(line), out.push_back('\n'); };
-    auto wanted_fan = [&]() {
-        if (m_calibration && !m_calibrate_nozzle && !m_keep_fan && m_z > FIRST_Z)
-            return std::round(fan_limit(m_z) * 255.);
+    auto wanted_fan = [&](double y) {
+        if (m_calibration) {
+            double fan = 0., nozzle = 0.;
+            return !m_keep_fan && calibration_value(y, m_z, fan, nozzle) ? std::round(std::clamp(fan / 100., 0., 1.) * 255.) : m_fan;
+        }
         if (m_fan <= 0. || m_keep_fan || (basic > 0. && m_fan > basic + 1.))
             return m_fan;
         return std::min(m_fan, std::round(fan_limit(m_z) * 255.));
@@ -304,8 +324,9 @@ std::string StressBalance::process_layer(std::string &&gcode)
             if (!m_header_written && boost::starts_with(line, ";LAYER_CHANGE")) {
                 m_header_written = true;
                 if (m_calibration)
-                    emit("; stress balance: calibration, one " + std::string(m_calibrate_nozzle ? "nozzle temperature" : "fan speed") +
-                         " per segment, from " + number(m_start, 1) + " in steps of " + number(m_step, 1));
+                    emit("; stress balance: calibration, " + std::string(m_test == StressTest::Tension ? "strips" : "columns") + ", fan " +
+                         number(m_fan_first, 0) + " to " + number(m_fan_last, 0) + " %, nozzle " + number(m_nozzle_low, 0) + " to " +
+                         number(m_nozzle_high, 0));
                 else
                     emit("; stress balance: risk " + number(m_risk * 100., 0) + " % -> " + number(m_risk_after * 100., 0) + " %, fan " +
                          number(m_settings.fan * 100., 0) + " %, nozzle up to +" + number(m_settings.nozzle, 0) + ", bed +" +
@@ -327,7 +348,7 @@ std::string StressBalance::process_layer(std::string &&gcode)
             emit(line);
             continue;
         }
-        if (boost::starts_with(line, "M106 P2 ") && m_aux_fan_off && m_z > FIRST_Z && !m_calibration) {
+        if (boost::starts_with(line, "M106 P2 ") && m_aux_fan_off && m_z > FIRST_Z) {
             emit("M106 P2 S0");
             continue;
         }
@@ -354,6 +375,7 @@ std::string StressBalance::process_layer(std::string &&gcode)
             continue;
         }
 
+        const double x = word(line, 'X').value_or(m_x), y = word(line, 'Y').value_or(m_y);
         if (!m_bed_sent && m_z > FIRST_Z && !m_calibration) {
             m_bed_sent = true;
             if (m_settings.bed > 0. && m_bed > 0.)
@@ -366,12 +388,11 @@ std::string StressBalance::process_layer(std::string &&gcode)
                 emit("M104 S" + number(nozzle, 0) + " ; stress balance");
             }
         }
-        if (const double fan = wanted_fan(); std::abs(fan - m_sent_fan) >= 0.5) {
+        if (const double fan = wanted_fan(y); std::abs(fan - m_sent_fan) >= 0.5) {
             m_sent_fan = fan;
             emit("M106 S" + number(fan, 0));
         }
 
-        const double x = word(line, 'X').value_or(m_x), y = word(line, 'Y').value_or(m_y);
         if (const auto f = word(line, 'F'))
             m_feed = *f;
         const double length = std::hypot(x - m_x, y - m_y), e = word(line, 'E').value_or(0.);

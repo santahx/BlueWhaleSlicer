@@ -1,5 +1,6 @@
 #pragma once
 
+#include "StressCalibration.hpp"
 #include "StressModel.hpp"
 
 #include <memory>
@@ -28,7 +29,8 @@ struct StressLimits
     double min_fan       = 0.;
     double max_nozzle    = 8.;
     double max_bed       = 5.;
-    double fan_effect    = 1.; // measured effect / assumed effect
+    double tension_effect = 1.; // of the fan on the tension; measured effect / assumed effect
+    double fan_effect    = 1.; // of the fan on the bond
     double nozzle_effect = 1.;
 };
 
@@ -76,11 +78,12 @@ private:
     bool                m_aux_fan_off   = false;
     bool                m_change_nozzle = true;
     int                 m_max_nozzle_temperature = 0;
-    // Calibration: one value per segment of the test part
+    // Calibration: one value per strip or segment of the test part. Fan in percent, nozzle as offset in deg C.
+    bool                calibration_value(double y, double z, double &fan, double &nozzle) const;
     bool                m_calibration = false;
-    bool                m_calibrate_nozzle = false;
-    double              m_start = 0., m_step = 0.;
-    int                 m_segments = 0;
+    StressTest          m_test = StressTest::Tension;
+    double              m_fan_first = 0., m_fan_last = 0., m_nozzle_low = 0., m_nozzle_high = 0.;
+    double              m_part_y = 0.; // front edge of the test part in G-code coordinates
 
     // State across layers
     double m_z = 0., m_x = 0., m_y = 0.;
