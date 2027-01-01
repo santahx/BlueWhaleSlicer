@@ -54,7 +54,7 @@ DATEI = {
     "3DScene.cpp": {"{ 0.8f, 0.8f, 0.8f, 1.0f }": "{ 0.851f, 0.902f, 0.949f, 1.0f }"},
     "Color.hpp": {"{ 255 / 255.f, 60  / 255.f, 91  / 255.f}": "{ 255 / 255.f, 59  / 255.f, 92  / 255.f}", "{ 100 / 255.f, 200 / 255.f, 24  / 255.f}": "{ 61 / 255.f, 220 / 255.f, 151  / 255.f}",
                   "{ 47  / 255.f, 136 / 255.f, 233 / 255.f}": "{ 61  / 255.f, 155 / 255.f, 233 / 255.f}"},
-    # Linienarten der Vorschau nach Nicolas' Tabelle, die uebrigen passend dazu.
+    # Linienarten der Vorschau nach der Farbtabelle, die uebrigen passend dazu.
     "ViewerImpl.cpp": {a + " }, // " + n: b + " }, // " + n for n, a, b in (
         ("None", "{ 230, 179, 179", "{ 191, 227, 255"), ("Perimeter", "{ 255, 230,  77", "{ 255, 201,  77"), ("ExternalPerimeter", "{ 255, 125,  56", "{ 255, 138,  92"),
         ("OverhangPerimeter", "{  31,  31, 255", "{ 255,  59,  92"), ("InternalInfill", "{ 176,  48,  41", "{ 157, 123, 255"), ("SolidInfill", "{ 150,  84, 204", "{ 122,  86, 224"),

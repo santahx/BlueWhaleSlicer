@@ -18,6 +18,7 @@ Alles ist ab Werk ausgeschaltet. Die Wirkung ist gerechnet, nicht gemessen. Gena
 
     bluewhale/docker/bws.sh image       # einmal: Container
     bluewhale/docker/bws.sh deps        # einmal: Bibliotheken, dauert lange
+    bluewhale/docker/bws.sh tbb         # einmal: eine Bibliothek ohne LTO, sonst kann clang nicht linken
     bluewhale/docker/bws.sh configure
     bluewhale/docker/bws.sh build OrcaSlicer fff_print_tests
     bluewhale/docker/bws.sh test -R StressBalance
@@ -37,3 +38,14 @@ Orcas Dateien sind mit `BlueWhale` markiert.
 
 `branding/logo.py` zeichnet die Logos, `branding/marke.py` legt beim Bauen eine Kopie von
 `resources/` an: eigene Logos, Blau statt Grün, Wal statt Orca in den Hinweissymbolen, Programmname in den Webseiten.
+
+`branding/symbole.py` zeichnet den Symbolsatz zum Thema Meer (braucht `shapely`), `branding/web-zusatz/` hängt eigene Regeln
+an die Webseiten an, `src/slic3r/GUI/Bluewhale/Theme.cpp` färbt Menüs und Dateifenster. Das Thema ist Orcas dunkle
+Ansicht mit eigenen Farben und immer eingeschaltet. Farben ändern: `marke.py quelltext orca`, Tabellen in `marke.py`
+anpassen, `marke.py quelltext blau`.
+
+## Auf einem Rechner aktualisieren
+
+    bash bluewhale/einrichten.sh --nur-programm BlueWhaleSlicer.AppImage
+
+Ohne `--nur-programm` werden die Einstellungen neu aus Orca kopiert.
