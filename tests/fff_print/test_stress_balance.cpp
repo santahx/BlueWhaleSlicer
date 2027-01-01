@@ -91,7 +91,7 @@ TEST_CASE("The balance takes the smallest change that reaches the target", "[Str
         CHECK_THAT(s.nozzle, WithinAbs(0., 1e-6));
         CHECK_THAT(s.bed, WithinAbs(0., 1e-6));
     }
-    SECTION("risk of the cat set at 24 degrees") {
+    SECTION("typical tall part at 24 degrees") {
         const StressSettings s = choose_settings(0.30, 0.3, limits);
         CHECK_THAT(s.fan, WithinAbs(0., 1e-6));
         CHECK(0.30 * stress_factor(s, limits) <= limits.target);
@@ -101,6 +101,12 @@ TEST_CASE("The balance takes the smallest change that reaches the target", "[Str
         CHECK_THAT(s.fan, WithinAbs(limits.min_fan, 1e-6));
         CHECK_THAT(s.nozzle, WithinAbs(limits.max_nozzle, 1e-6));
         CHECK_THAT(s.bed, WithinAbs(limits.max_bed, 1e-6));
+    }
+    SECTION("a part without risk keeps its settings") {
+        const StressSettings s = choose_settings(0.05, 0.8, limits);
+        CHECK_THAT(s.fan, WithinAbs(0.8, 1e-6));
+        CHECK(s.nozzle == 0.);
+        CHECK(s.bed == 0.);
     }
     SECTION("the fan is never raised above the preset") {
         CHECK(choose_settings(0.3, 0.1, limits).fan <= 0.1);
@@ -192,11 +198,15 @@ TEST_CASE("Stress relieved infill works with every infill pattern", "[StressBala
             if (s.surface_type == stInternal)
                 top = layer->print_z;
     CHECK_THAT(sparse_area(print, top), WithinRel(sparse_area(plain, top), 0.02));
-    bool infill = false;
-    for (const Layer *layer : print.objects().front()->layers())
-        if (std::abs(layer->print_z - 20.1) < 0.16)
-            infill |= !layer->regions().front()->fills.entities.empty();
-    CHECK(infill);
+    auto has_infill = [](const Print &p, double z) {
+        for (const Layer *layer : p.objects().front()->layers())
+            if (std::abs(layer->print_z - z) < 0.16 && !layer->regions().front()->fills.entities.empty())
+                return true;
+        return false;
+    };
+    // Lightning leaves the middle of the part empty on its own.
+    CHECK(has_infill(print, 20.1) == has_infill(plain, 20.1));
+    CHECK(has_infill(print, top));
 }
 
 TEST_CASE("Stress relieved infill leans out by at most 45 degrees", "[StressBalance]")
