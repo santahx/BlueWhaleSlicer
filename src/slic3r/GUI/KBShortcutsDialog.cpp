@@ -120,7 +120,7 @@ KBShortcutsDialog::KBShortcutsDialog(wxWindow* parent, ShortcutContext page)
         m_tabs->AppendItem(page.title);
         m_simplebook->AddPage(create_page(m_simplebook, page), page.title);
     }
-    const StateColor tab_colour(std::make_pair(wxColour("#6B6B6C"), (int) StateColor::NotChecked), std::make_pair(wxColour("#363636"), (int) StateColor::Normal));
+    const StateColor tab_colour(std::make_pair(wxColour("#A8C4E0"), (int) StateColor::NotChecked), std::make_pair(wxColour("#363636"), (int) StateColor::Normal));
     for (size_t i = 0; i < m_tabs->GetCount(); ++i)
         m_tabs->SetItemTextColour(i, tab_colour);
     m_tabs->Bind(wxEVT_TAB_SEL_CHANGED, [this](wxCommandEvent& e) {

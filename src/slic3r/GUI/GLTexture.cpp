@@ -11,6 +11,7 @@
 #include "GUI_App.hpp"
 #include "GUI.hpp"
 #include "GLModel.hpp"
+#include "Bluewhale/Theme.hpp"
 
 #include <cassert>
 #include <atomic>
@@ -339,8 +340,6 @@ bool GLTexture::load_from_svg_files_as_sprites_array(const std::vector<std::stri
     const unsigned char disable_color[3] = {200, 200, 200};
     const unsigned char pressed_color_dark[3] = {60, 60, 65};
     const unsigned char hover_color_dark[3] = {60, 60, 65};
-    const unsigned char normal_color_dark[3] = {182, 182, 182};
-    const unsigned char disable_color_dark[3] = {76, 76, 85};
 
     NSVGrasterizer* rast = nsvgCreateRasterizer();
     if (rast == nullptr) {
@@ -400,14 +399,14 @@ bool GLTexture::load_from_svg_files_as_sprites_array(const std::vector<std::stri
         }
 
         ::memcpy((void*)sprite_white_only_data.data(), (const void*)sprite_data.data(), sprite_bytes);
-        for (int i = 0; i < sprite_n_pixels; ++i) {
+        for (int i = 0; !dark_mode && i < sprite_n_pixels; ++i) { // BlueWhale: the icons keep their own colours
             int offset = i * 4;
             if (sprite_white_only_data.data()[offset + 0] != 0 ||
                 sprite_white_only_data.data()[offset + 1] != 0 ||
                 sprite_white_only_data.data()[offset + 2] != 0) {
-                sprite_white_only_data.data()[offset + 0] = dark_mode ? normal_color_dark[0] : normal_color[0];
-                sprite_white_only_data.data()[offset + 1] = dark_mode ? normal_color_dark[1] : normal_color[1];
-                sprite_white_only_data.data()[offset + 2] = dark_mode ? normal_color_dark[2] : normal_color[2];
+                sprite_white_only_data.data()[offset + 0] = normal_color[0];
+                sprite_white_only_data.data()[offset + 1] = normal_color[1];
+                sprite_white_only_data.data()[offset + 2] = normal_color[2];
             }
         }
 
@@ -417,9 +416,11 @@ bool GLTexture::load_from_svg_files_as_sprites_array(const std::vector<std::stri
             if (sprite_gray_only_data.data()[offset + 0] != 0 ||
                 sprite_gray_only_data.data()[offset + 1] != 0 ||
                 sprite_gray_only_data.data()[offset + 2] != 0) {
-                sprite_gray_only_data.data()[offset + 0] = dark_mode ? disable_color_dark[0] : disable_color[0];
-                sprite_gray_only_data.data()[offset + 1] = dark_mode ? disable_color_dark[1] : disable_color[1];
-                sprite_gray_only_data.data()[offset + 2] = dark_mode ? disable_color_dark[2] : disable_color[2];
+                sprite_gray_only_data.data()[offset + 0] = disable_color[0];
+                sprite_gray_only_data.data()[offset + 1] = disable_color[1];
+                sprite_gray_only_data.data()[offset + 2] = disable_color[2];
+                if (dark_mode) // BlueWhale
+                    Bluewhale::dim_icon_pixel(&sprite_data[offset], &sprite_gray_only_data[offset]);
             }
         }
 

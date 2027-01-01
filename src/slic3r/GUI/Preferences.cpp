@@ -1565,7 +1565,7 @@ void PreferencesDialog::create()
     });
 
     auto item_color = StateColor(
-        std::make_pair(wxColour("#6B6B6C"), (int) StateColor::NotChecked),
+        std::make_pair(wxColour("#A8C4E0"), (int) StateColor::NotChecked),
         std::make_pair(wxColour("#363636"), (int) StateColor::Normal)
     );
 

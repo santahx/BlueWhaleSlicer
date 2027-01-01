@@ -983,6 +983,7 @@ void GUI_App::post_init()
             } else {
                 mainframe->select_tab(TAB_ID_PREPARE);
                 plater_->select_view_3D("3D");
+                Bluewhale::settle_layout(); // BlueWhale
                 wxArrayString input_files;
                 for (auto& file : this->init_params->input_files) {
                     input_files.push_back(wxString::FromUTF8(file));
