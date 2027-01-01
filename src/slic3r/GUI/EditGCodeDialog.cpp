@@ -473,7 +473,7 @@ static void make_bold(wxString& str)
 static void highlight(wxString& str)
 {
 #if defined(SUPPORTS_MARKUP) && !defined(__APPLE__)
-    str = format_wxstr("<span bgcolor=\"#1F73B7\">%1%</span>", str);
+    str = format_wxstr("<span bgcolor=\"#2A8CE6\">%1%</span>", str);
 #endif
 }
 

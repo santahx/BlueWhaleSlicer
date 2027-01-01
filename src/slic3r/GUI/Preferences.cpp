@@ -234,7 +234,7 @@ private:
         dc.SetBackground(wxBrush(GetParent() ? GetParent()->GetBackgroundColour() : *wxWHITE));
         dc.Clear();
  
-        wxColour textCol = StateColor::darkModeColorFor(m_hovered ? "#4A97D4" : "#363636");
+        wxColour textCol = StateColor::darkModeColorFor(m_hovered ? "#4FA9F2" : "#363636");
  
         dc.SetTextForeground(textCol);
         dc.SetFont(m_font);

@@ -48,7 +48,7 @@ namespace boost { class thread; }
 #define AUFILE_GREY500 wxColour(158, 158, 158)
 #define AUFILE_GREY300 wxColour(238, 238, 238)
 #define AUFILE_GREY200 wxColour(248, 248, 248)
-#define AUFILE_BRAND wxColour(31, 115, 183)
+#define AUFILE_BRAND wxColour(42, 140, 230)
 #define AUFILE_BRAND_TRANSPARENT wxColour("#E5EEF6") // ORCA color with %10 opacity
 //#define AUFILE_PICTURES_SIZE wxSize(FromDIP(300), FromDIP(300))
 //#define AUFILE_PICTURES_PANEL_SIZE wxSize(FromDIP(300), FromDIP(340))

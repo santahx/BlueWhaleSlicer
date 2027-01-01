@@ -36,7 +36,7 @@ BaseTransparentDPIFrame::BaseTransparentDPIFrame(
     // ORCA add border
     Bind(wxEVT_PAINT, [this](wxPaintEvent& evt) {
         wxPaintDC dc(this);
-        dc.SetPen(wxPen(StateColor::darkModeColorFor(wxColour("#1F73B7")), FromDIP(2)));
+        dc.SetPen(wxPen(StateColor::darkModeColorFor(wxColour("#2A8CE6")), FromDIP(2)));
         dc.SetBrush(*wxTRANSPARENT_BRUSH);
         dc.DrawRoundedRectangle(0, 0, GetSize().x, GetSize().y, 0);
     });

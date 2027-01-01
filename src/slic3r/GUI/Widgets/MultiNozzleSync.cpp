@@ -587,7 +587,7 @@ void HotEndTable::MarkRelatedItems(const NozzleOption& option)
     );
 
     const static StateColor bd_green(
-        std::pair<wxColour, int>(wxColour("#1F73B7"), StateColor::Normal)
+        std::pair<wxColour, int>(wxColour("#2A8CE6"), StateColor::Normal)
     );
     auto filtered_nozzles = FilterHotEnds(option);
     for (auto nozzle_id : filtered_nozzles) {
@@ -984,9 +984,9 @@ Slic3r::GUI::MultiNozzleSyncDialog::MultiNozzleSyncDialog(wxWindow* parent,std::
 
     StateColor btn_bg_green(
         std::pair<wxColour, int>(wxColour(144, 144, 144), StateColor::Disabled),
-        std::pair<wxColour, int>(wxColour(28, 104, 165), StateColor::Pressed),
+        std::pair<wxColour, int>(wxColour(31, 116, 200), StateColor::Pressed),
         std::pair<wxColour, int>(wxColour(38, 166, 154), StateColor::Hovered),
-        std::pair<wxColour, int>(wxColour(31, 115, 183), StateColor::Normal)
+        std::pair<wxColour, int>(wxColour(42, 140, 230), StateColor::Normal)
     );
 
     StateColor btn_text_green(

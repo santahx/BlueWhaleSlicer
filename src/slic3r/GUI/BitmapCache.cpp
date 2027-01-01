@@ -340,31 +340,31 @@ wxBitmap* BitmapCache::load_svg(const std::string &bitmap_name, unsigned target_
 
     // map of color replaces
     std::map<std::string, std::string> replaces;
-    replaces["\"#0x00AE42\""] = "\"#1F73B7\"";
+    replaces["\"#0x00AE42\""] = "\"#2A8CE6\"";
     replaces["\"#00FF00\""] = "\"#57a8e6\"";
     if (dark_mode) {
-        replaces["\"#262E30\""] = "\"#EFEFF0\"";
-        replaces["\"#323A3D\""] = "\"#B3B3B5\"";
-        replaces["\"#808080\""] = "\"#818183\"";
+        replaces["\"#262E30\""] = "\"#FDFEFF\"";
+        replaces["\"#323A3D\""] = "\"#D5EAFC\"";
+        replaces["\"#808080\""] = "\"#8FB2D6\"";
         //replaces["\"#ACACAC\""] = "\"#54545A\"";
-        replaces["\"#CECECE\""] = "\"#54545B\"";
-        replaces["\"#6B6B6B\""] = "\"#818182\"";
+        replaces["\"#CECECE\""] = "\"#1B4F86\"";
+        replaces["\"#6B6B6B\""] = "\"#8FB2D7\"";
         replaces["\"#909090\""] = "\"#FFFFFF\"";
         replaces["\"#00FF00\""] = "\"#FF0000\"";
-        replaces["\"#1F73B7\""] = "\"#175a90\"";
-        replaces["\"#F1F1F1\""] = "\"#36363B\"";
-        replaces["#DBDBDB"] = "#4A4A51"; // ORCA border color
-        replaces["#F0F0F1"] = "#333337"; // ORCA disabled background color
-        replaces["#262E30"] = "#EFEFF0"; // ORCA
+        replaces["\"#2A8CE6\""] = "\"#1f7fd9\"";
+        replaces["\"#F1F1F1\""] = "\"#124072\"";
+        replaces["#DBDBDB"] = "#2A6BB0"; // ORCA border color
+        replaces["#F0F0F1"] = "#0E3159"; // ORCA disabled background color
+        replaces["#262E30"] = "#FDFEFF"; // ORCA
     } else {
         replaces["#949494"] = "#7C8282"; // ORCA replace icon line color for light theme
     }
 
     if (strstr(bitmap_name.c_str(), "toggle_on") != NULL && dark_mode) // ORCA only replace color of toggle button
-        replaces["#1F73B7"] = "#175a90";
+        replaces["#2A8CE6"] = "#1f7fd9";
 
     if (!new_color.empty())
-        replaces["\"#1F73B7\""] = "\"" + new_color + "\"";
+        replaces["\"#2A8CE6\""] = "\"" + new_color + "\"";
 
      NSVGimage *image = nullptr;
     if (strstr(bitmap_name.c_str(), "printer_thumbnail") == NULL) {
@@ -583,7 +583,7 @@ bool BitmapCache::load_from_svg_file_change_color(const std::string &filename, u
     temp_color[7]             = '\0';
     unsigned int change_color = nsvg__parseColorHex(temp_color);
     change_color |= (unsigned int) (1.0f * 255) << 24; // opacity
-    unsigned int green_color = 0xFFB7731F; // #1F73B7
+    unsigned int green_color = 0xFFE68C2A; // #2A8CE6
     for (NSVGshape* shape = image->shapes; shape != nullptr; shape = shape->next) {
         // find green color
         if (shape->fill.color == green_color) {

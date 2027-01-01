@@ -163,7 +163,7 @@ HistoryWindow::HistoryWindow(wxWindow* parent, const std::vector<PACalibResult>&
     scroll_sizer->AddSpacer(FromDIP(15));
 
     m_extruder_switch_btn = new SwitchButton(scroll_window);
-    m_extruder_switch_btn->SetBackgroundColour(wxColour(31, 115, 183));
+    m_extruder_switch_btn->SetBackgroundColour(wxColour(42, 140, 230));
     m_extruder_switch_btn->SetMinSize(wxSize(FromDIP(120), FromDIP(24)));
     m_extruder_switch_btn->SetMaxSize(wxSize(FromDIP(120), FromDIP(24)));
     m_extruder_switch_btn->SetLabels(_L("Left Nozzle"), _L("Right Nozzle"));

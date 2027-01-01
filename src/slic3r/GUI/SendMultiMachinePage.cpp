@@ -280,7 +280,7 @@ void SendDeviceItem::doRender(wxDC& dc)
 
     //device state
     if (state_printable <= 2) {
-        dc.SetTextForeground(wxColour(31, 115, 183));
+        dc.SetTextForeground(wxColour(42, 140, 230));
     }
     else {
         dc.SetTextForeground(wxColour(208, 27, 27));
@@ -305,7 +305,7 @@ void SendDeviceItem::doRender(wxDC& dc)
     }
 
     if (m_hover) {
-        dc.SetPen(wxPen(wxColour(31, 115, 183)));
+        dc.SetPen(wxPen(wxColour(42, 140, 230)));
         dc.SetBrush(*wxTRANSPARENT_BRUSH);
         dc.DrawRoundedRectangle(0, 0, size.x, size.y, 3);
     }

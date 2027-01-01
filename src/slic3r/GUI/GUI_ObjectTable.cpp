@@ -2998,7 +2998,7 @@ void ObjectTablePanel::load_data()
     m_object_grid->SetDefaultCellBackgroundColour(StateColor::darkModeColorFor(*wxWHITE));
     m_object_grid->SetSelectionBackground(StateColor::darkModeColorFor(wxColour("#BFD9EF"))); // its not fully working since background of control's covers cell 
 
-    m_object_grid->SetCellHighlightColour(StateColor::darkModeColorFor(wxColour("#1F73B7")));
+    m_object_grid->SetCellHighlightColour(StateColor::darkModeColorFor(wxColour("#2A8CE6")));
     m_object_grid->SetCellHighlightPenWidth(FromDIP(1));
     m_object_grid->SetCellHighlightROPenWidth(FromDIP(1)); // Highlight for read-only cells
 

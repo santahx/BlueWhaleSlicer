@@ -11,49 +11,50 @@ static bool gDarkMode = false;
 static bool operator<(wxColour const &l, wxColour const &r) { return l.GetRGBA() < r.GetRGBA(); }
 
 static std::map<wxColour, wxColour> gDarkColors{
-    {"#1F73B7", "#175a90"}, // rgb(31, 115, 183)    ORCA color
+    {"#2A8CE6", "#1f7fd9"}, // rgb(42, 140, 230)    ORCA color
     {"#1F8EEA", "#2778D2"}, // rgb(31, 142, 234)   ???
     {"#FF6F00", "#D15B00"}, // rgb(255, 111, 0)    Secondary color
     {"#D01B1B", "#BB2A3A"}, // rgb(208, 27, 27)    ???
-    {"#262E30", "#EFEFF0"}, // rgb(38, 46, 48)     Button text color | Input Text Color
-    {"#DFDFDF", "#3E3E45"}, // rgb(223, 223, 223)  Button Background color
-    {"#D4D4D4", "#4D4D54"}, // rgb(212, 212, 212)  Button Background color on Hover
-    {"#6B6A6A", "#909090"}, // rgb(107, 107, 106)  Button Dimmed text
-    {"#4A97D4", "#1C659F"}, // rgb(31, 115, 183)    Button Confirm Color hover | ORCA Color Hover
-    {"#6B6B6A", "#B3B3B5"}, // rgb(107, 107, 106)  Input box side text
-    {"#2C2C2E", "#B3B3B4"}, // rgb(44, 44, 46)     ???
-    {"#6B6B6B", "#818183"}, // rgb(107, 107, 107)  Disabled Text
-    {"#ACACAC", "#65656A"}, // rgb(172, 172, 172)  Disabled Text on boxes | Dimmed Elements
-    {"#EEEEEE", "#4C4C55"}, // rgb(238, 238, 238)  Separator Line | Title Line Color
-    {"#E8E8E8", "#3E3E45"}, // rgb(232, 232, 232)  ???
-    {"#323A3D", "#E5E5E4"}, // rgb(50, 58, 61)     Softer text color
-    {"#FFFFFF", "#2D2D31"}, // rgb(255, 255, 255)  Window background
-    {"#F8F8F8", "#36363C"}, // rgb(248, 248, 248)  Sidebar > Titlebar > Gradient Top | BBL monitor page titlebar bg
-    {"#F1F1F1", "#36363B"}, // rgb(241, 241, 241)  Sidebar > Titlebar > Gradient Bottom
-    {"#3B4446", "#2D2D30"}, // rgb(59, 68, 78)     Top Bar / Main tab bar bg color
-    {"#CECECE", "#54545B"}, // rgb(206, 206, 206)  Sidebar wxPanel bg | 
-    {"#DBFDD5", "#3B3B40"}, // rgb(219, 253, 213)  Not Used anymore // Was used for BBS combo boxes etc
+    {"#262E30", "#FDFEFF"}, // rgb(38, 46, 48)     Button text color | Input Text Color
+    {"#DFDFDF", "#1C5C9C"}, // rgb(223, 223, 223)  Button Background color
+    {"#D4D4D4", "#2470B8"}, // rgb(212, 212, 212)  Button Background color on Hover
+    {"#6B6A6A", "#BFE3FF"}, // rgb(107, 107, 106)  Button Dimmed text
+    {"#4FA9F2", "#3B9CF0"}, // rgb(42, 140, 230)    Button Confirm Color hover | ORCA Color Hover
+    {"#6B6B6A", "#D5EAFC"}, // rgb(107, 107, 106)  Input box side text
+    {"#2C2C2E", "#D5EAFB"}, // rgb(44, 44, 46)     ???
+    {"#6B6B6B", "#8FB2D6"}, // rgb(107, 107, 107)  Disabled Text
+    {"#ACACAC", "#6F95BF"}, // rgb(172, 172, 172)  Disabled Text on boxes | Dimmed Elements
+    {"#EEEEEE", "#1D5588"}, // rgb(238, 238, 238)  Separator Line | Title Line Color
+    {"#E8E8E8", "#1C5C9C"}, // rgb(232, 232, 232)  ???
+    {"#323A3D", "#FAFDFF"}, // rgb(50, 58, 61)     Softer text color
+    {"#FDFDFD", "#071E3B"}, // BlueWhale: input boxes
+    {"#FFFFFF", "#0B2A4E"}, // rgb(255, 255, 255)  Window background
+    {"#F8F8F8", "#1A548F"}, // rgb(248, 248, 248)  Sidebar > Titlebar > Gradient Top | BBL monitor page titlebar bg
+    {"#F1F1F1", "#124072"}, // rgb(241, 241, 241)  Sidebar > Titlebar > Gradient Bottom
+    {"#3B4446", "#0F3B69"}, // rgb(59, 68, 78)     Top Bar / Main tab bar bg color
+    {"#CECECE", "#1B4F86"}, // rgb(206, 206, 206)  Sidebar wxPanel bg | 
+    {"#DBFDD5", "#164A7E"}, // rgb(219, 253, 213)  Not Used anymore // Was used for BBS combo boxes etc
     {"#000000", "#FFFFFE"}, // rgb(0, 0, 0)        Mostly Text color wxBlack
-    {"#F4F4F4", "#36363D"}, // rgb(244, 244, 244)  ???
-    {"#DBDBDB", "#4A4A51"}, // rgb(219, 219, 219)  Input/Combo Box Border Color
-    {"#EDFAF2", "#283039"}, // rgb(229, 240, 238)  Not Used anymore // Was used for BBS Combo / Dropdown focused background color
-    {"#323A3C", "#E5E5E6"}, // rgb(50, 58, 60)     Text color used on search list | 
-    {"#303A3C", "#E5E5E5"}, // rgb(48, 58, 60)     Object Table > Column header text color | StaticBox Border Color
-    {"#FEFFFF", "#242428"}, // rgb(254, 255, 255)  Side Tabbar bg | 
-    {"#A6A9AA", "#2D2D29"}, // rgb(166, 169, 170)  Seperator color
-    {"#363636", "#B2B3B5"}, // rgb(54, 54, 54)     Sidebar > Parameter Label/Title color | Sidebar tab text | Create Filament window text
-    {"#F0F0F1", "#333337"}, // rgb(240, 240, 241)  Disabled element background // ORCA Used better background color for dark mode
-    {"#9E9E9E", "#53545A"}, // rgb(158, 158, 158)  ???
+    {"#F4F4F4", "#134173"}, // rgb(244, 244, 244)  ???
+    {"#DBDBDB", "#2A6BB0"}, // rgb(219, 219, 219)  Input/Combo Box Border Color
+    {"#EDFAF2", "#16497F"}, // rgb(229, 240, 238)  Not Used anymore // Was used for BBS Combo / Dropdown focused background color
+    {"#323A3C", "#F8FDFF"}, // rgb(50, 58, 60)     Text color used on search list | 
+    {"#303A3C", "#F9FDFF"}, // rgb(48, 58, 60)     Object Table > Column header text color | StaticBox Border Color
+    {"#FEFFFF", "#071E3A"}, // rgb(254, 255, 255)  Side Tabbar bg | 
+    {"#A6A9AA", "#1A4C80"}, // rgb(166, 169, 170)  Seperator color
+    {"#363636", "#F4FAFF"}, // rgb(54, 54, 54)     Sidebar > Parameter Label/Title color | Sidebar tab text | Create Filament window text
+    {"#F0F0F1", "#0E3159"}, // rgb(240, 240, 241)  Disabled element background // ORCA Used better background color for dark mode
+    {"#9E9E9E", "#4F79A8"}, // rgb(158, 158, 158)  ???
     {"#D7E8DE", "#1F2B27"}, // rgb(215, 232, 222)  Not Used anymore // Leftover from BBS
     {"#2B3436", "#808080"}, // rgb(43, 52, 54)     Not Used anymore // Leftover from BBS. Was used as main fill color of icons
     {"#ABABAB", "#ABABAB"},
-    {"#D9D9D9", "#27272A"}, // rgb(217, 217, 217)  Sidebar > Toggle button track color
+    {"#D9D9D9", "#061A33"}, // rgb(217, 217, 217)  Sidebar > Toggle button track color
     {"#FFFEFE", "#D8D9D9"}, // rgb(255, 254, 254)  Sidebar > Toggle button thumb color
     {"#EBF9F0", "#293F34"},
     //{"#F0F0F0", "#4C4C54"},
     // ORCA
-    {"#BFD9EF", "#22344A"}, // rgb(191, 225, 222)  Dropdown checked item background color > ORCA color with %25 opacity
-    {"#E5EEF6", "#283039"}, // rgb(229, 240, 238)  Combo / Dropdown focused background color > ORCA color with %10 opacity
+    {"#BFD9EF", "#1A5796"}, // rgb(191, 225, 222)  Dropdown checked item background color > ORCA color with %25 opacity
+    {"#E5EEF6", "#16497F"}, // rgb(229, 240, 238)  Combo / Dropdown focused background color > ORCA color with %10 opacity
 };
 
 std::tuple<double, double, double> StateColor::GetLAB(const wxColour& color) {
