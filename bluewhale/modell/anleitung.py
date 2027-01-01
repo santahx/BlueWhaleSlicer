@@ -41,26 +41,23 @@ def treppe(x,y,dreh=False):
     t=[(dreiecke(G.treppe())+[x,y,0],GELB)]
     return t+[(dreiecke(G.M.extrude(G.ziffer(str(n+1),5.6,.9),.02).translate(((n+.5)*G.LAUF,G.TBREIT/2,G.ERSTE+(n+1)*G.STUFE-.28)))+[x,y,0],TEXT) for n in range(G.STUFEN)]
 def tafel(x0,x1,y0,y1,z,f): return [(dreiecke(G.quader(x0,x1,y0,y1,z-.8,z)),f)]
-W,H=560,420; ROT=(200,40,40); PLATTE=(90,94,104); TISCH=(226,214,196); BAND=(205,180,120)
+W,H=560,420; ROT=(200,40,40); PLATTE=(90,94,104); TISCH=PLATTE
 LB=G.BEINE*G.TEILUNG; HOCH=(3.64,2.65,.72); STUFE=[int((h-G.ERSTE)//G.STUFE) for h in HOCH]
-TX,TY=21.,G.PITCH*2+10   # Treppe auf der Druckplatte
 def pfeil(d,a,b,f=ROT,w=11):
     a,b=np.array(a,float),np.array(b,float); r=(b-a)/np.linalg.norm(b-a); n=np.array([-r[1],r[0]]); k=b-r*2.4*w
     d.line((*a,*k),fill=f,width=w); d.polygon([tuple(k+n*1.7*w),tuple(k-n*1.7*w),tuple(b)],fill=f)
 def s1():
-    """Kalte Platte biegen, Teil springt ab"""
+    """Kalte Platte biegen: Die Fuesse loesen sich, der Griff bleibt kleben"""
+    R=330.; knick=-G.GRIFF/2
     def biegen(t):
-        n=t.copy(); R=330.; w=(n[...,0]-57)/R; n[...,2]=(R+n[...,2])*np.cos(w)-R; return n
+        n=t.copy(); w=(n[...,0]-knick)/R; n[...,2]=(R+n[...,2])*np.cos(w)-R; return n
     pl=np.concatenate([dreiecke(G.quader(-24+8*i,-16+8*i,-14,50,-1,0)) for i in range(20)])
-    im,px=bild([(biegen(pl),PLATTE)]+[(t,f) for t,f in gabel(z=5)+[(a+[0,0,5],f) for a,f in treppe(TX,TY)]],(-28,24),[(-24,-14,-14),(136,50,20)],(W,H),30); d=ImageDraw.Draw(im)
-    for x in(-22,134): q=px((x,18,-10)); pfeil(d,(q[0],q[1]+10),(q[0],q[1]+95))
-    return im
+    im,px=bild([(biegen(pl),PLATTE)]+gabel(),(-28,20),[(-24,-14,-26),(136,50,12)],(W,H),30); d=ImageDraw.Draw(im)
+    q=px((128,18,-20)); pfeil(d,(q[0],q[1]+5),(q[0],q[1]+90)); return im
 def s2():
-    """Griff mit Klebeband auf den Tisch kleben"""
-    x0,x1=-11.,-2.; y0,y1=-G.RAND,2*G.PITCH+.5; o=G.BEIN+.3
-    band=[(dreiecke(G.quader(*q)),BAND) for q in((x0,x1,y0-.5,y1+.5,o,o+.3),(x0,x1,y0-.8,y0-.5,0,o+.3),(x0,x1,y1+.5,y1+.8,0,o+.3),(x0,x1,y0-13,y0-.5,0,.3),(x0,x1,y1+.5,y1+13,0,.3))]
-    im,px=bild(tafel(-20,62,-25,42,0,TISCH)+gabel(HOCH)+band,(-32,34),[(-20,-25,0),(48,42,12)],(W,H),12); d=ImageDraw.Draw(im)
-    q=px((-6.5,8,o)); pfeil(d,(q[0],q[1]-135),(q[0],q[1]-8),w=14); return im
+    """Platte flach hinlegen, der Griff haelt das Teil fest"""
+    im,px=bild(tafel(-24,136,-14,50,0,PLATTE)+gabel(HOCH),(-28,24),[(-24,-14,-2),(136,50,14)],(W,H),14); d=ImageDraw.Draw(im)
+    q=px((-6.5,8,G.BEIN)); pfeil(d,(q[0],q[1]-135),(q[0],q[1]-12),w=14); return im
 def s3():
     """Treppe unter den letzten Fuss schieben, bis sie anstoesst"""
     n=STUFE[0]; x=LB-G.LAENGE/2+.1+G.LAENGE-G.LAUF*n-.1; im,px=bild(tafel(96,186,-9,12,0,TISCH)+gabel(HOCH)[4:5]+treppe(x,-5.3),(-14,16),[(104,-6,0),(168,6,14)],(W,H),10); d=ImageDraw.Draw(im)

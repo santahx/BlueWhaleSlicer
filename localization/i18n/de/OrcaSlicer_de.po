@@ -38790,12 +38790,12 @@ msgid "Measuring stair"
 msgstr "Messtreppe"
 
 # AI Translated
-msgid "Let the plate cool down, take it off and bend it a little. Do not pull at the strips."
-msgstr "Platte abkühlen lassen, abnehmen und leicht biegen. Nicht an den Leisten ziehen."
+msgid "Let the plate cool down completely, take it off and bend it a little until all feet of the strips come loose. The grip stays on the plate."
+msgstr "Platte ganz abkühlen lassen, abnehmen und leicht biegen, bis sich alle Füße der Leisten lösen. Der Griff bleibt auf der Platte."
 
 # AI Translated
-msgid "Put the part on a flat table and tape only the grip down firmly."
-msgstr "Teil auf einen ebenen Tisch stellen und nur den Griff mit Klebeband fest aufkleben."
+msgid "Lay the plate down flat. If the grip came loose too, tape it down firmly."
+msgstr "Platte flach hinlegen. Hat sich der Griff auch gelöst, mit Klebeband fest aufkleben."
 
 # AI Translated
 msgid "Push the stair, its low end first, under the last foot of strip 1 until it stops."

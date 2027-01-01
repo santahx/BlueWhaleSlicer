@@ -56,11 +56,12 @@ from 100 over 50 to 0 %, because with the fan speeds of usual PETG presets the s
 
 In the formula about 80 % of what the fan does is a change of tension. A strip stands on thin legs that hold it straight
 while printing; taken off, it bends up by the tension inside. The legs are needed: directly on the warm bed the tension
-relaxes. With the grip taped to a table, the highest step of the stair that fits under the last foot is the reading, without
+relaxes. Bending the plate a little frees the feet while the grip stays on it, so the plate itself holds
+the part. The highest step of the stair that fits under the last foot is the reading, without
 a calliper and with both hands free. `bluewhale/modell/anleitung.py` draws the four pictures of the dialog.
 
 The difference between strips 1 and 3, divided by the calculated one, gives `stress_balance_tension_effect`; what moves all
-strips alike, such as the grip or the table, drops out. An uncertain value is drawn towards the calculation
+strips alike, such as the grip or the plate, drops out. An uncertain value is drawn towards the calculation
 (`weighted_effect`). Three steps or more count as an effect, one or less as none. Strip 2 only shows a misreading.
 
 The part cools differently from a large one. The reading is therefore compared with calculated values of the part itself

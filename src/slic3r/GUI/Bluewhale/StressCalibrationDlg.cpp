@@ -102,8 +102,8 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     // 2. Measure
     auto *measure = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("2. Measure with the stair")), wxVERTICAL);
     const std::array<wxString, 4> steps{
-        _L("Let the plate cool down, take it off and bend it a little. Do not pull at the strips."),
-        _L("Put the part on a flat table and tape only the grip down firmly."),
+        _L("Let the plate cool down completely, take it off and bend it a little until all feet of the strips come loose. The grip stays on the plate."),
+        _L("Lay the plate down flat. If the grip came loose too, tape it down firmly."),
         _L("Push the stair, its low end first, under the last foot of strip 1 until it stops."),
         _L("Read the number of the highest step that fits under the foot. If none fits, it is 0. Do the same with strips 2 and 3.")};
     auto *pictures = new wxFlexGridSizer(int(steps.size()), small, gap);
