@@ -16,8 +16,8 @@ def huelle(*flaechen): return M.hull_points(np.array([(x, y, z) for x0, x1, yb, 
 def leiste(nr):
     d, t = DICK/2, []
     for k in range(BEINE):
-        x = k*TEILUNG; e = k in (0, BEINE - 1); f = 2.5 if e else 1.5
-        fuss = quader(x - f, x + f, -2*f + 1, 2*f - 1, 0, .4)
+        x = k*TEILUNG; e = k in (0, BEINE - 1); b = 4. if e else 3.5   # gross genug, damit nichts losreisst
+        fuss = quader(x - 3, x + 3, -b, b, 0, .4)
         if e:                                             # Nummer als Kerben an beiden Endfuessen
             for i in range(nr): fuss -= quader(x - 2.3 + 1.7*i, x - 1.1 + 1.7*i, 2.8, 5, -1, 2)
         # unten breit, damit das Bein steht; oben ein Y, damit wenige Beine reichen

@@ -17904,6 +17904,8 @@ void Plater::calib_stress(const Calib_Params& params)
     config.set_key_value("brim_type", new ConfigOptionEnum<BrimType>(btNoBrim));
     config.set_key_value("stress_infill", new ConfigOptionBool(false));
     config.set_key_value("enable_overhang_speed", new ConfigOptionBoolsNullable(1, false));
+    // A scarf seam would go over large parts of the thin walls twice.
+    config.set_key_value("seam_slope_type", new ConfigOptionEnum<SeamScarfType>(SeamScarfType::None));
     auto &ranges = model().objects[0]->layer_config_ranges;
     ranges[{Slic3r::Bluewhale::STRESS_LEG_Z, Slic3r::Bluewhale::STRESS_DECK_Z}].set_key_value("layer_height", new ConfigOptionFloat(Slic3r::Bluewhale::STRESS_LEG_LAYER));
     // The speed of the strips is fixed because the cooling depends on the time per layer, and the evaluation compares with a
