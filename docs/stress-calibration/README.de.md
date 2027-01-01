@@ -5,21 +5,23 @@
 Hohe Teile aus PETG reißen gern zwischen zwei Schichten, weil der Kunststoff schrumpft und zieht. Der Spannungsausgleich im
 BlueWhaleSlicer wirkt dagegen. Diese Kalibrierung zeigt, ob er auf **deinem** Drucker mit **deinem** Filament wirkt.
 
-Du druckst ein kleines Teil und liest drei Zahlen ab.
+Du druckst ein kleines Teil und liest drei Zahlen ab. Das geht mit jedem Material, siehe
+[Andere Kunststoffe](#andere-kunststoffe).
 
 | | |
 | --- | --- |
 | Zeit | rund 26 Minuten Druck, danach etwa 1 Stunde warten |
-| Filament | rund 4,8 g PETG |
+| Filament | rund 4,8 g, jedes Material |
 | Werkzeug | keins. Halte etwas Klebeband bereit, falls sich der Griff löst. |
 
 ## 1. Teil drucken
 
 ![Drei Leisten an einem Griff, dahinter die Messtreppe](bild_1.png)
 
-Wähle dein PETG und deinen Prozess. Öffne im Menü Kalibrierung die **Spannungskalibrierung**, klicke auf **Probeteil
-anlegen**, slice und drucke. Die Platte muss leer und sauber sein. Die Auswertung ist für ein Bett mit 80 °C gerechnet; steht
-im Filament ein anderer Wert, fragt das Fenster nach.
+Wähle dein Filament und deinen Prozess. Öffne im Menü Kalibrierung die **Spannungskalibrierung**, klicke auf **Probeteil
+anlegen**, slice und drucke. Die Platte muss leer und sauber sein. Bei PETG ist die Auswertung für ein Bett mit 80 °C
+gerechnet; steht im Filament ein anderer Wert, fragt das Fenster nach. Bei anderen Materialien bleibt das Bett, wie es im
+Filament steht.
 
 Das Teil hat drei Leisten an einem Griff und eine Treppe, sie ist dein Messwerkzeug. Die Nummern stehen auf dem Griff:
 

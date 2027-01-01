@@ -5,21 +5,21 @@
 Tall PETG parts like to crack between two layers, because the plastic shrinks and pulls. Stress balancing in BlueWhaleSlicer
 works against that. This calibration shows whether it works on **your** printer with **your** filament.
 
-You print one small part and read three numbers.
+You print one small part and read three numbers. This works with every material, see [Other plastics](#other-plastics).
 
 | | |
 | --- | --- |
 | Time | about 26 minutes of printing, then about 1 hour of waiting |
-| Filament | about 4.8 g of PETG |
+| Filament | about 4.8 g, any material |
 | Tools | none. Keep some tape at hand in case the grip comes loose. |
 
 ## 1. Print the part
 
 ![Three strips on one grip, the measuring stair behind them](bild_1.png)
 
-Select your PETG and your process. Open **Stress calibration** in the calibration menu, click **Create test part**, slice and
-print. Start with a clean, empty plate. The evaluation is calculated for a bed of 80 °C; if your filament has another value,
-the window asks.
+Select your filament and your process. Open **Stress calibration** in the calibration menu, click **Create test part**, slice and
+print. Start with a clean, empty plate. For PETG the evaluation is calculated for a bed of 80 °C; if your filament has
+another value, the window asks. For other materials the bed stays as your filament sets it.
 
 The part has three strips on one grip, and a stair that is your measuring tool. The numbers are on the grip:
 

@@ -39,8 +39,9 @@ Both are off by default. As long as they are off, the G-code is the same as Orca
 
 ![Three strips on one grip, the measuring stair behind them](../docs/stress-calibration/bild_1.png)
 
-One small part, about 26 minutes and 5 g, shows whether the formula works on your printer. You measure with a stair that is
-printed along with it and enter three numbers.
+One small part, about 26 minutes and 5 g, shows how much tension your plastic builds up and whether less fan lowers it. You
+measure with a stair that is printed along with it and enter three numbers. **This works with every material**, not only with
+PETG. With PETG the result also adjusts the formula to your printer.
 **[Step-by-step guide with pictures](../docs/stress-calibration/README.md)**
 
 ### A theme of its own
@@ -51,7 +52,8 @@ Dark blue instead of black, with its own set of symbols from the sea.
 
 - **Calculated, not proven.** The formula comes from a simulation. There is no series of measurements yet that shows how much
   it helps on real parts.
-- **PETG only.** For other plastics, stress balancing does nothing and no risk is shown.
+- **Calibration for every material, balancing for PETG.** You can print and measure the test part with any plastic. The
+  automatic stress balancing and the red places in the preview are calculated for PETG only so far and stay off for others.
 - **Built and tried on Linux only.** Windows and macOS are untested.
 - **No ready-made downloads yet.** You have to build it yourself.
 
