@@ -71,9 +71,9 @@ public:
     static const ColorRGB ORCA()		{ return {42.0f / 255.0f, 140.f / 255.0f, 230.0f / 255}; }
 	static const ColorRGB WARNING()     { return {241.0f / 255, 117.f / 255.0f, 78.0f / 255}; }
 
-	static const ColorRGB X()           { return { 255 / 255.f, 60  / 255.f, 91  / 255.f};}
-	static const ColorRGB Y()           { return { 100 / 255.f, 200 / 255.f, 24  / 255.f};}
-	static const ColorRGB Z()           { return { 47  / 255.f, 136 / 255.f, 233 / 255.f};}
+	static const ColorRGB X()           { return { 255 / 255.f, 59  / 255.f, 92  / 255.f};}
+	static const ColorRGB Y()           { return { 61 / 255.f, 220 / 255.f, 151  / 255.f};}
+	static const ColorRGB Z()           { return { 61  / 255.f, 155 / 255.f, 233 / 255.f};}
 };
 
 class ColorRGBA

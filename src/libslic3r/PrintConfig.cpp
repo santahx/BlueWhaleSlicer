@@ -3096,7 +3096,7 @@ void PrintConfigDef::init_fff_params()
     def->tooltip = L("Only used as a visual help on UI.");
     def->gui_type = ConfigOptionDef::GUIType::color;
     def->mode = comAdvanced;
-    def->set_default_value(new ConfigOptionStrings{ "#F2754E" });
+    def->set_default_value(new ConfigOptionStrings{ "#D9E6F2" } /* BlueWhale */);
 
     // PS
     def = this->add("filament_notes", coStrings);

@@ -675,7 +675,7 @@ void AppConfig::set_defaults()
         set_bool("allow_ip_resolve", true);
 
     if (get("presets", "filament_colors").empty()) {
-        set_str("presets", "filament_colors", "#F2754E");
+        set_str("presets", "filament_colors", "#D9E6F2");
     }
 
     if (get("print", "bed_leveling").empty()) {

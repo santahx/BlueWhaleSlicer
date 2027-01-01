@@ -156,14 +156,14 @@ namespace GUI {
 
 class Bed3D;
 
-ColorRGBA PartPlate::SELECT_COLOR		= { 0.055f, 0.196f, 0.353f, 1.0f }; //{ 0.4196f, 0.4235f, 0.4235f, 1.0f };
+ColorRGBA PartPlate::SELECT_COLOR		= { 0.016f, 0.063f, 0.122f, 1.0f }; //{ 0.4196f, 0.4235f, 0.4235f, 1.0f };
 ColorRGBA PartPlate::UNSELECT_COLOR		= { 0.82f, 0.82f, 0.82f, 1.0f };
-ColorRGBA PartPlate::UNSELECT_DARK_COLOR		= { 0.110f, 0.361f, 0.612f, 1.0f };
+ColorRGBA PartPlate::UNSELECT_DARK_COLOR		= { 0.031f, 0.094f, 0.169f, 1.0f };
 ColorRGBA PartPlate::DEFAULT_COLOR		= { 0.5f, 0.5f, 0.5f, 1.0f };
 ColorRGBA PartPlate::LINE_TOP_COLOR		= { 0.89f, 0.89f, 0.89f, 1.0f };
-ColorRGBA PartPlate::LINE_TOP_DARK_COLOR		= { 0.200f, 0.480f, 0.740f, 1.0f };
+ColorRGBA PartPlate::LINE_TOP_DARK_COLOR		= { 0.071f, 0.188f, 0.325f, 1.0f };
 ColorRGBA PartPlate::LINE_TOP_SEL_COLOR  = { 0.5294f, 0.5451, 0.5333f, 1.0f};
-ColorRGBA PartPlate::LINE_TOP_SEL_DARK_COLOR = { 0.165f, 0.510f, 0.780f, 1.0f};
+ColorRGBA PartPlate::LINE_TOP_SEL_DARK_COLOR = { 0.086f, 0.227f, 0.388f, 1.0f};
 ColorRGBA PartPlate::LINE_BOTTOM_COLOR	= { 0.8f, 0.8f, 0.8f, 0.4f };
 ColorRGBA PartPlate::HEIGHT_LIMIT_TOP_COLOR		= { 0.6f, 0.6f, 1.0f, 1.0f };
 ColorRGBA PartPlate::HEIGHT_LIMIT_BOTTOM_COLOR	= { 0.4f, 0.4f, 1.0f, 1.0f };

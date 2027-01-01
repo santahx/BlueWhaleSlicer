@@ -204,7 +204,7 @@ static const DpToken kDpTokens[TokCount] = {
     { wxColour(0x35,0x35,0x37), wxColour(0xC8,0xC8,0xC8) },   // control text
     { wxColour(0x2C,0x2C,0x2E), wxColour(0xE0,0xE0,0xE0) },   // list item text
     { wxColour(0xA0,0xA0,0xA2), wxColour(0x80,0x80,0x80) },   // dimmed list item
-    // Prepare's control-outline grey, sampled from its sidebar: #DBDBDB on light, #2A6BB0 on the
+    // Prepare's control-outline grey, sampled from its sidebar: #DBDBDB on light, #153860 on the
     // #0B2A4E dark panel. Every framed thing in Design uses this so the tab matches.
     { wxColour(0xDB,0xDB,0xDB), wxColour(0x4A,0x4A,0x51) },
 };
@@ -307,7 +307,7 @@ static wxString sketch_plane_prompt()
     return _L("Click a reference plane or a flat face to sketch on it — Esc cancels");
 }
 
-// Prepare outlines every numeric field (rounded, #2A6BB0 on dark). wxSpinCtrlDouble is a
+// Prepare outlines every numeric field (rounded, #153860 on dark). wxSpinCtrlDouble is a
 // native GTK control that cannot draw that, and Orca's own SpinInput is int-only — it would
 // silently truncate a 2.5 mm radius. So the double spin keeps its arrows and validation and
 // sits inside an Orca StaticBox that supplies the frame. spin_frame() returns that box, which

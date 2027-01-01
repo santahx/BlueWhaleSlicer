@@ -8550,23 +8550,23 @@ wxColour Plater::get_next_color_for_filament()
     static int curr_color_filamenet = 0;
     // refs to https://www.ebaomonthly.com/window/photo/lesson/colorList.htm
     wxColour colors[FILAMENT_SYSTEM_COLORS_NUM] = {
-        // ORCA updated all color palette
-        wxColour("#2B9BEF"),
-        wxColour("#F4E2C1"),
-        wxColour("#ED1C24"),
-        wxColour("#00FF7F"),
-        wxColour("#F26722"),
-        wxColour("#FFEB31"),
-        wxColour("#7841CE"),
-        wxColour("#115877"),
-        wxColour("#ED1E79"),
-        wxColour("#2EBDEF"),
-        wxColour("#345B2F"),
-        wxColour("#800080"),
-        wxColour("#FA8173"),
-        wxColour("#800000"),
-        wxColour("#F7B763"),
-        wxColour("#A4C41E"),
+        // BlueWhale: the first eight are easy to tell apart, also next to the line colours of the preview
+        wxColour("#D9E6F2"),
+        wxColour("#FF8A5C"),
+        wxColour("#27D3E8"),
+        wxColour("#FFC94D"),
+        wxColour("#9D7BFF"),
+        wxColour("#3DDC97"),
+        wxColour("#FF3B5C"),
+        wxColour("#3D9BE9"),
+        wxColour("#F7A8D8"),
+        wxColour("#1E8F6A"),
+        wxColour("#B4653A"),
+        wxColour("#6A7FDB"),
+        wxColour("#C8E64B"),
+        wxColour("#8C2F5E"),
+        wxColour("#7FA6C4"),
+        wxColour("#22365A"),
     };
     return colors[curr_color_filamenet++ % FILAMENT_SYSTEM_COLORS_NUM];
 }

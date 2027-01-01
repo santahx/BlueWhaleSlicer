@@ -347,13 +347,13 @@ wxBitmap* BitmapCache::load_svg(const std::string &bitmap_name, unsigned target_
         replaces["\"#323A3D\""] = "\"#D5EAFC\"";
         replaces["\"#808080\""] = "\"#8FB2D6\"";
         //replaces["\"#ACACAC\""] = "\"#54545A\"";
-        replaces["\"#CECECE\""] = "\"#1B4F86\"";
+        replaces["\"#CECECE\""] = "\"#163F6D\"";
         replaces["\"#6B6B6B\""] = "\"#8FB2D7\"";
         replaces["\"#909090\""] = "\"#FFFFFF\"";
         replaces["\"#00FF00\""] = "\"#FF0000\"";
         replaces["\"#2A8CE6\""] = "\"#1f7fd9\"";
         replaces["\"#F1F1F1\""] = "\"#124072\"";
-        replaces["#DBDBDB"] = "#2A6BB0"; // ORCA border color
+        replaces["#DBDBDB"] = "#153860"; // ORCA border color
         replaces["#F0F0F1"] = "#0E3159"; // ORCA disabled background color
         replaces["#262E30"] = "#FDFEFF"; // ORCA
     } else {

@@ -313,31 +313,31 @@ static std::string with_define(const char* source, const char* define)
 #endif // ENABLE_OPENGL_ES
 
 static const std::array<Color, size_t(EGCodeExtrusionRole::COUNT)> DEFAULT_EXTRUSION_ROLES_COLORS = { {
-    { 230, 179, 179 }, // None
-    { 255, 230,  77 }, // Perimeter
-    { 255, 125,  56 }, // ExternalPerimeter
-    {  31,  31, 255 }, // OverhangPerimeter
-    { 176,  48,  41 }, // InternalInfill
-    { 150,  84, 204 }, // SolidInfill
-    { 240,  64,  64 }, // TopSolidInfill
-    { 255, 140, 105 }, // Ironing
-    {  77, 128, 186 }, // BridgeInfill
-    { 255, 255, 255 }, // GapFill
-    {   0, 135, 110 }, // Skirt
-    {   0, 255,   0 }, // SupportMaterial
-    {   0, 128,   0 }, // SupportMaterialInterface
-    { 179, 227, 171 }, // WipeTower
+    { 191, 227, 255 }, // None
+    { 255, 201,  77 }, // Perimeter
+    { 255, 138,  92 }, // ExternalPerimeter
+    { 255,  59,  92 }, // OverhangPerimeter
+    { 157, 123, 255 }, // InternalInfill
+    { 122,  86, 224 }, // SolidInfill
+    { 196, 160, 255 }, // TopSolidInfill
+    { 255, 179, 217 }, // Ironing
+    { 232,  74, 170 }, // BridgeInfill
+    { 255, 255, 254 }, // GapFill
+    {  61, 155, 233 }, // Skirt
+    {  61, 220, 151 }, // SupportMaterial
+    {  31, 158, 106 }, // SupportMaterialInterface
+    { 183, 226, 205 }, // WipeTower
     {  94, 209, 148 },  // Custom
     // ORCA
-    { 102,  92, 199 }, // BottomSurface
-    {  77, 128, 186 }, // InternalBridgeInfill
-    {   0,  59, 110 }, // Brim
-    {   0,  64,   0 }, // SupportTransition
+    {  98,  68, 190 }, // BottomSurface
+    { 190,  62, 150 }, // InternalBridgeInfill
+    {  47, 110, 190 }, // Brim
+    {  20, 110,  74 }, // SupportTransition
     { 128, 128, 128 }, // Mixed
 } };
 
 static const std::array<Color, size_t(EOptionType::COUNT)> DEFAULT_OPTIONS_COLORS{ {
-    {  56,  72, 155 }, // Travels
+    {  39, 211, 232 }, // Travels
     { 255, 255,   0 }, // Wipes
     { 205,  34, 214 }, // Retractions
     {  73, 173, 207 }, // Unretractions
@@ -1825,6 +1825,8 @@ Color ViewerImpl::get_vertex_color(const PathVertex& v) const
 // ORCA: only the extrusions colored by filament can be translucent.
 uint8_t ViewerImpl::get_vertex_alpha(const PathVertex& v) const
 {
+    if (v.is_travel() && m_settings.view_type == EViewType::FeatureType)
+        return 115; // BlueWhale: travels do not hide the print
     if (!m_settings.translucent_filaments || !v.is_extrusion())
         return 255;
 

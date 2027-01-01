@@ -16,7 +16,7 @@ static std::map<wxColour, wxColour> gDarkColors{
     {"#FF6F00", "#D15B00"}, // rgb(255, 111, 0)    Secondary color
     {"#D01B1B", "#BB2A3A"}, // rgb(208, 27, 27)    ???
     {"#262E30", "#FDFEFF"}, // rgb(38, 46, 48)     Button text color | Input Text Color
-    {"#DFDFDF", "#1C5C9C"}, // rgb(223, 223, 223)  Button Background color
+    {"#DFDFDF", "#17497E"}, // rgb(223, 223, 223)  Button Background color
     {"#D4D4D4", "#2470B8"}, // rgb(212, 212, 212)  Button Background color on Hover
     {"#6B6A6A", "#BFE3FF"}, // rgb(107, 107, 106)  Button Dimmed text
     {"#4FA9F2", "#3B9CF0"}, // rgb(42, 140, 230)    Button Confirm Color hover | ORCA Color Hover
@@ -24,24 +24,24 @@ static std::map<wxColour, wxColour> gDarkColors{
     {"#2C2C2E", "#D5EAFB"}, // rgb(44, 44, 46)     ???
     {"#6B6B6B", "#8FB2D6"}, // rgb(107, 107, 107)  Disabled Text
     {"#ACACAC", "#6F95BF"}, // rgb(172, 172, 172)  Disabled Text on boxes | Dimmed Elements
-    {"#EEEEEE", "#1D5588"}, // rgb(238, 238, 238)  Separator Line | Title Line Color
-    {"#E8E8E8", "#1C5C9C"}, // rgb(232, 232, 232)  ???
+    {"#EEEEEE", "#153861"}, // rgb(238, 238, 238)  Separator Line | Title Line Color
+    {"#E8E8E8", "#17497E"}, // rgb(232, 232, 232)  ???
     {"#323A3D", "#FAFDFF"}, // rgb(50, 58, 61)     Softer text color
     {"#FDFDFD", "#071E3B"}, // BlueWhale: input boxes
     {"#FFFFFF", "#0B2A4E"}, // rgb(255, 255, 255)  Window background
     {"#F8F8F8", "#1A548F"}, // rgb(248, 248, 248)  Sidebar > Titlebar > Gradient Top | BBL monitor page titlebar bg
     {"#F1F1F1", "#124072"}, // rgb(241, 241, 241)  Sidebar > Titlebar > Gradient Bottom
     {"#3B4446", "#0F3B69"}, // rgb(59, 68, 78)     Top Bar / Main tab bar bg color
-    {"#CECECE", "#1B4F86"}, // rgb(206, 206, 206)  Sidebar wxPanel bg | 
+    {"#CECECE", "#163F6D"}, // rgb(206, 206, 206)  Sidebar wxPanel bg | 
     {"#DBFDD5", "#164A7E"}, // rgb(219, 253, 213)  Not Used anymore // Was used for BBS combo boxes etc
     {"#000000", "#FFFFFE"}, // rgb(0, 0, 0)        Mostly Text color wxBlack
     {"#F4F4F4", "#134173"}, // rgb(244, 244, 244)  ???
-    {"#DBDBDB", "#2A6BB0"}, // rgb(219, 219, 219)  Input/Combo Box Border Color
+    {"#DBDBDB", "#153860"}, // rgb(219, 219, 219)  Input/Combo Box Border Color
     {"#EDFAF2", "#16497F"}, // rgb(229, 240, 238)  Not Used anymore // Was used for BBS Combo / Dropdown focused background color
     {"#323A3C", "#F8FDFF"}, // rgb(50, 58, 60)     Text color used on search list | 
     {"#303A3C", "#F9FDFF"}, // rgb(48, 58, 60)     Object Table > Column header text color | StaticBox Border Color
     {"#FEFFFF", "#071E3A"}, // rgb(254, 255, 255)  Side Tabbar bg | 
-    {"#A6A9AA", "#1A4C80"}, // rgb(166, 169, 170)  Seperator color
+    {"#A6A9AA", "#153862"}, // rgb(166, 169, 170)  Seperator color
     {"#363636", "#F4FAFF"}, // rgb(54, 54, 54)     Sidebar > Parameter Label/Title color | Sidebar tab text | Create Filament window text
     {"#F0F0F1", "#0E3159"}, // rgb(240, 240, 241)  Disabled element background // ORCA Used better background color for dark mode
     {"#9E9E9E", "#4F79A8"}, // rgb(158, 158, 158)  ???

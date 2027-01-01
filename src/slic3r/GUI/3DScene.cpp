@@ -188,7 +188,7 @@ ColorRGBA GLVolume::DISABLED_COLOR    = ColorRGBA::DARK_GRAY();
 ColorRGBA GLVolume::SLA_SUPPORT_COLOR = ColorRGBA::LIGHT_GRAY();
 ColorRGBA GLVolume::SLA_PAD_COLOR     = { 0.0f, 0.2f, 0.0f, 1.0f };
 // BBS
-ColorRGBA GLVolume::NEUTRAL_COLOR     = { 0.8f, 0.8f, 0.8f, 1.0f };
+ColorRGBA GLVolume::NEUTRAL_COLOR     = { 0.851f, 0.902f, 0.949f, 1.0f };
 ColorRGBA GLVolume::UNPRINTABLE_COLOR = { 0.0f, 0.0f, 0.0f, 0.5f };
 
 ColorRGBA GLVolume::MODEL_MIDIFIER_COL   = {1.0f, 1.0f, 0.0f, 0.6f};

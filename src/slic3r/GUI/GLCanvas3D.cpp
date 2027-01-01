@@ -194,7 +194,7 @@ using namespace std::string_view_literals;
 static constexpr const float TRACKBALLSIZE = 0.8f;
 
 static Slic3r::ColorRGBA DEFAULT_BG_LIGHT_COLOR      = { 0.906f, 0.906f, 0.906f, 1.0f };
-static Slic3r::ColorRGBA DEFAULT_BG_LIGHT_COLOR_DARK = { 0.027f, 0.141f, 0.275f, 1.0f };
+static Slic3r::ColorRGBA DEFAULT_BG_LIGHT_COLOR_DARK = { 0.071f, 0.129f, 0.196f, 1.0f };
 static Slic3r::ColorRGBA ERROR_BG_LIGHT_COLOR        = { 0.753f, 0.192f, 0.039f, 1.0f };
 static Slic3r::ColorRGBA ERROR_BG_LIGHT_COLOR_DARK   = { 0.753f, 0.192f, 0.039f, 1.0f };
 
@@ -9038,7 +9038,7 @@ void GLCanvas3D::_render_background()
     GLShaderProgram* shader = wxGetApp().get_shader("background");
     if (shader != nullptr) {
         shader->start_using();
-        shader->set_uniform("top_color", m_is_dark && !use_error_color ? Bluewhale::canvas_top() : bottom_color); // BlueWhale: sea, lighter at the top
+        shader->set_uniform("top_color", m_is_dark && !use_error_color ? Bluewhale::canvas_top() : bottom_color); // BlueWhale: lighter at the top
         shader->set_uniform("bottom_color", bottom_color);
         m_background.render();
         shader->stop_using();
