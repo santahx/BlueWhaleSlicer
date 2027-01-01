@@ -38714,16 +38714,16 @@ msgid "Measured nozzle effect"
 msgstr "Gemessene Wirkung der Düse"
 
 # AI Translated
-msgid "How strongly a hotter nozzle improves the bond between the layers on your printer, compared with the simulation. The stress calibration determines this value."
-msgstr "Wie stark eine heißere Düse den Halt zwischen den Schichten auf Ihrem Drucker verbessert, verglichen mit der Simulation. Die Spannungskalibrierung ermittelt diesen Wert."
+msgid "How strongly a hotter nozzle improves the bond between the layers on your printer, compared with the simulation. The stress calibration leaves this value as it is."
+msgstr "Wie stark eine heißere Düse den Halt zwischen den Schichten auf Ihrem Drucker verbessert, verglichen mit der Simulation. Die Spannungskalibrierung lässt diesen Wert, wie er ist."
 
 # AI Translated
 msgid "Measured fan effect"
 msgstr "Gemessene Wirkung des Lüfters"
 
 # AI Translated
-msgid "How strongly the fan weakens the bond between the layers on your printer, compared with the simulation. The stress calibration determines this value."
-msgstr "Wie stark der Lüfter den Halt zwischen den Schichten auf Ihrem Drucker schwächt, verglichen mit der Simulation. Die Spannungskalibrierung ermittelt diesen Wert."
+msgid "How strongly the fan weakens the bond between the layers on your printer, compared with the simulation. The stress calibration leaves this value as it is."
+msgstr "Wie stark der Lüfter den Halt zwischen den Schichten auf Ihrem Drucker schwächt, verglichen mit der Simulation. Die Spannungskalibrierung lässt diesen Wert, wie er ist."
 
 # AI Translated
 msgid "Stress relieved infill"
@@ -38772,85 +38772,17 @@ msgid "2. Enter the measured values"
 msgstr "2. Messwerte eintragen"
 
 # AI Translated
-msgid "Five strips, each printed with its own fan speed. The layers pull together while they cool and bend the strip: the straightest strip has the least tension. Strip 1 is next to the measuring wedge and has one notch at its end, strip 5 has five."
-msgstr "Fünf Streifen, jeder mit eigener Lüfterdrehzahl. Die Schichten ziehen sich beim Abkühlen zusammen und biegen den Streifen: Der geradeste hat die geringste Spannung. Streifen 1 liegt neben dem Messkeil und hat eine Kerbe am Ende, Streifen 5 hat fünf."
-
-# AI Translated
-msgid "Hold the foot, press the nose of the highest segment against a narrow block on a kitchen scale, and note the highest reading when it breaks. Work downwards. The order of the columns does not matter. Leave empty what was not measured."
-msgstr "Am Fuß festhalten, die Nase des obersten Abschnitts auf einen schmalen Klotz auf der Küchenwaage drücken und den höchsten Wert beim Brechen notieren. Von oben nach unten arbeiten. Die Reihenfolge der Säulen ist egal. Nicht Gemessenes leer lassen."
-
-# AI Translated
-msgid "Let everything cool down and take the strips off without bending them. Lay a strip on a flat table with its legs up. Push the wedge under the middle, its flat side on the table, until it touches, and read the thickness at the front edge: there is a mark every 0.5 mm, a wide one at 1, 2, 3 and 4 mm."
-msgstr "Alles abkühlen lassen und die Streifen lösen, ohne sie zu verbiegen. Einen Streifen mit den Beinen nach oben auf einen ebenen Tisch legen. Den Keil mit der geraden Seite auf dem Tisch unter die Mitte schieben, bis er anstößt, und an der Vorderkante die Dicke ablesen: alle 0,5 mm ein Strich, bei 1, 2, 3 und 4 mm ein breiter."
-
-# AI Translated
-msgid "Low fan speed"
-msgstr "Lüfter niedrig"
-
-# AI Translated
-msgid "High fan speed"
-msgstr "Lüfter hoch"
-
-# AI Translated
 msgid "Fan speed of strip 1"
-msgstr "Lüfter Streifen 1"
-
-# AI Translated
-msgid "Fan speed of strip 5"
-msgstr "Lüfter Streifen 5"
-
-# AI Translated
-msgid "Nozzle, low offset"
-msgstr "Düse, Abweichung nach unten"
-
-# AI Translated
-msgid "Nozzle, high offset"
-msgstr "Düse, Abweichung nach oben"
+msgstr "Lüfter Leiste 1"
 
 # AI Translated
 #, boost-format
 msgid "Strip %1% (fan %2%%%)"
-msgstr "Streifen %1% (Lüfter %2%%%)"
-
-# AI Translated
-#, boost-format
-msgid "Segment %1% (fan %2%%%, nozzle %3% ℃)"
-msgstr "Abschnitt %1% (Lüfter %2%%%, Düse %3% ℃)"
-
-# AI Translated
-msgid "Please enter a range that is wide enough to measure: at least 20% for the fan and 10 ℃ for the nozzle, the lower value first."
-msgstr "Bitte einen Bereich eingeben, der groß genug zum Messen ist: mindestens 20 % beim Lüfter und 10 ℃ bei der Düse, der kleinere Wert zuerst."
-
-# AI Translated
-#, boost-format
-msgid "The filament may be printed at up to %1% ℃. Please lower the high offset to %2% ℃ or less."
-msgstr "Das Filament darf bis %1% ℃ gedruckt werden. Bitte die Abweichung nach oben auf höchstens %2% ℃ senken."
-
-# AI Translated
-#, boost-format
-msgid "%1%: %2%%% of the calculated effect, uncertainty about %3% points\n"
-msgstr "%1%: %2%%% der berechneten Wirkung, Unsicherheit rund %3% Punkte\n"
+msgstr "Leiste %1% (Lüfter %2%%%)"
 
 # AI Translated
 msgid "Fan on tension"
 msgstr "Lüfter auf die Spannung"
-
-# AI Translated
-msgid "Fan on layer bond"
-msgstr "Lüfter auf den Schichthalt"
-
-# AI Translated
-msgid "Nozzle on layer bond"
-msgstr "Düse auf den Schichthalt"
-
-# AI Translated
-#, boost-format
-msgid "Without fan, a part has about %1%%% less tension than with 30%% fan.\n"
-msgstr "Ohne Lüfter hat ein Teil rund %1%%% weniger Spannung als mit 30 %% Lüfter.\n"
-
-# AI Translated
-msgid "There are not enough values to evaluate. At least three strips, or all four segments of two columns, have to be measured, and the range has to be the one that was printed."
-msgstr "Das sind zu wenige Werte zum Auswerten. Nötig sind mindestens drei Streifen oder alle vier Abschnitte von zwei Säulen, und der Bereich muss der gedruckte sein."
 
 # AI Translated
 msgid "Write the result into the current process?"
@@ -38871,26 +38803,6 @@ msgstr "Gemessene Wirkung der Düse auf den Schichthalt"
 # AI Translated
 msgid "How strongly the fan raises the tension in the part on your printer, compared with the simulation. This is the most important of the three measured values. The stress calibration determines it."
 msgstr "Wie stark der Lüfter auf Ihrem Drucker die Spannung im Teil erhöht, verglichen mit der Simulation. Das ist der wichtigste der drei Messwerte. Die Spannungskalibrierung ermittelt ihn."
-
-# AI Translated
-msgid "Whole formula"
-msgstr "Ganze Formel"
-
-# AI Translated
-msgid "Only the fan (strips)"
-msgstr "Nur Lüfter (Streifen)"
-
-# AI Translated
-msgid "Only the layer bond (break test)"
-msgstr "Nur Schichthalt (Bruchprobe)"
-
-# AI Translated
-msgid "One print for everything in the stress formula that can be measured. The five strips bend by the tension inside them, the four columns behind them show how well the layers hold. Together they give the crack risk on your printer, and how fan and nozzle change it. Use the filament and the process you want to calibrate."
-msgstr "Ein Druck für alles, was sich an der Spannungsformel messen lässt. Die fünf Streifen biegen sich durch ihre innere Spannung, die vier Säulen dahinter zeigen, wie gut die Schichten halten. Zusammen ergeben sie das Rissrisiko auf Ihrem Drucker und wie Lüfter und Düse es verändern. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren wollen."
-
-# AI Translated
-msgid "Four equal columns with four notches each. Fan and nozzle temperature change from segment to segment, so that one print shows both effects. This is the smaller part of the effect."
-msgstr "Vier gleiche Säulen mit je vier Kerben. Lüfter und Düsentemperatur wechseln von Abschnitt zu Abschnitt, damit ein Druck beide Wirkungen zeigt. Das ist der kleinere Teil der Wirkung."
 
 # AI Translated
 #, boost-format
@@ -38921,8 +38833,8 @@ msgid "Measured crack risk"
 msgstr "Gemessenes Rissrisiko"
 
 # AI Translated
-msgid "How high the crack risk is on your printer with your filament, compared with the calculated one. Every calculated risk is multiplied by this, also for the stress relieved infill. The calibration of the whole formula determines it."
-msgstr "Wie hoch das Rissrisiko auf Ihrem Drucker mit Ihrem Filament ist, verglichen mit dem berechneten. Jedes berechnete Risiko wird damit multipliziert, auch für die entlastende Füllung. Die Kalibrierung der ganzen Formel ermittelt diesen Wert."
+msgid "How high the crack risk is on your printer with your filament, compared with the calculated one. Every calculated risk is multiplied by this, also for the stress relieved infill. The stress calibration determines it."
+msgstr "Wie hoch das Rissrisiko auf Ihrem Drucker mit Ihrem Filament ist, verglichen mit dem berechneten. Jedes berechnete Risiko wird damit multipliziert, auch für die entlastende Füllung. Die Spannungskalibrierung ermittelt diesen Wert."
 
 # AI Translated
 msgid "Create test part"
@@ -38935,3 +38847,41 @@ msgstr "Auswerten und übernehmen"
 # AI Translated
 msgid "The measured values scatter a lot. Better repeat the test before you use the result."
 msgstr "Die Messwerte streuen stark. Wiederholen Sie die Probe besser, bevor Sie das Ergebnis verwenden."
+
+# AI Translated
+msgid "Three thin strips, each printed with its own fan speed, show how much the layers pull. The pair of tongues next to each strip shows when a layer line cracks. Use the filament and the process you want to calibrate."
+msgstr "Drei dünne Leisten, jede mit eigener Lüfterdrehzahl, zeigen, wie stark die Schichten ziehen. Das Zungenpaar neben jeder Leiste zeigt, ab wann eine Schichtlinie reißt. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren wollen."
+
+# AI Translated
+msgid "Fan speed of strip 3"
+msgstr "Lüfter Leiste 3"
+
+# AI Translated
+msgid "Let everything cool down. The number of notches tells the strip: one for strip 1. The wedge is 0.5 mm thick at its tip, and there is a mark every 0.5 mm, a wide one at 1, 2 and 3 mm."
+msgstr "Alles abkühlen lassen. Die Zahl der Kerben nennt die Leiste: eine bei Leiste 1. Der Keil ist an der Spitze 0,5 mm dick und hat alle 0,5 mm einen Strich, bei 1, 2 und 3 mm einen breiten."
+
+# AI Translated
+msgid "Lift: put the strip on a flat table and press down its first two legs. Push the wedge, lying on its side, under the foot at the other end until it touches, and read the thickness there."
+msgstr "Anheben: Die Leiste auf einen ebenen Tisch stellen und ihre ersten beiden Beine andrücken. Den Keil flach liegend unter den Fuß am anderen Ende schieben, bis er anstößt, und dort die Dicke ablesen."
+
+# AI Translated
+msgid "Crack: stand the wedge on the base between the two tongues and push it in slowly until a tongue cracks. Read the thickness where the wedge enters the gap."
+msgstr "Riss: Den Keil hochkant auf den Fuß zwischen die beiden Zungen stellen und langsam hineinschieben, bis eine Zunge reißt. Die Dicke dort ablesen, wo der Keil in den Spalt eintritt."
+
+# AI Translated
+msgid "Lift"
+msgstr "Anheben"
+
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "The two fan speeds have to be at least 20% apart, the lower one first."
+msgstr "Die beiden Lüfterwerte müssen mindestens 20 % auseinanderliegen, der kleinere zuerst."
+
+# AI Translated
+msgid "There are not enough values to evaluate. The lift of all three strips and at least one crack have to be measured, and the fan speeds have to be the ones that were printed."
+msgstr "Das sind zu wenige Werte zum Auswerten. Nötig sind das Anheben aller drei Leisten und mindestens ein Riss, und die Lüfterwerte müssen die gedruckten sein."
+
+# AI Translated
+msgctxt "Stress calibration"
+msgid "Crack"
+msgstr "Riss"
