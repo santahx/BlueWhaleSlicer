@@ -27,26 +27,35 @@ namespace Slic3r { namespace Bluewhale {
 
 namespace {
 
-// The gap grows with the risk in this many steps and is complete at RAMP above the threshold.
-constexpr int    LEVELS = 3;
-constexpr double RAMP   = 0.05;
+// The gap also covers the walls this close to an endangered place. Gaps at single spots do nothing, because the infill
+// around them takes over the pull.
+constexpr double REACH = 12.; // mm
+// The check needs cells that tell a wall from the infill behind it. In coarser ones the gap only makes the wall look thin.
+constexpr double CHECK_CELL  = 2.; // mm
+constexpr size_t CHECK_CELLS = 200000; // about half a minute
+// Cells filled more than this contain a wall.
+constexpr double WALL_FILL = 0.35;
+// The gap has to lower the highest risk of the walls by this share, otherwise the infill stays as it is.
+constexpr double WORTH = 0.01;
 
 Polygon rectangle(double x0, double y0, double x1, double y1)
 {
     return Polygon({Point::new_scale(x0, y0), Point::new_scale(x1, y0), Point::new_scale(x1, y1), Point::new_scale(x0, y1)});
 }
 
-// Cells of one voxel layer whose gap reaches at least `level`, grown a little so that neighbours join.
-Polygons endangered_cells(const StressField &field, int z, int level, double threshold)
+// Surroundings of all places above the threshold, seen from above. The gap runs over the whole height there.
+Polygons endangered_area(const StressField &field, double threshold)
 {
-    Polygons  out;
-    const double limit = threshold + RAMP * (level - 1) / LEVELS, grow = field.cell / 4.;
+    Polygons out;
     for (int y = 0; y < field.size[1]; ++y)
         for (int x = 0; x < field.size[0]; ++x)
-            if (field.at(x, y, z) > limit)
-                out.push_back(rectangle(field.x0 + x * field.cell - grow, field.y0 + y * field.cell - grow,
-                                        field.x0 + (x + 1) * field.cell + grow, field.y0 + (y + 1) * field.cell + grow));
-    return union_(out);
+            for (int z = 0; z < field.size[2]; ++z)
+                if (field.at(x, y, z) > threshold) {
+                    out.push_back(rectangle(field.x0 + x * field.cell - 0.1, field.y0 + y * field.cell - 0.1,
+                                            field.x0 + (x + 1) * field.cell + 0.1, field.y0 + (y + 1) * field.cell + 0.1));
+                    break;
+                }
+    return out.empty() ? out : offset(union_(out), scaled<float>(REACH));
 }
 
 // Stripes in which the infill still reaches the wall. They stay at the same place on all layers, so they stand on
@@ -69,51 +78,51 @@ Polygons contact_stripes(const BoundingBox &bbox, double contact)
     return out;
 }
 
-} // namespace
-
-void relieve_infill(PrintObject &object)
+bool relieved(const PrintRegionConfig &cfg)
 {
-    bool enabled = false;
-    for (size_t i = 0; i < object.num_printing_regions(); ++i) {
-        const PrintRegionConfig &cfg = object.printing_region(i).config();
-        enabled |= cfg.stress_infill.value && cfg.stress_infill_gap.value > 0. && cfg.sparse_infill_density.value > 0. &&
-                   cfg.sparse_infill_density.value < 100.;
+    return cfg.stress_infill.value && cfg.stress_infill_gap.value > 0. && cfg.sparse_infill_density.value > 0. &&
+           cfg.sparse_infill_density.value < 100.;
+}
+
+// Highest risk of the cells that are walls in `reference`. A torn infill line does no harm.
+double highest_wall_risk(const StressInput &input, const StressInput &reference, const ThrowIfCanceled &canceled)
+{
+    const StressField  field = compute_stress(input, StressConditions(), canceled);
+    const size_t       layer = size_t(field.size[0]) * field.size[1];
+    double             out   = 0.;
+    std::vector<float> walls;
+    for (int z = 0; z < field.size[2]; ++z) {
+        walls.clear();
+        for (size_t i = z * layer; i < (z + 1) * layer; ++i)
+            if (reference.fill[i] > WALL_FILL)
+                walls.push_back(field.risk[i]);
+        if (walls.empty())
+            continue;
+        const auto it = walls.begin() + walls.size() * 98 / 100;
+        std::nth_element(walls.begin(), it, walls.end());
+        out = std::max(out, double(*it));
     }
-    const Print *print = object.print();
-    if (!enabled || print->config().spiral_mode || print->config().belt_printer)
-        return;
+    return out;
+}
 
-    const ThrowIfCanceled canceled = [print]() { if (print->canceled()) throw CanceledException(); };
-    const StressField     field    = compute_stress(make_stress_input(object), StressConditions(), canceled);
-    if (field.empty())
-        return;
-    BOOST_LOG_TRIVIAL(info) << "Stress relieved infill: highest risk " << field.max_risk;
-
-    const auto  &layers = object.layers();
-    BoundingBox  bbox;
+// Cuts the gaps. Returns false if nothing changed.
+bool cut_infill(PrintObject &object, const StressField &field, const ThrowIfCanceled &canceled)
+{
+    bool        changed = false;
+    const auto &layers  = object.layers();
+    BoundingBox bbox;
     for (const Layer *layer : layers)
         for (const ExPolygon &e : layer->lslices)
             bbox.merge(get_extents(e.contour));
-    const double base = layers.front()->print_z - layers.front()->height;
 
     for (size_t region_id = 0; region_id < object.num_printing_regions(); ++region_id) {
         const PrintRegionConfig &cfg = object.printing_region(region_id).config();
-        if (!cfg.stress_infill.value || cfg.stress_infill_gap.value <= 0. || cfg.sparse_infill_density.value <= 0. ||
-            cfg.sparse_infill_density.value >= 100.)
+        if (!relieved(cfg))
             continue;
-        const double threshold = cfg.stress_infill_threshold.value / 100.;
-        if (field.max_risk <= threshold)
+        const Polygons danger = diff(endangered_area(field, cfg.stress_infill_threshold.value / 100.),
+                                     contact_stripes(bbox, cfg.stress_infill_contact.value / 100.));
+        if (danger.empty())
             continue;
-        const Polygons stripes = contact_stripes(bbox, cfg.stress_infill_contact.value / 100.);
-        std::vector<std::vector<Polygons>> cells(field.size[2], std::vector<Polygons>(LEVELS));
-        tbb::parallel_for(tbb::blocked_range<int>(0, field.size[2]), [&](const tbb::blocked_range<int> &range) {
-            for (int z = range.begin(); z < range.end(); ++z)
-                for (int level = 1; level <= LEVELS; ++level) {
-                    cells[z][level - 1] = endangered_cells(field, z, level, threshold);
-                    if (!stripes.empty() && !cells[z][level - 1].empty())
-                        cells[z][level - 1] = diff(cells[z][level - 1], stripes);
-                }
-        });
 
         // What the infill loses on each layer, without regard to the layers above.
         std::vector<ExPolygons> sparse(layers.size()), gaps(layers.size());
@@ -127,14 +136,9 @@ void relieve_infill(PrintObject &object)
                 if (sparse[i].empty())
                     continue;
                 // The gap is measured from the walls, not from the solid infill next to the sparse infill.
-                const int   z    = std::clamp(int((layers[i]->print_z - base - 0.05) / field.cell), 0, field.size[2] - 1);
-                Polygons    gap;
-                for (int level = 1; level <= LEVELS; ++level)
-                    if (const Polygons &danger = cells[z][level - 1]; !danger.empty())
-                        append(gap, intersection(diff(to_polygons(region->fill_expolygons),
-                                                      offset(region->fill_expolygons, -scaled<float>(cfg.stress_infill_gap.value * level / LEVELS))),
-                                                 danger));
-                gaps[i] = union_ex(gap);
+                gaps[i] = intersection_ex(diff(to_polygons(region->fill_expolygons),
+                                               offset(region->fill_expolygons, -scaled<float>(cfg.stress_infill_gap.value))),
+                                          danger);
             }
         });
         if (std::all_of(gaps.begin(), gaps.end(), [](const ExPolygons &g) { return g.empty(); }))
@@ -165,10 +169,49 @@ void relieve_infill(PrintObject &object)
                         else
                             kept.push_back(s);
                     fill.surfaces = std::move(kept);
+                    changed = true;
                 }
             }
             above = std::move(printed);
         }
+    }
+    return changed;
+}
+
+} // namespace
+
+void relieve_infill(PrintObject &object)
+{
+    bool enabled = false;
+    for (size_t i = 0; i < object.num_printing_regions(); ++i)
+        enabled |= relieved(object.printing_region(i).config());
+    const Print *print = object.print();
+    if (!enabled || print->config().spiral_mode || print->config().belt_printer)
+        return;
+
+    const ThrowIfCanceled canceled = [print]() { if (print->canceled()) throw CanceledException(); };
+    const StressField     field    = compute_stress(make_stress_input(object), StressConditions(), canceled);
+    if (field.empty())
+        return;
+    const StressInput     before = make_stress_input(object, CHECK_CELL);
+    std::vector<Surfaces> original;
+    for (const Layer *layer : object.layers())
+        for (const LayerRegion *region : layer->regions())
+            original.push_back(region->fill_surfaces.surfaces);
+    if (!cut_infill(object, field, canceled))
+        return;
+
+    // Whether the gap helps depends on the shape, so calculate it. Very large parts would take too long.
+    if (size_t(std::count_if(before.fill.begin(), before.fill.end(), [](float f) { return f > 0.01f; })) > CHECK_CELLS)
+        return;
+    const double risk = highest_wall_risk(before, before, canceled),
+                 relieved_risk = highest_wall_risk(make_stress_input(object, CHECK_CELL), before, canceled);
+    BOOST_LOG_TRIVIAL(warning) << "Stress relieved infill: highest risk of the walls " << risk << " -> " << relieved_risk;
+    if (relieved_risk > risk * (1. - WORTH)) {
+        size_t i = 0;
+        for (Layer *layer : object.layers())
+            for (LayerRegion *region : layer->regions())
+                region->fill_surfaces.surfaces = std::move(original[i++]);
     }
 }
 

@@ -75,12 +75,13 @@ void define_stress_options(const std::function<ConfigOptionDef*(const std::strin
 
     def = option("stress_infill", coBool, L("Stress relieved infill"),
         L("Keeps the sparse infill away from walls that are already under high tension, so that it does not pull on them as well. "
-          "Works with every infill pattern. Below solid layers the infill closes up to the wall again to support them."));
+          "Works with every infill pattern. Below solid layers the infill closes up to the wall again to support them. The gap is "
+          "only made if the calculation shows that it lowers the tension of this part."));
     def->set_default_value(new ConfigOptionBool(false));
     percent("stress_infill_threshold", L("Relieve from crack risk"),
-        L("Walls above this calculated crack risk get a gap to the infill. A lower value relieves more walls."), 0, 100, 18);
+        L("Walls around places above this calculated crack risk get a gap to the infill. A lower value relieves more walls, 0 relieves all of them. Without infill the part carries less."), 0, 100, 18);
     def = option("stress_infill_gap", coFloat, L("Gap to the wall"),
-        L("Width of the gap at walls with a high risk; it is narrower where the risk is only just above the limit. In the "
+        L("Width of the gap between the wall and the infill. In the "
           "simulation more than 4 mm brings no further gain."));
     def->sidetext = L("mm");
     def->min      = 0;

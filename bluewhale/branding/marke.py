@@ -40,6 +40,8 @@ def schreibe(ziel, daten):
 def resources(quelle, ziel):
     quelle, ziel = pathlib.Path(quelle).resolve(), pathlib.Path(ziel).resolve()
     eigene = {f"images/{p.name}": p for p in (HIER / "images").iterdir()}
+    for sprache in (REPO / "localization/i18n").iterdir():  # Ziel fuer die .mo-Dateien
+        if sprache.is_dir(): (ziel / "i18n" / sprache.name).mkdir(parents=True, exist_ok=True)
     bleibt = set()
     for ordner, _, namen in os.walk(quelle):
         for name in namen:
