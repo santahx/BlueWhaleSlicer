@@ -8,7 +8,7 @@ OrcaSlicer, Bambu Studio, PrusaSlicer und Slic3r bleiben als Urheber genannt; di
 
 - **Prozess, Reiter Struktur (Strength), Spannungsausgleich:** wählt Lüfter, Düse und Bett je Teil. Nur für PETG.
 - **Ebenda, Entlastende Füllung:** hält jedes Füllmuster von stark gezogenen Wänden fern.
-- **Kalibrierung, Spannungskalibrierung:** ein Probedruck von rund 20 Minuten, gemessen mit dem mitgedruckten
+- **Kalibrierung, Spannungskalibrierung:** ein Probedruck von rund 25 Minuten, gemessen mit dem mitgedruckten
   Messkeil.
 
 Alles ist ab Werk ausgeschaltet. Die Wirkung ist gerechnet, nicht gemessen. Genaueres steht in

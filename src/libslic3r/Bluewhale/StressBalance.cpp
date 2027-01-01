@@ -257,6 +257,8 @@ std::string StressBalance::process_layer(std::string &&gcode)
     auto emit = [&out](std::string_view line) { out.append(line), out.push_back('\n'); };
     auto wanted_fan = [&](double y) {
         if (m_calibration) {
+            if (y - m_part_y > STRESS_STRIP_FIRST + (STRESS_STRIPS - 0.5) * STRESS_STRIP_PITCH)
+                return m_fan; // the measuring wedge
             const double fan = stress_strip_fan(stress_strip(y - m_part_y), m_fan_first, m_fan_last);
             return m_keep_fan || m_z <= FIRST_Z ? m_fan : std::round(std::clamp(fan / 100., 0., 1.) * 255.);
         }

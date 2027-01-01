@@ -17895,8 +17895,21 @@ void Plater::calib_stress(const Calib_Params& params)
     wxGetApp().mainframe->select_tab(TAB_ID_PREPARE);
     if (params.mode != CalibMode::Calib_Stress)
         return;
-    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/stress_short.stl"))
+    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/stress_short.stl") ||
+        !add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/stress_wedge.stl") || model().objects.size() != 2)
         return;
+
+    // The measuring wedge lies behind the strips. It is an object of its own because its thickness is read, so it needs thin layers.
+    auto       *strips = model().objects[0]->instances.front(), *wedge_instance = model().objects[1]->instances.front();
+    const Vec3d center = strips->get_offset(); // of the bed
+    strips->set_offset(center - Vec3d(0., 3.5, 0.));
+    wedge_instance->set_offset(Vec3d(center.x() - 6., center.y() + 19.5, wedge_instance->get_offset(Z)));
+    auto &wedge = model().objects[1]->config;
+    wedge.set_key_value("layer_height", new ConfigOptionFloat(0.1));
+    wedge.set_key_value("sparse_infill_density", new ConfigOptionPercent(100));
+    wedge.set_key_value("enable_support", new ConfigOptionBool(false));
+    wedge.set_key_value("brim_type", new ConfigOptionEnum<BrimType>(btNoBrim));
+    wedge.set_key_value("stress_infill", new ConfigOptionBool(false));
 
     auto &config = model().objects[0]->config;
     // Solid, so that only the fan differs.
@@ -17918,7 +17931,7 @@ void Plater::calib_stress(const Calib_Params& params)
     deck.set_key_value("layer_height", new ConfigOptionFloat(0.2));
     for (const char *key : {"outer_wall_speed", "inner_wall_speed", "sparse_infill_speed", "internal_solid_infill_speed", "top_surface_speed", "gap_infill_speed"})
         deck.set_key_value(key, new ConfigOptionFloatsNullable(1, Slic3r::Bluewhale::STRESS_DECK_SPEED));
-    changed_objects({ 0 });
+    changed_objects({ 0, 1 });
 
     p->background_process.fff_print()->set_calib_params(params);
 }

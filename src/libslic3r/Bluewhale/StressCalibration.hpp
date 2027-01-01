@@ -5,8 +5,9 @@
 namespace Slic3r { namespace Bluewhale {
 
 // Geometry of resources/calib/stress_balance/stress_short.stl (bluewhale/modell/stress_short.py): three strips side by side in
-// Y, each with a pair of tongues at its end, and behind them the measuring wedge. The stress formula acts on the first strip not
-// at all, on the second with half and on the third with full strength. In a part this small only its fan speed can differ.
+// Y, each with a pair of tongues at its end. The measuring wedge (stress_wedge.stl) lies behind them as an object of its own.
+// The stress formula acts on the first strip not at all, on the second with half and on the third with full strength. In a part
+// this small only its fan speed can differ.
 constexpr int    STRESS_STRIPS      = 3;
 constexpr double STRESS_STRIP_PITCH = 12.;  // mm, in Y
 constexpr double STRESS_STRIP_FIRST = 4.5;  // mm from the front edge of the part to the middle of the first strip
