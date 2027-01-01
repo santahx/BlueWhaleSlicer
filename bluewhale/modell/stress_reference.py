@@ -44,13 +44,15 @@ def bow(fan,H=6.,lay=.2,tl=12.,dick=6e-3,z0=15.,raum=24.,Td=235.,L=100.,kf=75.,h
 def streifen(fan,raum=24.,kf=75.,zeit=17.):
     """17 s je Streifen und Lage bei 100 mm/s, danach drucken die vier anderen ohne Luefter an diesem"""
     return -bow(fan,H=4.,tl=zeit,aus=4*zeit,kf=kf,z0=12.,L=140.,dick=5e-3,raum=raum)[0]
-def halt(duese,fan,tempo=35.):
-    n=150;z=.2*np.arange(1,n+1);d=np.abs(z%12-6);ar=np.where(d<.4,17.5,np.where(d<2,17.5+(d-.4)/1.6*36.5,54))
-    L=np.zeros((n,6));L[:,0]=z;L[:,1]=4*ar/.45/tempo+2;L[:,2]=fan;L[:,3]=duese
-    return S.waerme(L,24,80,2.5e-3)[0][(d<.5)&(z>15)].mean()
+def halt(duese,fan,sockel=0.,tempo=35.):
+    """Mittel der ln(Verschmelzung) an den vier Kerben"""
+    n=int((sockel+54)/.2);z=.2*np.arange(1,n+1);h=z-sockel;d=np.where(h>0,np.abs(h%12-6),6);ar=np.where(d<.4,17.5,np.where(d<2,17.5+(d-.4)/1.6*36.5,54))
+    L=np.zeros((n,6));L[:,0]=z;L[:,1]=np.where(h>0,4*ar/.45/tempo+2,90);L[:,2]=fan;L[:,3]=duese;q=S.waerme(L,24,80,2.5e-3)[0]
+    return np.mean([np.log(q[(d<.5)&(abs(h-6-12*k)<1)].mean()) for k in range(4)])
 if __name__=='__main__':
     F=(0,.15,.3,.45,.6);x=np.array(F)**.7
     for raum,kf in((24,75),(18,75),(30,75),(24,40),(24,120)):
         b=[streifen(f,raum,kf) for f in F];p=np.polyfit(x,b,1)
         print('Streifen: Raum',raum,'Luefterwirkung',kf,'Spalt mm',np.round(b,2),'Steigung zu Wert bei 30 %%: %.2f'%(p[0]/np.polyval(p,.3**.7)))
-    print('Bruchprobe: je Grad %.4f, Luefter %.3f'%(np.log(halt(250,.3)/halt(230,.3))/20,np.log(halt(240,.6)/halt(240,0))/.6**.7))
+    for so in(0,16):   # Last an der Nase, 9 mm ueber der Kerbe 5 x 3,5 mm
+        print('Bruchprobe, Sockel',so,'mm: je Grad %.4f, Luefter %.3f, Last bei 240 Grad und 30 %% Luefter %.0f g'%((halt(250,.3,so)-halt(230,.3,so))/20,(halt(240,.6,so)-halt(240,0,so))/.6**.7,S.ZMAX*np.exp(halt(240,.3,so))*5*3.5**2/6/9/9.81e-3))

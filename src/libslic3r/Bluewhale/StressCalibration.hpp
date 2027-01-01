@@ -5,10 +5,11 @@
 
 namespace Slic3r { namespace Bluewhale {
 
-// The two prints of the stress calibration. Stored in Calib_Params::test_model.
+// The prints of the stress calibration. Stored in Calib_Params::test_model.
 enum class StressTest : int {
     Tension = 0, // strips that bend: how strongly the fan raises the tension
-    Bond    = 1  // columns that are broken: how fan and nozzle change the bond between the layers
+    Bond    = 1, // columns that are broken: how fan and nozzle change the bond between the layers
+    Formula = 2  // both in one print: everything in the stress formula that can be measured
 };
 
 // Geometry of resources/calib/stress_balance/stress_strips.stl (bluewhale/modell/stress_strips.py)
@@ -27,6 +28,12 @@ constexpr double STRESS_BOND_SPEED    = 35.; // mm/s, above the foot
 // independently of the height; the evaluation takes the height out of the nozzle values.
 constexpr std::array<bool, STRESS_BOND_SEGMENTS> STRESS_BOND_FAN_HIGH{true, false, false, true};
 constexpr std::array<bool, STRESS_BOND_SEGMENTS> STRESS_BOND_NOZZLE_HIGH{true, false, true, false};
+
+// Geometry of resources/calib/stress_balance/stress_formula.stl (bluewhale/modell/stress_formula.py): the strips, and behind
+// them the columns on blocks as high as the strips, so that the nozzle temperature changes only after the strips are done.
+constexpr double STRESS_FORMULA_BASE = 16.; // mm
+// Whether a distance from the front edge belongs to the columns
+constexpr bool   stress_formula_column(double y) { return y > STRESS_STRIP_FIRST + (STRESS_STRIPS - 0.6) * STRESS_STRIP_PITCH; }
 
 // Strip at a distance from the front edge of the part
 int    stress_strip(double y);
@@ -51,5 +58,27 @@ struct StressBondResult
 // `grams[segment][column]` is the breaking load; 0 = not measured. Fan values in percent, nozzle values in deg C.
 StressBondResult evaluate_stress_bond(double fan_low, double fan_high, double nozzle_low, double nozzle_high,
                                       const std::array<std::array<double, STRESS_BOND_COLUMNS>, STRESS_BOND_SEGMENTS> &grams);
+
+// What was printed, and where
+struct StressFormulaRange
+{
+    double fan_first = 0., fan_last = 60.;    // percent, strips 1 to 5, and low and high for the columns
+    double nozzle_low = -10., nozzle_high = 10.; // deg C, offsets
+    double nozzle = 240.;                     // deg C, of the filament
+    double room   = 24.;                      // deg C
+};
+
+struct StressFormulaResult
+{
+    bool         valid = false;
+    StressEffect tension, fan, nozzle; // as measured
+    StressEffect risk;                 // measured crack risk / calculated one at 30 % fan and the temperature of the filament
+};
+StressFormulaResult evaluate_stress_formula(const StressFormulaRange &range, const std::vector<double> &gaps,
+                                            const std::array<std::array<double, STRESS_BOND_COLUMNS>, STRESS_BOND_SEGMENTS> &grams);
+
+// Mean of the measured value and the calculated one (1), weighted by their errors: a measurement that scatters a lot
+// changes the formula only a little.
+double weighted_effect(const StressEffect &effect);
 
 }} // namespace Slic3r::Bluewhale
