@@ -19,7 +19,7 @@ constexpr double STRESS_DECK_SPEED  = 50.;  // mm/s; the calculated lift holds f
 constexpr double STRESS_FAN_FIRST   = 100.;
 constexpr double STRESS_FAN_LAST    = 0.;
 constexpr int    STRESS_BED         = 80;   // deg C, the calculated lift holds for this bed
-constexpr int    STRESS_STEPS       = 9;    // of the measuring stair (treppe.stl)
+constexpr int    STRESS_STEPS       = 14;   // of the measuring stair (treppe.stl); PETG needs about five of them
 constexpr double STRESS_STEP        = 0.56; // mm from one step to the next
 
 // Strip at a distance from the front edge of the part

@@ -49,7 +49,7 @@ are no extrusion role: the G-code and the slicer's statistics know only the oute
 
 ## Calibration
 
-`Calib_Stress` prints one small part (about 24 minutes and 4.2 g): three strips that hang on one grip (`gabel.stl`) and a
+`Calib_Stress` prints one small part (about 26 minutes and 4.8 g): three strips that hang on one grip (`gabel.stl`) and a
 measuring stair (`treppe.stl`). Strip 1 is printed without the formula, strip 2 with half and strip 3 with its full strength.
 Within one layer only the fan can follow the formula; nozzle and bed stay at the values of the presets. The fan always goes
 from 100 over 50 to 0 %, because with the fan speeds of usual PETG presets the strips would differ by less than three steps.
@@ -58,7 +58,9 @@ In the formula about 80 % of what the fan does is a change of tension. A strip s
 while printing; taken off, it bends up by the tension inside. The legs are needed: directly on the warm bed the tension
 relaxes. Bending the plate a little frees the feet while the grip stays on it, so the plate itself holds
 the part. The highest step of the stair that fits under the last foot is the reading, without
-a calliper and with both hands free. `bluewhale/modell/anleitung.py` draws the pictures of the dialog
+a calliper and with both hands free. PETG needs about five of the 14 steps; the others leave room for the creep after printing and
+for plastics that shrink more. For other plastics than PETG the dialog only says whether an effect can be seen and changes
+nothing, because neither the calculated lifts nor the formula hold for them. `bluewhale/modell/anleitung.py` draws the pictures of the dialog
 and of the [step-by-step guide](../stress-calibration/README.md).
 
 The strips go on rising for a while after they are freed, so the guide asks for an hour of waiting. The calculation lets the

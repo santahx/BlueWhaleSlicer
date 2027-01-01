@@ -40,7 +40,7 @@ def gabel(hoch=None,z=0.):
     return t
 def treppe(x,y,dreh=False):
     t=[(dreiecke(G.treppe())+[x,y,0],GELB)]
-    return t+[(dreiecke(G.M.extrude(G.ziffer(str(n+1),5.6,.9),.02).translate(((n+.5)*G.LAUF,G.TBREIT/2,G.ERSTE+(n+1)*G.STUFE-.28)))+[x,y,0],TEXT) for n in range(G.STUFEN)]
+    return t+[(dreiecke(G.M.extrude(G.nummer(n+1),.02).translate((0,0,G.ERSTE+(n+1)*G.STUFE-.28)))+[x,y,0],TEXT) for n in range(G.STUFEN)]
 def tafel(x0,x1,y0,y1,z,f): return [(dreiecke(G.quader(x0,x1,y0,y1,z-.8,z)),f)]
 W,H=560,420; ROT=(200,40,40); PLATTE=(90,94,104); TISCH=PLATTE
 LB=G.BEINE*G.TEILUNG; HOCH=(3.64,2.65,.72); STUFE=[int((h-G.ERSTE)//G.STUFE) for h in HOCH]
@@ -65,13 +65,13 @@ def s2():
     im,px=bild(tafel(-24,136,-14,50,0,PLATTE)+gabel(HOCH),(-28,24),[(-24,-14,-2),(136,50,14)],(W,H),14); uhr(ImageDraw.Draw(im),100,95); return im
 def s3():
     """Treppe unter den letzten Fuss schieben, bis sie anstoesst"""
-    n=STUFE[0]; x=LB-G.LAENGE/2+.1+G.LAENGE-G.LAUF*n-.1; im,px=bild(tafel(96,186,-9,12,0,TISCH)+gabel(HOCH)[4:5]+treppe(x,-5.3),(-14,16),[(104,-6,0),(168,6,14)],(W,H),10); d=ImageDraw.Draw(im)
-    q=px((x+45,0,2.5)); pfeil(d,(q[0]+92,q[1]),(q[0]+10,q[1])); return im
+    n=STUFE[0]; x=LB+G.LAENGE/2-G.LAUF*n; im,px=bild(tafel(96,186,-9,12,0,TISCH)+gabel(HOCH)[4:5]+treppe(x,-5.3),(-14,16),[(104,-6,0),(192,6,14)],(W,H),10); d=ImageDraw.Draw(im)
+    q=px((x+G.STUFEN*G.LAUF,-2,4)); pfeil(d,(q[0]+84,q[1]),(q[0]+10,q[1])); return im
 def s4():
     """Zahl der hoechsten Stufe ablesen, die unter den Fuss passt"""
-    n=STUFE[0]; x=LB-G.LAENGE/2+.1+G.LAENGE-G.LAUF*n-.1
-    im,px=bild(tafel(100,180,-9,12,0,TISCH)+gabel(HOCH)[4:5]+treppe(x,-5.3),(-8,52),[(x,-4,0),(x+46,8,10)],(W,H),14); d=ImageDraw.Draw(im)
-    q=px((x+(n-.5)*G.LAUF,0,G.ERSTE+n*G.STUFE)); d.ellipse((q[0]-44,q[1]-44,q[0]+44,q[1]+44),outline=ROT,width=8); return im
+    n=STUFE[0]; x=LB+G.LAENGE/2-G.LAUF*n; y=-5.3
+    im,px=bild(tafel(90,200,-22,22,0,TISCH)+gabel(HOCH)[4:5]+treppe(x,y),(74,64),[(x+G.LAUF*(n-2.5),-7,2),(x+G.LAUF*(n+4.4),3,9)],(W,H),8); d=ImageDraw.Draw(im)
+    q=px((x+(n-.5)*G.LAUF,y+G.TBREIT/2,G.ERSTE+n*G.STUFE)); d.ellipse((q[0]-58,q[1]-46,q[0]+58,q[1]+46),outline=ROT,width=8); return im
 def teil():
     """Das gedruckte Teil: Gabel und Treppe"""
     return bild(tafel(-24,136,-14,50,0,PLATTE)+gabel()+treppe(21,G.PITCH*2+10),(-28,34),[(-22,-12,0),(134,46,12)],(W,H),14)[0]

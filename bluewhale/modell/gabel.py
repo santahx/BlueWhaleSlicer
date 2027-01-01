@@ -10,7 +10,8 @@ RAND = 8.5                                         # Vorderkante bis Mitte Leist
 DICK, BEIN, DECK = .9, 7.12, 4.                    # Leiste: Dicke, Beinhoehe, Deckhoehe (Lagen wie bisher)
 BEINE, TEILUNG, LAENGE, FUSSB, SCHRAEG = 9, 14., 3., 2.2, 1.   # Beine, Abstand, Fusslaenge, Fussbreite, 45-Grad-Fase
 GRIFF, WAND = 12., .9                              # Griff: Laenge, Wanddicke der Querwaende
-STUFEN, LAUF, TBREIT, ERSTE, STUFE = 9, 5., 6., .4, .56        # Treppe: Stufe n ist ERSTE + n*STUFE hoch
+STUFEN, LAUF, TBREIT, ERSTE, STUFE = 14, 4.5, 6., .4, .56      # Treppe: Stufe n ist ERSTE + n*STUFE hoch. PETG braucht rund 5 Stufen, der
+# Rest ist Platz fuer Kunststoffe, die staerker schrumpfen. Laeuft sie flacher, stoesst bei viel Biegung der vorletzte Fuss zuerst an.
 ZIFFERN = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcfgd'}
 def quader(x0, x1, y0, y1, z0, z1): return M.cube((x1 - x0, y1 - y0, z1 - z0)).translate((x0, y0, z0))
 def ziffer(text, h, t):
@@ -39,11 +40,14 @@ def griff():
     boden = quader(-GRIFF, 0, y0, y1, BEIN - .84, BEIN)                           # Platte mit den Nummern
     for i in range(N): boden -= M.extrude(ziffer(str(i + 1), 6.5, 1.1), 2).translate((-GRIFF/2, i*PITCH - (5. if i == 0 else 6.), BEIN - .56))
     return M.batch_boolean(t + [boden], m.OpType.Add)
+def nummer(n):
+    """Zahl auf Stufe n, lesbar fuer den, der die Treppe vom hohen Ende her schiebt"""
+    return ziffer(str(n), 3.4, .7).rotate(90).translate(((n - .5)*LAUF, TBREIT/2))
 def treppe():
     t = [quader(n*LAUF, (n + 1)*LAUF, 0, TBREIT, 0, ERSTE + (n + 1)*STUFE) for n in range(STUFEN)]
     k = M.batch_boolean(t, m.OpType.Add)
     for n in range(STUFEN):
-        k -= M.extrude(ziffer(str(n + 1), 4.4, .8), 1).translate(((n + .5)*LAUF, TBREIT/2, ERSTE + (n + 1)*STUFE - .28))
+        k -= M.extrude(nummer(n + 1), 1).translate((0, 0, ERSTE + (n + 1)*STUFE - .28))
     return k
 def gabel(): return M.batch_boolean([griff()] + [leiste(i*PITCH) for i in range(N)], m.OpType.Add)
 def netz(k): g = k.to_mesh(); return trimesh.Trimesh(g.vert_properties[:, :3], g.tri_verts)

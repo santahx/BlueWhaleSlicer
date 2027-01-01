@@ -9,8 +9,8 @@ You print one small part and read three numbers.
 
 | | |
 | --- | --- |
-| Time | about 24 minutes of printing, then about 1 hour of waiting |
-| Filament | about 4.2 g of PETG |
+| Time | about 26 minutes of printing, then about 1 hour of waiting |
+| Filament | about 4.8 g of PETG |
 | Tools | none. Keep some tape at hand in case the grip comes loose. |
 
 ## 1. Print the part
@@ -84,6 +84,12 @@ The window also shows how strong the effect is, and asks before it changes anyth
 | The result is unclear twice | Print the part again. Single parts scatter. |
 | The grip wobbles | Tape it down and measure all three again. |
 | A foot in the middle broke off | It does not matter. Only the grip and the last foot of each strip count. |
+
+## Other plastics
+
+The stair has 14 steps, so it also fits plastics that bend much more, such as polypropylene. PETG usually needs about half of
+them. For other plastics than PETG the window only says whether less fan lowers the tension. It does not change anything,
+because stress balancing is calculated for PETG only so far.
 
 The calculated values come from a simulation, not from a series of measurements. How it works is described in
 [stress-balance.md](../HLSD/stress-balance.md).

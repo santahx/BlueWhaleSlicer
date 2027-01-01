@@ -38786,6 +38786,10 @@ msgid "Step"
 msgstr "Stufe"
 
 # AI Translated
+msgid "The calculated values hold for PETG only. For this filament the test only shows whether less fan lowers the tension; nothing is changed."
+msgstr "Die gerechneten Werte gelten nur für PETG. Bei diesem Filament zeigt die Probe nur, ob weniger Lüfter die Spannung senkt. Geändert wird nichts."
+
+# AI Translated
 msgid "Measuring stair"
 msgstr "Messtreppe"
 

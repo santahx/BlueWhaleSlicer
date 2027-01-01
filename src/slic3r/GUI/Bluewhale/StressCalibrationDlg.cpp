@@ -68,6 +68,13 @@ StressLimits limits_of(const DynamicPrintConfig &config)
     return l;
 }
 
+// The calculated values hold for PETG only, as does the formula.
+bool is_petg()
+{
+    const auto *type = wxGetApp().preset_bundle->filaments.get_edited_preset().config.option<ConfigOptionStrings>("filament_type");
+    return type && !type->empty() && type->get_at(0).find("PET") != std::string::npos;
+}
+
 void write(TextInput *input, double value) { input->GetTextCtrl()->SetValue(wxString::FromDouble(value)); }
 
 } // namespace
@@ -148,7 +155,7 @@ void StressCalibrationDlg::on_start()
     const BedType      plate   = presets.project_config.opt_enum<BedType>("curr_bed_type");
     const std::array<std::string, 2> keys{get_bed_temp_1st_layer_key(plate), get_bed_temp_key(plate)};
     bool change_bed = false;
-    if (const auto *bed = presets.filaments.get_edited_preset().config.option<ConfigOptionInts>(keys.back()); bed && bed->get_at(0) != STRESS_BED) {
+    if (const auto *bed = presets.filaments.get_edited_preset().config.option<ConfigOptionInts>(keys.back()); bed && is_petg() && bed->get_at(0) != STRESS_BED) {
         MessageDialog ask(this, format_wxstr(_L("The filament heats the bed to %1% \u2103, but the evaluation is calculated for %2% \u2103. Use %2% \u2103 for "
                                                 "this print? The saved filament stays as it is."), bed->get_at(0), STRESS_BED),
                           _L("Stress calibration"), wxICON_QUESTION | wxYES_NO);
@@ -190,6 +197,11 @@ void StressCalibrationDlg::on_evaluate()
     text += "\n";
     if (result.uneven)
         text += _L("Strip 2 does not fit to the other two. Better measure all three again.") + "\n";
+    if (!is_petg()) {
+        text += "\n" + _L("The calculated values hold for PETG only. For this filament the test only shows whether less fan lowers the tension; nothing is changed.");
+        MessageDialog(this, text, _L("Stress calibration"), wxICON_INFORMATION | wxOK).ShowModal();
+        return;
+    }
     // An uncertain value is drawn towards the calculation instead of being refused.
     const double used = weighted_effect(result.tension);
     const std::vector<std::pair<const char *, double>> effects{{"stress_balance_tension_effect", used}};

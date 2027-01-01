@@ -9,8 +9,8 @@ Du druckst ein kleines Teil und liest drei Zahlen ab.
 
 | | |
 | --- | --- |
-| Zeit | rund 24 Minuten Druck, danach etwa 1 Stunde warten |
-| Filament | rund 4,2 g PETG |
+| Zeit | rund 26 Minuten Druck, danach etwa 1 Stunde warten |
+| Filament | rund 4,8 g PETG |
 | Werkzeug | keins. Halte etwas Klebeband bereit, falls sich der Griff löst. |
 
 ## 1. Teil drucken
@@ -85,6 +85,12 @@ Das Fenster zeigt auch, wie stark die Wirkung ist, und fragt, bevor es etwas in 
 | Das Ergebnis ist zweimal unklar | Teil noch einmal drucken. Einzelne Teile streuen. |
 | Der Griff wackelt | Mit Klebeband festkleben und alle drei neu messen. |
 | Ein Fuß in der Mitte ist abgebrochen | Das ist egal. Es zählen nur der Griff und der letzte Fuß jeder Leiste. |
+
+## Andere Kunststoffe
+
+Die Treppe hat 14 Stufen und reicht damit auch für Kunststoffe, die sich viel stärker biegen, zum Beispiel Polypropylen. PETG
+braucht meist etwa die Hälfte. Bei anderen Kunststoffen als PETG sagt das Fenster nur, ob weniger Lüfter die Spannung senkt.
+Es ändert dann nichts, denn der Spannungsausgleich ist bisher nur für PETG gerechnet.
 
 Die Vergleichswerte stammen aus einer Simulation, nicht aus einer Messreihe. Wie das Ganze funktioniert, steht in
 [stress-balance.md](../HLSD/stress-balance.md) (englisch).
