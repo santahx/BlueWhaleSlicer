@@ -20,8 +20,8 @@ constexpr double BOND_NOZZLE      = 0.0048; // ln(load) per deg C
 constexpr double BOND_FAN_RAISED    = -0.72;
 constexpr double BOND_NOZZLE_RAISED = 0.0053;
 // Absolute values at 30 % fan: gap below a strip, and breaking load at 240 deg C
-constexpr double STRIP_GAP        = 1.49;    // mm, room 24 deg C
-constexpr double STRIP_GAP_ROOM   = -0.0525; // mm per deg C of room temperature
+constexpr double STRIP_GAP        = 1.45;    // mm, room 24 deg C
+constexpr double STRIP_GAP_ROOM   = -0.051;  // mm per deg C of room temperature
 constexpr double BOND_LOAD_RAISED = 2150.;   // g
 constexpr double MAX_EFFECT       = 4.;
 constexpr double ASSUMED_ERROR    = 0.5;     // of the calculated effects

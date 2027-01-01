@@ -149,7 +149,7 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
             continue;
         Part part;
         part.field = compute_stress(make_stress_input(*source), reference, [&print]() { if (print.canceled()) throw CanceledException(); });
-        scale_risk(part.field, source->config().stress_balance_risk_scale.value / 100.);
+        part.field.scale(cfg.stress_balance_risk_scale.value / 100.);
         part.z0    = source->layers().front()->print_z - source->layers().front()->height;
         for (const PrintInstance &instance : object->instances())
             part.shifts.push_back(unscale(instance.shift_without_plate_offset()));

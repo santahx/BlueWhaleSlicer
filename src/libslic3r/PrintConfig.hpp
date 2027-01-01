@@ -2110,6 +2110,7 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionBool,               stress_balance_aux_fan_off))
     ((ConfigOptionPercent,            stress_balance_slowdown))
     ((ConfigOptionPercent,            stress_balance_corner_flow))
+    ((ConfigOptionPercent,            stress_balance_risk_scale))
     ((ConfigOptionPercent,            stress_balance_nozzle_effect))
     ((ConfigOptionPercent,            stress_balance_tension_effect))
     ((ConfigOptionPercent,            stress_balance_fan_effect))

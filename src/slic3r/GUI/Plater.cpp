@@ -17891,14 +17891,16 @@ void Plater::calib_stress(const Calib_Params& params)
     wxGetApp().mainframe->select_tab(TAB_ID_PREPARE);
     if (params.mode != CalibMode::Calib_Stress)
         return;
-    const bool strips = params.test_model == int(Slic3r::Bluewhale::StressTest::Tension);
-    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/" + (strips ? "stress_strips.stl" : "stress_test.stl")))
+    using Slic3r::Bluewhale::StressTest;
+    const bool bond    = params.test_model == int(StressTest::Bond);
+    const bool formula = params.test_model == int(StressTest::Formula);
+    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/" + (formula ? "stress_formula.stl" : bond ? "stress_test.stl" : "stress_strips.stl")))
         return;
 
     auto &config = model().objects[0]->config;
     // Solid, so that only the values of the calibration differ. The speed is fixed because the cooling depends on the time
     // per layer, and the evaluation compares with a calculation for this speed.
-    config.set_key_value("wall_loops", new ConfigOptionInt(strips ? 10 : 4));
+    config.set_key_value("wall_loops", new ConfigOptionInt(bond ? 4 : 10));
     config.set_key_value("sparse_infill_density", new ConfigOptionPercent(100));
     config.set_key_value("alternate_extra_wall", new ConfigOptionBool(false));
     config.set_key_value("layer_height", new ConfigOptionFloat(0.2));
@@ -17906,15 +17908,18 @@ void Plater::calib_stress(const Calib_Params& params)
     config.set_key_value("brim_type", new ConfigOptionEnum<BrimType>(btNoBrim));
     config.set_key_value("stress_infill", new ConfigOptionBool(false));
     config.set_key_value("enable_overhang_speed", new ConfigOptionBoolsNullable(1, false));
-    // The foot of the columns is large and does not count, it keeps the speed of the process.
-    ModelConfig *fixed = &config;
-    if (!strips) {
-        fixed = &model().objects[0]->layer_config_ranges[{3., 60.}];
-        fixed->set_key_value("layer_height", new ConfigOptionFloat(0.2));
+    auto set_speed = [](ModelConfig &target, double speed) {
+        for (const char *key : {"outer_wall_speed", "inner_wall_speed", "sparse_infill_speed", "internal_solid_infill_speed", "top_surface_speed", "gap_infill_speed"})
+            target.set_key_value(key, new ConfigOptionFloatsNullable(1, speed));
+    };
+    if (!bond)
+        set_speed(config, Slic3r::Bluewhale::STRESS_STRIP_SPEED);
+    if (bond || formula) {
+        // Only the columns: their foot is large and does not count.
+        ModelConfig &columns = model().objects[0]->layer_config_ranges[{formula ? Slic3r::Bluewhale::STRESS_FORMULA_BASE : 3., 100.}];
+        columns.set_key_value("layer_height", new ConfigOptionFloat(0.2));
+        set_speed(columns, Slic3r::Bluewhale::STRESS_BOND_SPEED);
     }
-    const double speed = strips ? Slic3r::Bluewhale::STRESS_STRIP_SPEED : Slic3r::Bluewhale::STRESS_BOND_SPEED;
-    for (const char *key : {"outer_wall_speed", "inner_wall_speed", "sparse_infill_speed", "internal_solid_infill_speed", "top_surface_speed", "gap_infill_speed"})
-        fixed->set_key_value(key, new ConfigOptionFloatsNullable(1, speed));
     changed_objects({ 0 });
 
     p->background_process.fff_print()->set_calib_params(params);

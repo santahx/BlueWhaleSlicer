@@ -1,6 +1,7 @@
 #include "StressCalibrationDlg.hpp"
 
 #include "libslic3r/AppConfig.hpp"
+#include "libslic3r/Bluewhale/StressBalance.hpp"
 #include "libslic3r/Config.hpp"
 #include "libslic3r/LocalesUtils.hpp"
 #include "libslic3r/Preset.hpp"
@@ -39,6 +40,9 @@ namespace {
 
 constexpr const char *SECTION = "stress_calibration";
 
+// Names in the application settings
+std::string test_name(StressTest test) { return test == StressTest::Tension ? "strips" : test == StressTest::Bond ? "bond" : "formula"; }
+
 // Accepts a comma as well as a point.
 bool read(const TextInput *input, double &value)
 {
@@ -74,7 +78,7 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
 
     // 1. Print
     auto *print = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("1. Print the test part")), wxVERTICAL);
-    m_kind = new RadioGroup(this, {_L("Tension (strips)"), _L("Layer bond (break test)")}, wxHORIZONTAL);
+    m_kind = new RadioGroup(this, {_L("Whole formula"), _L("Only the fan (strips)"), _L("Only the layer bond (break test)")}, wxHORIZONTAL);
     print->Add(m_kind, 0, wxALL, small);
     m_about = label();
     print->Add(m_about, 0, wxALL, small);
@@ -94,7 +98,7 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     m_how     = label();
     m_measure->Add(m_how, 0, wxALL, small);
 
-    auto *strips = new wxFlexGridSizer(4, small, gap);
+    auto *strips = new wxFlexGridSizer(6, small, gap);
     for (int i = 0; i < STRESS_STRIPS; ++i)
         row(strips, m_strip_labels[i], m_gaps[i], _L("mm"));
     row(strips, m_room_label, m_room, wxString::FromUTF8("\u2103"));
@@ -124,18 +128,21 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     start->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { on_start(); });
     evaluate->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { on_evaluate(); });
 
-    m_kind->SetSelection(wxGetApp().app_config->get(SECTION, "test") == "1" ? 1 : 0);
+    m_kind->SetSelection(wxGetApp().app_config->get(SECTION, "test") == "strips" ? 1 : wxGetApp().app_config->get(SECTION, "test") == "bond" ? 2 : 0);
     show_test();
     wxGetApp().UpdateDlgDarkUI(this);
 }
 
-StressTest StressCalibrationDlg::test() const { return m_kind->GetSelection() == 1 ? StressTest::Bond : StressTest::Tension; }
+StressTest StressCalibrationDlg::test() const
+{
+    const int selection = m_kind->GetSelection();
+    return selection == 1 ? StressTest::Tension : selection == 2 ? StressTest::Bond : StressTest::Formula;
+}
 
 void StressCalibrationDlg::load_range()
 {
-    const bool bond = test() == StressTest::Bond;
     Range      range{0., 60., 0., 0.};
-    if (bond) {
+    if (columns()) {
         // As far apart as the filament allows: the wider the range, the less the scatter matters.
         const DynamicPrintConfig &filament = wxGetApp().preset_bundle->filaments.get_edited_preset().config;
         const double set  = filament.opt_int("nozzle_temperature", 0);
@@ -143,8 +150,8 @@ void StressCalibrationDlg::load_range()
         range.nozzle_high = high > set ? std::min(10., high - set) : 0.;
         range.nozzle_low  = low > 0. && low < set ? -std::min(20. - range.nozzle_high, set - low) : 0.;
     }
-    auto value = [bond](const char *key, double fallback) {
-        const std::string text = wxGetApp().app_config->get(SECTION, std::string(bond ? "bond_" : "strips_") + key);
+    auto value = [prefix = test_name(test()) + "_"](const char *key, double fallback) {
+        const std::string text = wxGetApp().app_config->get(SECTION, prefix + key);
         size_t            read = 0;
         return text.empty() ? fallback : string_to_double_decimal_point(text, &read);
     };
@@ -159,13 +166,12 @@ void StressCalibrationDlg::save_range() const
     Range range;
     if (!read_range(range))
         return;
-    const bool        bond   = test() == StressTest::Bond;
-    const std::string prefix = bond ? "bond_" : "strips_";
+    const std::string prefix = test_name(test()) + "_";
     AppConfig        *config = wxGetApp().app_config;
-    config->set(SECTION, "test", bond ? "1" : "0");
+    config->set(SECTION, "test", test_name(test()));
     config->set(SECTION, prefix + "fan_first", float_to_string_decimal_point(range.fan_first));
     config->set(SECTION, prefix + "fan_last", float_to_string_decimal_point(range.fan_last));
-    if (bond) {
+    if (columns()) {
         config->set(SECTION, prefix + "nozzle_low", float_to_string_decimal_point(range.nozzle_low));
         config->set(SECTION, prefix + "nozzle_high", float_to_string_decimal_point(range.nozzle_high));
     }
@@ -173,31 +179,39 @@ void StressCalibrationDlg::save_range() const
 
 void StressCalibrationDlg::show_test()
 {
-    const bool bond = test() == StressTest::Bond;
+    const StressTest kind = test();
     load_range();
-    m_about->SetLabel(bond ?
+    m_about->SetLabel(kind == StressTest::Formula ?
+        _L("One print for everything in the stress formula that can be measured. The five strips bend by the tension inside them, the "
+           "four columns behind them show how well the layers hold. Together they give the crack risk on your printer, and how fan and "
+           "nozzle change it. Use the filament and the process you want to calibrate.") :
+        kind == StressTest::Bond ?
         _L("Four equal columns with four notches each. Fan and nozzle temperature change from segment to segment, so that one print "
-           "shows both effects. This is the smaller part of the effect; print the strips first.") :
+           "shows both effects. This is the smaller part of the effect.") :
         _L("Five strips, each printed with its own fan speed. The layers pull together while they cool and bend the strip: the "
            "straightest strip has the least tension. Strip 1 is next to the measuring wedge and has one notch at its end, strip 5 has five."));
-    m_how->SetLabel(bond ?
-        _L("Hold the foot, press the nose of the highest segment against a narrow block on a kitchen scale, and note the highest "
-           "reading when it breaks. Work downwards. The order of the columns does not matter. Leave empty what was not measured.") :
-        _L("Let everything cool down and take the strips off without bending them. Lay a strip on a flat table with its legs up. Push "
-           "the wedge under the middle, its flat side on the table, until it touches, and read the thickness at the front edge: "
-           "there is a mark every 0.5 mm, a wide one at 1, 2, 3 and 4 mm."));
+    wxString how;
+    if (strips())
+        how = _L("Let everything cool down and take the strips off without bending them. Lay a strip on a flat table with its legs up. Push "
+                 "the wedge under the middle, its flat side on the table, until it touches, and read the thickness at the front edge: "
+                 "there is a mark every 0.5 mm, a wide one at 1, 2, 3 and 4 mm.");
+    if (columns())
+        how += (how.empty() ? wxString() : wxString("\n\n")) +
+               _L("Hold the foot, press the nose of the highest segment against a narrow block on a kitchen scale, and note the highest "
+                  "reading when it breaks. Work downwards. The order of the columns does not matter. Leave empty what was not measured.");
+    m_how->SetLabel(how);
     for (wxStaticText *text : {m_about, m_how}) {
         text->Wrap(-1); // otherwise the same width again does nothing
-        text->Wrap(FromDIP(520));
+        text->Wrap(FromDIP(620));
     }
-    m_fan_first_label->SetLabel(bond ? _L("Low fan speed") : _L("Fan speed of strip 1"));
-    m_fan_last_label->SetLabel(bond ? _L("High fan speed") : _L("Fan speed of strip 5"));
+    m_fan_first_label->SetLabel(kind == StressTest::Bond ? _L("Low fan speed") : _L("Fan speed of strip 1"));
+    m_fan_last_label->SetLabel(kind == StressTest::Bond ? _L("High fan speed") : _L("Fan speed of strip 5"));
     m_nozzle_low_label->SetLabel(_L("Nozzle, low offset"));
     m_nozzle_high_label->SetLabel(_L("Nozzle, high offset"));
     for (wxWindow *w : std::initializer_list<wxWindow *>{m_nozzle_low_label, m_nozzle_low, m_nozzle_high_label, m_nozzle_high})
-        w->Show(bond);
-    m_measure->Show(m_strip_sizer, !bond, true);
-    m_measure->Show(m_bond_sizer, bond, true);
+        w->Show(columns());
+    m_measure->Show(m_strip_sizer, strips(), true);
+    m_measure->Show(m_bond_sizer, columns(), true);
     update_labels();
     Layout();
     GetSizer()->SetSizeHints(this);
@@ -227,7 +241,7 @@ bool StressCalibrationDlg::read_range(Range &range) const
     if (!read(m_fan_first, range.fan_first) || !read(m_fan_last, range.fan_last) || range.fan_first < 0. || range.fan_last > 100. ||
         range.fan_last < range.fan_first + 20.)
         return false;
-    return test() == StressTest::Tension ||
+    return !columns() ||
            (read(m_nozzle_low, range.nozzle_low) && read(m_nozzle_high, range.nozzle_high) && range.nozzle_low >= -30. &&
             range.nozzle_high <= 30. && range.nozzle_high >= range.nozzle_low + 10.);
 }
@@ -236,11 +250,12 @@ void StressCalibrationDlg::on_start()
 {
     Range range;
     if (!read_range(range)) {
+        // xgettext:no-c-format, no-boost-format
         MessageDialog(this, _L("Please enter a range that is wide enough to measure: at least 20% for the fan and 10 \u2103 for the nozzle, the "
                                "lower value first."), wxEmptyString, wxICON_WARNING | wxOK).ShowModal();
         return;
     }
-    if (test() == StressTest::Bond) {
+    if (columns()) {
         const DynamicPrintConfig &filament = wxGetApp().preset_bundle->filaments.get_edited_preset().config;
         const int set = filament.opt_int("nozzle_temperature", 0), high = filament.opt_int("nozzle_temperature_range_high", 0);
         if (high > 0 && set + range.nozzle_high > high) {
@@ -277,22 +292,41 @@ void StressCalibrationDlg::on_evaluate()
         uncertain |= e.error > 0.4;
     };
 
-    if (valid && test() == StressTest::Tension) {
-        std::vector<double> gaps;
-        for (const TextInput *input : m_gaps)
-            gaps.push_back(value(input));
-        double room = 24.;
-        read(m_room, room);
+    std::vector<double> gaps;
+    for (const TextInput *input : m_gaps)
+        gaps.push_back(value(input));
+    std::array<std::array<double, STRESS_BOND_COLUMNS>, STRESS_BOND_SEGMENTS> grams;
+    for (int s = 0; s < STRESS_BOND_SEGMENTS; ++s)
+        for (int c = 0; c < STRESS_BOND_COLUMNS; ++c)
+            grams[s][c] = value(m_grams[s][c]);
+    double room = 24.;
+    read(m_room, room);
+
+    if (valid && test() == StressTest::Formula) {
+        StressFormulaRange printed{range.fan_first, range.fan_last, range.nozzle_low, range.nozzle_high};
+        printed.nozzle = wxGetApp().preset_bundle->filaments.get_edited_preset().config.opt_int("nozzle_temperature", 0);
+        printed.room   = room;
+        if (const StressFormulaResult r = evaluate_stress_formula(printed, gaps, grams); r.valid) {
+            // The values belong together, so that an uncertain one is drawn towards the calculation instead of being refused.
+            auto add_weighted = [&](const wxString &name, const char *key, const StressEffect &e) {
+                const double used = weighted_effect(e);
+                text += format_wxstr(_L("%1%: measured %2%%% of the calculated value (uncertainty about %3% points), used %4%%%\n"), name,
+                                     int(std::lround(e.effect * 100.)), int(std::lround(e.error * 100.)), int(std::lround(used * 100.)));
+                effects.emplace_back(key, used);
+            };
+            add_weighted(_L("Crack risk"), "stress_balance_risk_scale", r.risk);
+            add_weighted(_L("Fan on tension"), "stress_balance_tension_effect", r.tension);
+            add_weighted(_L("Fan on layer bond"), "stress_balance_fan_effect", r.fan);
+            add_weighted(_L("Nozzle on layer bond"), "stress_balance_nozzle_effect", r.nozzle);
+            text += "\n" + compare_choice(effects);
+        }
+    } else if (valid && test() == StressTest::Tension) {
         if (const StressEffect e = evaluate_stress_strips(range.fan_first, range.fan_last, room, gaps); e.valid) {
             add(_L("Fan on tension"), "stress_balance_tension_effect", e);
             text += format_wxstr(_L("Without fan, a part has about %1%%% less tension than with 30%% fan.\n"),
                                  int(std::lround(100. * (1. - std::exp(-0.784 * e.effect * std::pow(0.3, 0.7))))));
         }
     } else if (valid) {
-        std::array<std::array<double, STRESS_BOND_COLUMNS>, STRESS_BOND_SEGMENTS> grams;
-        for (int s = 0; s < STRESS_BOND_SEGMENTS; ++s)
-            for (int c = 0; c < STRESS_BOND_COLUMNS; ++c)
-                grams[s][c] = value(m_grams[s][c]);
         const StressBondResult r = evaluate_stress_bond(range.fan_first, range.fan_last, range.nozzle_low, range.nozzle_high, grams);
         if (r.fan.valid && r.nozzle.valid) {
             add(_L("Fan on layer bond"), "stress_balance_fan_effect", r.fan);
@@ -312,6 +346,36 @@ void StressCalibrationDlg::on_evaluate()
         apply(effects);
         EndModal(wxID_OK);
     }
+}
+
+wxString StressCalibrationDlg::compare_choice(const std::vector<std::pair<const char *, double>> &effects) const
+{
+    constexpr double RISK = 0.3; // calculated, a tall part that is likely to crack
+    const DynamicPrintConfig &config = wxGetApp().preset_bundle->prints.get_edited_preset().config;
+    auto choose = [&config, RISK](const std::vector<std::pair<const char *, double>> &changed) {
+        auto percent = [&](const char *key) {
+            for (const auto &[name, value] : changed)
+                if (std::string(name) == key)
+                    return value;
+            return config.option<ConfigOptionPercent>(key)->value / 100.;
+        };
+        StressLimits l;
+        l.target         = percent("stress_balance_target");
+        l.room           = config.opt_float("stress_balance_room_temperature");
+        l.min_fan        = percent("stress_balance_min_fan");
+        l.max_nozzle     = config.opt_float("stress_balance_max_nozzle");
+        l.max_bed        = config.opt_float("stress_balance_max_bed");
+        l.tension_effect = percent("stress_balance_tension_effect");
+        l.fan_effect     = percent("stress_balance_fan_effect");
+        l.nozzle_effect  = percent("stress_balance_nozzle_effect");
+        return choose_settings(RISK * percent("stress_balance_risk_scale"), 0.3, l);
+    };
+    auto line = [](const wxString &format, const StressSettings &s) {
+        return format_wxstr(format, int(std::lround(s.fan * 100.)), int(std::lround(s.nozzle)), int(std::lround(s.bed))) + "\n";
+    };
+    return format_wxstr(_L("Example, a part with a calculated crack risk of %1%%% and 30%% fan in the filament:"), int(std::lround(RISK * 100.))) + "\n" +
+           line(_L("Formula so far: fan %1%%%, nozzle +%2% \u2103, bed +%3% \u2103"), choose({})) +
+           line(_L("Calibrated formula: fan %1%%%, nozzle +%2% \u2103, bed +%3% \u2103"), choose(effects));
 }
 
 void StressCalibrationDlg::apply(const std::vector<std::pair<const char *, double>> &effects)

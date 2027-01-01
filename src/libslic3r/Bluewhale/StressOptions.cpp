@@ -66,6 +66,9 @@ void define_stress_options(const std::function<ConfigOptionDef*(const std::strin
     percent("stress_balance_corner_flow", L("Extra flow at places at risk"),
         L("Extra material for the walls at places at risk. About 4% welds the layers better; more does not help. Needs relative "
           "extrusion. 0 turns this off."), 0, 10, 0);
+    percent("stress_balance_risk_scale", L("Measured crack risk"),
+        L("How high the crack risk is on your printer with your filament, compared with the calculated one. Every calculated risk is "
+          "multiplied by this, also for the stress relieved infill. The calibration of the whole formula determines it."), 25, 400, 100);
     percent("stress_balance_nozzle_effect", L("Measured nozzle effect on bonding"),
         L("How strongly a hotter nozzle improves the bond between the layers on your printer, compared with the simulation. "
           "The stress calibration determines this value."), 0, 400, 100);
