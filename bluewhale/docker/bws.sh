@@ -8,7 +8,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CACHE="${BWS_CACHE:-$HOME/.cache/bluewhale-build}"; JOBS="${BWS_JOBS:-$(nproc)}"; IMG="${BWS_IMAGE:-bluewhale-build:24.04}"
 mkdir -p "$CACHE"/{deps,dl,app,ccache}
 ENVS=(-e HOME=/tmp -e CCACHE_DIR=/cache/ccache -e CCACHE_MAXSIZE=8G -e CCACHE_BASEDIR=/src -e CCACHE_DEPEND=1
-      -e CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime -e CMAKE_BUILD_PARALLEL_LEVEL="$JOBS")
+      -e CCACHE_SLOPPINESS="pch_defines,time_macros,include_file_mtime,include_file_ctime" -e CMAKE_BUILD_PARALLEL_LEVEL="$JOBS")
 NET=(--network host)
 if [[ -n "${HTTPS_PROXY:-}" ]]; then ENVS+=(-e HTTPS_PROXY -e https_proxy="$HTTPS_PROXY" -e NO_PROXY -e no_proxy="${NO_PROXY:-}"); fi
 if [[ -n "${SSL_CERT_FILE:-}" && -f "${SSL_CERT_FILE:-}" ]]; then

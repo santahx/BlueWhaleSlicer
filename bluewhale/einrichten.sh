@@ -7,7 +7,7 @@ DATEN="${XDG_DATA_HOME:-$HOME/.local/share}"; PROG="$HOME/.local/opt/BlueWhaleSl
 ZIEL="${XDG_CONFIG_HOME:-$HOME/.config}/BlueWhaleSlicer"; JETZT="$(date +%Y-%m-%d_%H-%M-%S)"
 ende() { echo "Abgebrochen: $*" >&2; exit 1; }
 
-APP="${1:-$(ls -t "$HIER"/BlueWhaleSlicer*.AppImage "$HOME"/Downloads/BlueWhaleSlicer*.AppImage 2>/dev/null | head -1 || true)}"
+APP="${1:-$(find "$HIER" "$HOME/Downloads" -maxdepth 1 -name 'BlueWhaleSlicer*.AppImage' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2- || true)}"
 [ -f "$APP" ] || ende "BlueWhaleSlicer*.AppImage nicht gefunden. Bitte neben dieses Skript legen."
 APP="$(readlink -f "$APP")"
 GLIBC="$(getconf GNU_LIBC_VERSION | awk '{print $2}')"
