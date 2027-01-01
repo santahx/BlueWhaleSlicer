@@ -5,7 +5,8 @@
 namespace Slic3r { namespace Bluewhale {
 
 // Geometry of resources/calib/stress_balance/stress_short.stl (bluewhale/modell/stress_short.py): three strips side by side in
-// Y, each with a pair of tongues at its end and a fan speed of its own, and behind them the measuring wedge.
+// Y, each with a pair of tongues at its end, and behind them the measuring wedge. The stress formula acts on the first strip not
+// at all, on the second with half and on the third with full strength. In a part this small only its fan speed can differ.
 constexpr int    STRESS_STRIPS      = 3;
 constexpr double STRESS_STRIP_PITCH = 12.;  // mm, in Y
 constexpr double STRESS_STRIP_FIRST = 4.5;  // mm from the front edge of the part to the middle of the first strip
@@ -26,10 +27,10 @@ struct StressEffect
     double error  = 0.; // standard error of effect
 };
 
-// What was printed and read. Fan in percent, temperatures in deg C, lengths in mm; 0 = not measured.
+// What was printed and read. Fan in percent, without the formula and with its full strength, temperatures in deg C, lengths in mm; 0 = not measured.
 struct StressReadings
 {
-    double fan_first = 0., fan_last = 60.;
+    double fan_first = 100., fan_last = 0.;
     double nozzle = 235., room = 24.;
     std::array<double, STRESS_STRIPS> lift{};  // of the free end of the strip
     std::array<double, STRESS_STRIPS> split{}; // thickness of the wedge when a tongue cracked
@@ -38,8 +39,8 @@ struct StressReadings
 struct StressResult
 {
     bool         valid = false;
-    StressEffect tension; // effect of the fan on the tension
-    StressEffect risk;    // crack risk at 30 % fan
+    StressEffect tension; // how strongly the formula lowers the tension
+    StressEffect risk;    // crack risk the formula starts from
 };
 // Needs the lift of all strips and at least one split.
 StressResult evaluate_stress(const StressReadings &readings);

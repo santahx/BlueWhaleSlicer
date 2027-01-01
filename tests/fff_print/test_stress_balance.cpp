@@ -308,32 +308,39 @@ TEST_CASE("The stress calibration prints each strip with its own fan speed", "[S
 
 TEST_CASE("The readings of the stress calibration give risk and fan effect", "[StressBalance]")
 {
-    // Calculated values for 0, 30 and 60 % fan (bluewhale/modell/stress_reference.py)
+    // Calculated values for 100, 50 and 0 % fan, that is without the formula, with half and with full strength
+    // (bluewhale/modell/stress_reference.py)
     StressReadings readings;
-    readings.lift  = {0.70, 1.66, 2.19};
-    readings.split = {2.04, 1.96, 1.91};
+    readings.lift  = {2.65, 2.03, 0.70};
+    readings.split = {1.874, 1.925, 2.039};
     StressResult result = evaluate_stress(readings);
     REQUIRE(result.valid);
     CHECK_THAT(result.risk.effect, WithinAbs(1., 0.03));
-    CHECK_THAT(result.tension.effect, WithinAbs(1., 0.03));
+    CHECK_THAT(result.tension.effect, WithinAbs(1., 0.01));
     CHECK(result.risk.error < 0.15);
     CHECK(result.tension.error < 0.15);
 
     // A colder room bends the strips more, which is not the fault of the filament.
     readings.room = 18.;
-    readings.lift = {0.86, 1.99, 2.58};
-    CHECK_THAT(evaluate_stress(readings).risk.effect, WithinAbs(1., 0.04));
+    readings.lift = {3.07, 2.41, 0.86};
+    CHECK_THAT(evaluate_stress(readings).risk.effect, WithinAbs(1., 0.05));
+
+    // The same with the range of another filament
+    readings.room      = 24.;
+    readings.fan_first = 60.;
+    readings.lift      = {2.19, 1.66, 0.70};
+    CHECK_THAT(evaluate_stress(readings).tension.effect, WithinAbs(1., 0.01));
+    readings.fan_first = 100.;
 
     // Twice the bend, half the spread, and only one tongue read
-    readings.room  = 24.;
-    readings.lift  = {1.40, 3.32, 4.38};
-    readings.split = {0., 1.58, 0.};
+    readings.lift  = {5.30, 4.06, 1.40};
+    readings.split = {0., 1.56, 0.};
     result         = evaluate_stress(readings);
     REQUIRE(result.valid);
     CHECK_THAT(result.risk.effect, WithinAbs(4., 0.1));
-    CHECK_THAT(result.tension.effect, WithinAbs(1., 0.03));
+    CHECK_THAT(result.tension.effect, WithinAbs(1., 0.01));
 
-    // No influence of the fan
+    // The formula changes nothing
     readings.lift = {1.5, 1.5, 1.5};
     CHECK_THAT(evaluate_stress(readings).tension.effect, WithinAbs(0., 1e-9));
     // Missing values

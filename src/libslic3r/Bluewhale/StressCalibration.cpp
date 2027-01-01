@@ -1,7 +1,9 @@
 #include "StressCalibration.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
 
 namespace Slic3r { namespace Bluewhale {
 
@@ -9,9 +11,9 @@ namespace {
 
 // Calculated behaviour of the test part, see bluewhale/modell/stress_reference.py. It cools differently from a large part,
 // so the readings are compared with these values and not with the stress formula.
-constexpr double LIFT          = 1.63;   // mm at 30 % fan, room 24 deg C
-constexpr double LIFT_ROOM     = -0.050; // mm per deg C of room temperature
-constexpr double LIFT_SLOPE    = 1.31;   // per fan^0.7, relative to the lift at 30 % fan
+// Lift in mm for 0, 10, ... 100 % fan, room 24 deg C, and ln(lift) per deg C of room temperature
+constexpr std::array<double, 11> LIFT{0.70, 1.13, 1.43, 1.66, 1.86, 2.03, 2.19, 2.32, 2.44, 2.55, 2.65};
+constexpr double LIFT_ROOM     = -0.029;
 constexpr double GAP           = 1.2;    // mm between the tongues
 constexpr double SPREAD        = 0.76;   // mm the wedge opens the gap at 30 % fan, nozzle 235 deg C
 constexpr double SPREAD_FAN    = -0.23;  // ln(spread) per fan^0.7
@@ -23,6 +25,13 @@ constexpr double MAX_EFFECT    = 4.;
 constexpr double ASSUMED_ERROR = 0.5;    // of the calculated effects
 
 double fan_term(double percent) { return std::pow(std::clamp(percent / 100., 0., 1.), 0.7); }
+
+double calculated_lift(double percent, double room)
+{
+    const double step = std::clamp(percent / 10., 0., double(LIFT.size() - 1));
+    const size_t i    = std::min(size_t(step), LIFT.size() - 2);
+    return (LIFT[i] + (step - double(i)) * (LIFT[i + 1] - LIFT[i])) * std::exp(LIFT_ROOM * (std::clamp(room, 10., 40.) - 24.));
+}
 
 } // namespace
 
@@ -37,29 +46,35 @@ StressResult evaluate_stress(const StressReadings &r)
 {
     StressResult out;
 
-    // Line through the lifts over the fan term
-    double mean_x = 0., mean_lift = 0.;
-    std::array<double, STRESS_STRIPS> x;
+    // Lines through the measured and the calculated lifts over the fan term
+    double mean_x = 0., mean_lift = 0., mean_calculated = 0.;
+    std::array<double, STRESS_STRIPS> x, calculated;
     for (int i = 0; i < STRESS_STRIPS; ++i) {
         if (r.lift[i] <= 0.)
             return out;
-        x[i] = fan_term(stress_strip_fan(i, r.fan_first, r.fan_last)) - fan_term(30.);
+        const double fan = stress_strip_fan(i, r.fan_first, r.fan_last);
+        x[i]             = fan_term(fan) - fan_term(30.);
+        calculated[i]    = calculated_lift(fan, r.room);
+        mean_calculated += calculated[i] / STRESS_STRIPS;
         mean_x += x[i] / STRESS_STRIPS;
         mean_lift += r.lift[i] / STRESS_STRIPS;
     }
-    double sxx = 0., sxy = 0.;
+    double sxx = 0., sxy = 0., sxc = 0.;
     for (int i = 0; i < STRESS_STRIPS; ++i) {
         sxx += (x[i] - mean_x) * (x[i] - mean_x);
         sxy += (x[i] - mean_x) * r.lift[i];
+        sxc += (x[i] - mean_x) * calculated[i];
     }
     if (sxx < 1e-6)
         return out;
     const double slope = sxy / sxx, lift = mean_lift - slope * mean_x; // lift at 30 % fan
+    const double calculated_slope = sxc / sxx, calculated_level = mean_calculated - calculated_slope * mean_x;
     if (lift <= 0.)
         return out;
+    // The calculated lifts do not lie on a line either; that is no scatter.
     double rest = 0.;
     for (int i = 0; i < STRESS_STRIPS; ++i)
-        rest += std::pow(r.lift[i] - lift - slope * x[i], 2);
+        rest += std::pow(r.lift[i] - lift - slope * x[i] - (calculated[i] - calculated_level - calculated_slope * x[i]) * lift / calculated_level, 2);
     const double scatter    = std::max(LIFT_ERROR, std::sqrt(rest / (STRESS_STRIPS - 2)));
     const double lift_error = scatter * std::sqrt(1. / STRESS_STRIPS + mean_x * mean_x / sxx);
 
@@ -80,10 +95,10 @@ StressResult evaluate_stress(const StressReadings &r)
         spread_rest += std::pow(spread[i] - mean_spread, 2);
     const double spread_error = std::max(SPREAD_ERROR, count > 1 ? std::sqrt(spread_rest / (count - 1)) : 0.) / std::sqrt(double(count));
 
-    out.tension.effect = std::clamp(slope / lift / LIFT_SLOPE, 0., MAX_EFFECT);
-    out.tension.error  = scatter / std::sqrt(sxx) / lift / LIFT_SLOPE;
+    out.tension.effect = std::clamp(slope / lift * calculated_level / calculated_slope, 0., MAX_EFFECT);
+    out.tension.error  = scatter / std::sqrt(sxx) / lift * calculated_level / calculated_slope;
     // Risk = tension / bond
-    const double risk  = lift / (LIFT + LIFT_ROOM * (std::clamp(r.room, 10., 40.) - 24.)) / std::exp(mean_spread);
+    const double risk  = lift / calculated_level / std::exp(mean_spread);
     out.risk.effect    = std::clamp(risk, 0., MAX_EFFECT);
     out.risk.error     = risk * std::hypot(lift_error / lift, spread_error);
     out.valid = out.tension.valid = out.risk.valid = std::isfinite(out.tension.error) && std::isfinite(out.risk.error);
