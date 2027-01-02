@@ -409,6 +409,7 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
         "stress_balance_room_temperature", "stress_balance_min_fan", "stress_balance_max_nozzle",
         "stress_balance_max_bed", "stress_balance_aux_fan_off", "stress_balance_slowdown",
         "stress_balance_corner_flow", "stress_balance_nozzle_effect", "stress_balance_tension_effect", "stress_balance_fan_effect",
+        "stress_check", "stress_check_limit", "stress_balance_number_1", "stress_balance_number_2", "stress_balance_number_3", "stress_balance_later_1", "stress_balance_later_2", "stress_balance_later_3",
         "exclude_object_tolerance",
         "support_material_interface_fan_speed",
         "internal_bridge_fan_speed", // ORCA: Add support for separate internal bridge fan speed control

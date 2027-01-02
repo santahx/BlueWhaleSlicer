@@ -75,6 +75,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/Bluewhale/StressCalibrationDlg.hpp
     GUI/Bluewhale/StressPreview.cpp
     GUI/Bluewhale/StressPreview.hpp
+    GUI/Bluewhale/StressWarning.cpp
+    GUI/Bluewhale/StressWarning.hpp
     GUI/calib_dlg.cpp
     GUI/calib_dlg.hpp
     GUI/Calibration.cpp

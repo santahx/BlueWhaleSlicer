@@ -936,6 +936,10 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     toggle_line("stress_infill", have_infill, -1, _L("This setting is hidden because sparse infill density is zero."));
     for (auto el : { "stress_infill_threshold", "stress_infill_gap", "stress_infill_contact" })
         toggle_line(el, relieve, -1, _L("Turn on stress relieved infill to show this setting."));
+    toggle_line("stress_check_limit", config->opt_bool("stress_check"), -1, _L("Turn on the warning of cracks and loose parts to show this setting."));
+    for (auto el : { "stress_balance_number_1", "stress_balance_number_2", "stress_balance_number_3",
+                     "stress_balance_later_1", "stress_balance_later_2", "stress_balance_later_3" })
+        toggle_line(el, config->opt_bool("stress_balance") || config->opt_bool("stress_check"), -1, _L("Turn on stress balancing to show this setting."));
     for (auto el : { "stress_balance_strength", "stress_balance_target", "stress_balance_room_temperature", "stress_balance_min_fan",
                      "stress_balance_max_nozzle", "stress_balance_max_bed", "stress_balance_aux_fan_off", "stress_balance_slowdown",
                      "stress_balance_corner_flow", "stress_balance_risk_scale", "stress_balance_nozzle_effect", "stress_balance_tension_effect", "stress_balance_fan_effect" })

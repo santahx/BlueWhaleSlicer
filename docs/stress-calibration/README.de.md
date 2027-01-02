@@ -5,24 +5,24 @@
 Hohe Teile reißen gern zwischen zwei Schichten, weil der Kunststoff schrumpft und zieht. Der Spannungsausgleich im
 BlueWhaleSlicer wirkt dagegen. Diese Kalibrierung zeigt, ob er auf **deinem** Drucker mit **deinem** Filament wirkt.
 
-Du druckst drei Streifen und liest drei Zahlen ab. Das geht mit jedem Material, siehe
+Du druckst drei Streifen und misst sie zweimal mit einem Keil, der gleich mitgedruckt wird. Das geht mit jedem Material, siehe
 [Andere Kunststoffe](#andere-kunststoffe).
 
 | | |
 | --- | --- |
-| Zeit | rund 1 Stunde Druck, danach abkühlen lassen und etwa 1 Stunde warten |
-| Filament | rund 11 g, jedes Material |
+| Zeit | rund 1 Stunde Druck, danach abkühlen lassen, messen und nach 1 Stunde noch einmal messen |
+| Filament | rund 10 g, jedes Material |
 | Druckbett | bei den meisten Druckern mindestens 170 x 200 mm, das Fenster prüft es |
-| Werkzeug | der Messkeil. Du druckst ihn nur einmal, rund 2 g. Halte etwas Klebeband bereit, falls sich ein Griff löst. |
+| Werkzeug | der Messkeil, er wird mitgedruckt. Halte etwas Klebeband bereit, falls sich ein Griff löst. |
 
 ## 1. Streifen drucken
 
-![Drei einzelne Streifen, jeder mit einem Griff](bild_1.png)
+![Drei einzelne Streifen, jeder mit einem Griff, beim ersten liegt der Messkeil](bild_1.png)
 
 Wähle dein Filament und deinen Prozess und öffne im Menü Kalibrierung die **Spannungskalibrierung**.
 
-1. Hast du noch keinen Messkeil? Klicke auf **Messkeil anlegen**, slice und drucke ihn.
-2. Klicke auf **Streifen anlegen**, slice und drucke. Die Platte muss leer und sauber sein.
+Klicke auf **Streifen anlegen**, slice und drucke. Die Platte muss leer und sauber sein. Der Messkeil liegt neben Streifen 1. Ist er
+später mal weg, druckst du ihn mit **Nur den Messkeil anlegen** einzeln nach.
 
 Die Streifen werden nacheinander gedruckt. Vor dem zweiten und dritten wartet der Kopf kurz neben den Teilen, zieht zwei Linien und
 macht so die Düse sauber. Auf dem Drucker stehen die Streifen weiter auseinander als im Bild, damit der Kopf vorbeipasst.
@@ -38,11 +38,11 @@ anderer Wert, fragt das Fenster nach. Die Nummern stehen auf den Griffen:
 
 ![Die Platte ist gebogen, die Füße lösen sich, die Griffe bleiben](bild_2.png)
 
-**Lass alles auf dem Druckbett ganz abkühlen.** Nimm vorher nichts ab und biege nichts. Ist die Spannung hoch genug, lösen sich
-Streifen dabei schon von selbst. Bei ihnen musst du nichts mehr biegen.
+**Lass alles auf dem Druckbett ganz abkühlen.** Nimm vorher nichts ab und biege nichts. Löst sich ein Streifen dabei
+schon von selbst, lass ihn einfach liegen und miss ihn noch nicht.
 
-Nimm erst danach die Platte vom Drucker und biege sie, bis auch die übrigen Streifen bis zum Griff frei sind. Nur so zeigt sich
-die ganze Spannung, und die Unterschiede lassen sich messen. **Die Griffe bleiben auf der Platte kleben.** Zieh nicht an den
+Nimm erst danach die Platte vom Drucker und biege sie, bis alle drei Streifen bis zum Griff frei sind. Der Messkeil
+löst sich dabei auch. Nur wenn alle Füße frei sind, zeigt sich die ganze Spannung. **Die Griffe bleiben auf der Platte kleben.** Zieh nicht an den
 Streifen.
 
 ## 3. Füße prüfen
@@ -52,33 +52,36 @@ Streifen.
 Unter allen drei Streifen müssen alle Füße ab sein. Ein Fuß, der noch klebt, hält den Streifen unten, und die Zahl stimmt nicht.
 Biege die Platte dort noch ein wenig oder schieb einen dünnen Spachtel vorsichtig unter den Fuß.
 
-Hat sich ein Griff auch gelöst? Dann kleb ihn mit Klebeband fest auf. Nur den Griff, nicht den Streifen.
+Hat sich ein Griff auch gelöst? Dann kleb ihn mit Klebeband fest auf. Nur den Griff, nicht den Streifen. Leg die Platte danach flach hin.
 
-## 4. Eine Stunde warten
+## 4. Keil unter den letzten Fuß schieben
 
-![Die Platte liegt flach, eine Uhr zeigt eine Stunde](bild_4.png)
+![Der Messkeil wird mit der flachen Seite voran unter den letzten Fuß geschoben](bild_4.png)
 
-Leg die Platte flach hin und lass sie etwa eine Stunde in Ruhe. Die Streifen steigen anfangs noch weiter. Misst du zu früh,
-sind die Zahlen zu klein.
+Miss gleich, sobald bei allen drei Streifen alle Füße frei sind. Fang mit Streifen 1 an. Schieb den Keil mit der flachen Seite
+voran unter den letzten Fuß, bis er anstößt. Heb den Streifen dabei nicht an.
 
-## 5. Keil unter den letzten Fuß schieben
+## 5. Zahl ablesen
 
-![Der Messkeil wird mit der flachen Seite voran unter den letzten Fuß geschoben](bild_5.png)
+![Die erste Zahl, die vor dem Fuß zu sehen ist, ist eingekreist](bild_5.png)
 
-Fang mit Streifen 1 an. Schieb den Keil mit der flachen Seite voran unter den letzten Fuß, bis er anstößt. Heb den Streifen
-dabei nicht an.
+Lies die **erste Zahl ab, die du vor dem Fuß siehst**. Im Bild ist es die 11. Die Stufe, auf der der Fuß steht, ist verdeckt,
+das rechnet der Slicer mit ein. Passt der ganze Keil darunter, trag 19 ein. Dasselbe machst du bei Streifen 2 und 3.
 
-## 6. Zahl ablesen
+## 6. Nach einer Stunde noch einmal messen
 
-![Die erste Zahl, die vor dem Fuß zu sehen ist, ist eingekreist](bild_6.png)
+![Die Platte liegt flach, eine Uhr zeigt eine Stunde, der Keil liegt bereit](bild_6.png)
 
-Lies die **erste Zahl ab, die du vor dem Fuß siehst**. Im Bild ist es die 6. Die Stufe, auf der der Fuß steht, ist verdeckt,
-das rechnet der Slicer mit ein. Passt der ganze Keil darunter, trag 15 ein. Dasselbe machst du bei Streifen 2 und 3.
+Lass die Platte flach liegen und miss alle drei Streifen nach etwa einer Stunde noch einmal, gern auch erst am nächsten Morgen.
 
-## 7. Drei Zahlen eintragen
+- Die **erste Messung** zeigt die Spannung aus dem Druck.
+- Die **zweite Messung** zeigt, wie weit sich das fertige Teil beim weiteren Abkühlen noch verzieht. Das ist wichtig für
+  technische Teile, die genau passen müssen.
 
-Öffne die **Spannungskalibrierung** noch einmal, trag die drei Zahlen und die Raumtemperatur ein und klicke auf **Auswerten
-und übernehmen**. Vergleiche Streifen 1 mit Streifen 3:
+## 7. Zahlen eintragen
+
+Öffne die **Spannungskalibrierung** noch einmal, trag beide Reihen und die Raumtemperatur ein und klicke auf **Auswerten und
+übernehmen**. Eine Reihe allein reicht auch, die andere bleibt dann leer. Vergleiche in jeder Reihe Streifen 1 mit Streifen 3:
 
 | Streifen 1 minus Streifen 3 | Bedeutung |
 | --- | --- |
@@ -86,9 +89,19 @@ und übernehmen**. Vergleiche Streifen 1 mit Streifen 3:
 | 2 | Unklar. Noch einmal messen. |
 | 1, 0 oder weniger | Keine Wirkung zu sehen. |
 
-Das Fenster zeigt auch, wie stark die Wirkung ist und was sich bei einem Beispielteil ändert. Sagst du Ja, rechnet der
-Spannungsausgleich ab dann mit deinem Wert und wählt Lüfter, Düse und Bett passend dazu.
+Wirkt die Formel in den beiden Messungen verschieden stark, zählt die schwächere Wirkung. So hält das Teil beim Drucken und beim
+Abkühlen. Das Fenster zeigt außerdem, um wie viel Millimeter sich jeder Streifen in der Zwischenzeit noch verzogen hat und was
+sich bei einem Beispielteil ändert. Sagst du Ja, rechnet der Spannungsausgleich ab dann mit deinem Wert.
 Der Wert gehört zu diesem Material. Speichere deshalb für jedes Material einen eigenen Prozess.
+
+Du kannst die Zahlen auch direkt im Prozess eintragen: Reiter **Struktur**, Haken bei **Spannungsausgleich**. Darunter erscheinen
+sechs Felder: drei für die erste und drei für die zweite Messung. Sobald eine Messung vollständig ist, wird die Wirkung der Formel angepasst.
+
+## Vor dem Drucken gewarnt werden
+
+Setz im Reiter **Struktur** den Haken bei **Vor Rissen und gelösten Teilen warnen**. Dann prüft der Slicer jedes Teil nach dem Slicen.
+Ist eines gefährdet, nennt er vor dem Drucken oder Speichern die Stelle und empfiehlt, zu kalibrieren und den Spannungsausgleich
+einzuschalten. Du entscheidest: Mit **Trotzdem fortfahren** druckst du wie bisher.
 
 ## Wenn etwas nicht passt
 
@@ -101,8 +114,8 @@ Der Wert gehört zu diesem Material. Speichere deshalb für jedes Material einen
 
 ## Andere Kunststoffe
 
-Der Keil hat 14 Stufen und reicht damit auch für Kunststoffe, die sich viel stärker biegen, zum Beispiel Polypropylen. PETG und
-PLA brauchen meist höchstens die Hälfte. Das Fenster erkennt am Typ des Filaments, um welchen Kunststoff es geht, und rechnet
+Die Stufen des Keils sind 0,28 mm hoch, ab der 13. doppelt so hoch. So reicht er auch für Kunststoffe, die sich viel stärker
+biegen, zum Beispiel Polypropylen. PETG und PLA brauchen die hohen Stufen meist nicht. Das Fenster erkennt am Typ des Filaments, um welchen Kunststoff es geht, und rechnet
 mit dessen Werten. Wähle deshalb vor dem Auswerten dasselbe Filament wie beim Druck.
 
 Kunststoffe mit Fasern biegen sich wenig, manche Kunststoffe biegen sich über den Keil hinaus. Dann sagt das Fenster, dass die

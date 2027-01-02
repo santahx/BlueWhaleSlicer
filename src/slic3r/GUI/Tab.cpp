@@ -28,6 +28,7 @@
 #include <set>
 #include <initializer_list>
 #include "slic3r/GUI/GUI.hpp"
+#include "slic3r/GUI/Bluewhale/StressCalibrationDlg.hpp"
 #include "slic3r/GUI/I18N.hpp"
 #include "libslic3r/Preset.hpp"
 #include <boost/log/trivial.hpp>
@@ -2120,6 +2121,10 @@ void Tab::on_value_change(const std::string& opt_key, const boost::any& value)
         return;
     }
 
+    // BlueWhale: the numbers read on the measuring stair set the measured effect of the formula
+    if (m_type == Preset::TYPE_PRINT && (boost::starts_with(opt_key, "stress_balance_number_") || boost::starts_with(opt_key, "stress_balance_later_")))
+        load_config(with_stress_numbers(*m_config));
+
     // The bed-area point option cannot store collision-volume syntax. Offer to
     // copy it to the volume setting while retaining the area's previous value.
     if (opt_key == "bed_exclude_area" && m_type == Preset::TYPE_PRINTER) {
@@ -3249,6 +3254,11 @@ void TabPrint::build()
 
         optgroup = page->new_optgroup(L("Stress balancing"), L"param_infill");
         optgroup->append_single_option_line("stress_balance");
+        optgroup->append_single_option_line("stress_check");
+        optgroup->append_single_option_line("stress_check_limit");
+        for (const char *key : {"stress_balance_number_1", "stress_balance_number_2", "stress_balance_number_3",
+                                "stress_balance_later_1", "stress_balance_later_2", "stress_balance_later_3"})
+            optgroup->append_single_option_line(key);
         optgroup->append_single_option_line("stress_balance_strength");
         optgroup->append_single_option_line("stress_balance_target");
         optgroup->append_single_option_line("stress_balance_room_temperature");

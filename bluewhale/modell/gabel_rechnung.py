@@ -53,7 +53,7 @@ if __name__=='__main__':
     def hoch(f,bein=.5,**k):
         luefter,anteil=f if isinstance(f,tuple) else (f,0.); S.BETT=80.+BETT*anteil
         return l(sigma(luefter,**{**dict(H=4.,tl=TL,aus=AUS,z0=7.12,dick=G.DICK*1e-3,Td=235.+DUESE*anteil),**k}),bein)
-    F=FORMEL; stufe=lambda h:np.clip(np.floor((h-G.ERSTE)/G.STUFE+1e-9),0,G.STUFEN)
+    F=FORMEL; stufe=G.stufe
     print('Anheben am letzten Fuss in mm: ohne / halbe / volle Formel, dann Unterschied ohne-volle')
     def zeig(n,v): v=np.array(v);rs[n]=v;print(f'  {n:42s}',np.round(v,2),' %.2f mm = %.1f Stufen'%(v[0]-v[2],(v[0]-v[2])/G.STUFE))
     zeig('Normalfall',[hoch(f) for f in F])
@@ -71,5 +71,5 @@ if __name__=='__main__':
     print('Zufallsversuche: gemeinsamer Fehler 0,45 mm, je Leiste 0,15 mm, jeder fuenfte Wert um eine Stufe verlesen')
     for name,v in(('Normalfall',n),('schwacher Luefter',rs['Luefterwirkung 40 statt 75']),('traeger Luefter',rs['Luefter folgt erst nach 1 s (im Mittel 90/40/10 %)'])):
         for e in(0.,.5,1.):
-            m=versuch(v,e);d=m[:,0]-m[:,2];g=d*G.STUFE/(n[0]-n[2])
+            m=versuch(v,e);k=np.where(m<G.STUFEN,(np.where(m>0,G.hoehe(m),0)+G.hoehe(m+1))/2,G.hoehe(m));d=(k[:,0]-k[:,2])/G.STUFE;g=d*G.STUFE/(n[0]-n[2])
             print(f'  {name:18s} Formel wirkt {e*100:3.0f} %: Unterschied {d.mean():4.1f} +- {d.std():.1f} Stufen | >=3: {100*(d>=3).mean():5.1f} %  <=1: {100*(d<=1).mean():5.1f} % | gemessene Wirkung {100*g.mean():4.0f} +- {100*g.std():.0f} %')

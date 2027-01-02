@@ -3,6 +3,9 @@
 # Druckerdienste (Moonraker) und Orca selbst daran erkennen, wie sie Zeit und Verbrauch lesen.
 # SLIC3R_APP_KEY bestimmt den Einstellungsordner: so beruehrt BlueWhaleSlicer ein installiertes Orca nicht.
 set(SLIC3R_APP_KEY "BlueWhaleSlicer")
+# Eigene Versionsnummer: zu sehen im Programm, und damit vergleicht die Suche nach Updates die Releases (Tag v1.0).
+# SoftFever_VERSION bleibt die Nummer von Orca, weil Projektdateien und Profile sie brauchen.
+set(BLUEWHALE_VERSION "1.0")
 find_program(BLUEWHALE_PYTHON NAMES python3 python)
 if (BLUEWHALE_PYTHON)
     set(_bw_src "${CMAKE_CURRENT_SOURCE_DIR}/resources")

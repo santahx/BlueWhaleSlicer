@@ -76,9 +76,29 @@ StressMaterial edited_material()
     return stress_material(type && !type->empty() ? type->get_at(0) : std::string());
 }
 
+const std::array<std::array<const char *, STRESS_STRIPS>, STRESS_ROUNDS> NUMBER_KEYS{
+    {{"stress_balance_number_1", "stress_balance_number_2", "stress_balance_number_3"},
+     {"stress_balance_later_1", "stress_balance_later_2", "stress_balance_later_3"}}};
+
 void write(TextInput *input, double value) { input->GetTextCtrl()->SetValue(wxString::FromDouble(value)); }
 
 } // namespace
+
+DynamicPrintConfig with_stress_numbers(const DynamicPrintConfig &process)
+{
+    DynamicPrintConfig out = process;
+    StressNumbers      numbers{};
+    bool               entered = false;
+    for (int round = 0; round < STRESS_ROUNDS; ++round)
+        for (int i = 0; i < STRESS_STRIPS; ++i) {
+            numbers[round][i] = process.opt_int(NUMBER_KEYS[round][i]);
+            entered |= numbers[round][i] > 0;
+        }
+    // Without any number the calculated value counts again.
+    if (const StressRounds result = evaluate_stress_rounds(numbers, process.opt_float("stress_balance_room_temperature"), edited_material()); result.valid() || !entered)
+        out.set_key_value("stress_balance_tension_effect", new ConfigOptionPercent(std::round(100. * result.effect)));
+    return out;
+}
 
 StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     : DPIDialog(parent, wxID_ANY, _L("Stress calibration"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE), m_plater(plater)
@@ -101,9 +121,9 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     auto *print = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("1. Print the test strips")), wxVERTICAL);
     print->Add(help(_L("The tension in the plastic bends each of the three strips upwards. Strip 1 is printed without the formula of stress balancing, "
                        "strip 2 with half and strip 3 with its full strength. If the formula works, strip 3 bends the least. The strips are printed one after the "
-                       "other. Use the filament and the process you want to calibrate. You need the measuring stair only once; it can be used again for every material.")), 0, wxALL, small);
+                       "other. Use the filament and the process you want to calibrate. The measuring stair is printed together with strip 1. You can also print it alone if you lost it.")), 0, wxALL, small);
     auto *buttons = new wxBoxSizer(wxHORIZONTAL);
-    auto *stair   = new Button(this, _L("Create measuring stair"));
+    auto *stair   = new Button(this, _L("Create only the measuring stair"));
     stair->SetStyle(ButtonStyle::Regular, ButtonType::Choice);
     buttons->Add(stair, 0, wxRIGHT, gap);
     auto *start = new Button(this, _L("Create test strips"));
@@ -115,10 +135,10 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     // 2. Measure
     auto *measure = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("2. Measure with the stair")), wxVERTICAL);
     const std::array<wxString, 4> steps{
-        _L("Let everything cool down completely on the print bed. Only then bend the plate until all strips are free up to the grip. Strips that came loose by themselves need no bending."),
-        _L("Lay the plate down flat and wait about an hour, because the strips go on rising at first. If a grip came loose too, tape it down."),
-        _L("Push the stair, its low end first, under the last foot of strip 1 until it stops."),
-        _L("Read the first number that you can see in front of the foot. If the whole stair fits under it, enter 15. Do the same with strips 2 and 3.")};
+        _L("Let everything cool down completely on the print bed. Only then bend the plate until all feet of all three strips are free, even if one came loose earlier."),
+        _L("Lay the plate down flat. Push the stair, its low end first, under the last foot of strip 1 until it stops. If a grip came loose too, tape it down."),
+        _L("Read the first number that you can see in front of the foot. If the whole stair fits under it, enter 19. Do the same with strips 2 and 3."),
+        _L("Measure all three strips again after an hour or the next morning. This shows how much a finished part still warps while it cools.")};
     auto *pictures = new wxFlexGridSizer(int(steps.size()), small, gap);
     for (size_t i = 0; i < steps.size(); ++i) {
         // Drawn by bluewhale/modell/anleitung.py
@@ -133,11 +153,16 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
         pictures->Add(text);
     }
     measure->Add(pictures, 0, wxALL, small);
-    auto *values = new wxFlexGridSizer(2, small, gap);
+    auto *values = new wxFlexGridSizer(1 + STRESS_STRIPS, small, gap);
+    values->AddSpacer(0);
     const std::array<wxString, STRESS_STRIPS> names{_L("Strip 1 (without formula)"), _L("Strip 2 (half strength)"), _L("Strip 3 (full strength)")};
-    for (int i = 0; i < STRESS_STRIPS; ++i) {
-        values->Add(label(names[i]), 0, wxALIGN_CENTER_VERTICAL);
-        values->Add(m_step[i] = input(_L_CONTEXT("Number", "Stress calibration")));
+    for (const wxString &name : names)
+        values->Add(label(name));
+    const std::array<wxString, STRESS_ROUNDS> rounds{_L("Right after detaching"), _L("One hour later")};
+    for (int round = 0; round < STRESS_ROUNDS; ++round) {
+        values->Add(label(rounds[round]), 0, wxALIGN_CENTER_VERTICAL);
+        for (TextInput *&number : m_number[round])
+            values->Add(number = input(_L_CONTEXT("Number", "Stress calibration")));
     }
     values->Add(label(_L("Room temperature")), 0, wxALIGN_CENTER_VERTICAL);
     values->Add(m_room = input(wxString::FromUTF8("\u2103")));
@@ -147,7 +172,12 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     measure->Add(evaluate, 0, wxALL | wxALIGN_RIGHT, small);
     top->Add(measure, 0, wxALL | wxEXPAND, gap);
 
-    write(m_room, wxGetApp().preset_bundle->prints.get_edited_preset().config.opt_float("stress_balance_room_temperature"));
+    const DynamicPrintConfig &process = wxGetApp().preset_bundle->prints.get_edited_preset().config;
+    write(m_room, process.opt_float("stress_balance_room_temperature"));
+    for (int round = 0; round < STRESS_ROUNDS; ++round)
+        for (int i = 0; i < STRESS_STRIPS; ++i)
+            if (const int number = process.opt_int(NUMBER_KEYS[round][i]); number > 0)
+                write(m_number[round][i], number);
     stair->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
         m_plater->calib_stress({}, true);
         EndModal(wxID_OK);
@@ -193,27 +223,49 @@ void StressCalibrationDlg::on_start()
 
 void StressCalibrationDlg::on_evaluate()
 {
-    StressReadings readings;
-    for (int i = 0; i < STRESS_STRIPS; ++i)
-        if (double step = 0.; read(m_step[i], step) && step == std::floor(step) && step >= 1. && step <= STRESS_STEPS + 1)
-            readings.step[i] = int(step) - 1; // the foot hides the highest step that fits under it
-    read(m_room, readings.room);
-    const StressResult result = evaluate_stress(readings, edited_material());
-    if (!result.valid) {
-        MessageDialog(this, format_wxstr(_L("Enter the number you read for each of the three strips, a whole number from 1 to %1%."), STRESS_STEPS + 1),
+    StressNumbers numbers{};
+    bool          complete = true;
+    for (int round = 0; round < STRESS_ROUNDS; ++round) {
+        int filled = 0;
+        for (int i = 0; i < STRESS_STRIPS; ++i) {
+            if (m_number[round][i]->GetTextCtrl()->GetValue().Trim().empty())
+                continue;
+            ++filled;
+            if (double number = 0.; read(m_number[round][i], number) && number == std::floor(number) && number >= 1. && number <= STRESS_LAST_NUMBER)
+                numbers[round][i] = int(number);
+            else
+                complete = false;
+        }
+        complete &= filled == 0 || filled == STRESS_STRIPS;
+    }
+    double room = StressReadings().room;
+    read(m_room, room);
+    const StressRounds rounds = evaluate_stress_rounds(numbers, room, edited_material());
+    if (!complete || !rounds.valid()) {
+        MessageDialog(this, format_wxstr(_L("Enter the number you read for all three strips of a row, whole numbers from 1 to %1%. Leave a row empty if you have not measured it yet."), STRESS_LAST_NUMBER),
                       wxEmptyString, wxICON_WARNING | wxOK).ShowModal();
         return;
     }
+    const StressResult &result = rounds.round[rounds.used];
     wxString text = result.verdict == StressVerdict::Works    ? _L("The formula works: strip 3 bends clearly less than strip 1.") :
                     result.verdict == StressVerdict::NoEffect ? _L("No effect of the formula can be seen: strips 1 and 3 bend about the same.") :
-                                                                _L("Unclear: strips 1 and 3 differ by two steps only. Better measure again before you use the result.");
+                                                                _L("Unclear: strips 1 and 3 differ only a little. Better measure again before you use the result.");
     text += "\n";
     if (result.uneven)
         text += _L("Strip 2 does not fit to the other two. Better measure all three again.") + "\n";
     if (result.coarse)
         text += _L("The strips of this plastic bend too little or too much for the stair to show the difference exactly. The measurement therefore counts less.") + "\n";
+    if (std::all_of(rounds.round.begin(), rounds.round.end(), [](const StressResult &round) { return round.valid; })) {
+        auto rise = [&numbers](int strip) {
+            const double mm = stress_step_height(stress_step_of_number(numbers[1][strip])) - stress_step_height(stress_step_of_number(numbers[0][strip]));
+            return wxString::Format("%+.1f", mm);
+        };
+        text += (rounds.used == 0 ? _L("The first measurement shows the weaker effect, so it sets the formula.") :
+                                    _L("The second measurement shows the weaker effect, so it sets the formula.")) + "\n";
+        text += format_wxstr(_L("Warping while the finished part went on cooling: strip 1 %1% mm, strip 2 %2% mm, strip 3 %3% mm."), rise(0), rise(1), rise(2)) + "\n";
+    }
     // An uncertain value is drawn towards the calculation instead of being refused.
-    const double used = weighted_effect(result.tension);
+    const double used = rounds.effect;
     const std::vector<std::pair<const char *, double>> effects{{"stress_balance_tension_effect", used}};
     text += "\n" + format_wxstr(_L("%1%: measured %2%%% of the calculated value (uncertainty about %3% points), used %4%%%\n"), _L("Effect of the formula"),
                                 int(std::lround(result.tension.effect * 100.)), int(std::lround(result.tension.error * 100.)), int(std::lround(used * 100.)));
@@ -221,7 +273,7 @@ void StressCalibrationDlg::on_evaluate()
     text += "\n" + _L("Write the calibrated formula into the current process? It belongs to this material, so save a process of its own for each material.");
     MessageDialog ask(this, text, _L("Stress calibration"), wxICON_QUESTION | wxYES_NO);
     if (ask.ShowModal() == wxID_YES) {
-        apply(effects);
+        apply(effects, numbers, room);
         EndModal(wxID_OK);
     }
 }
@@ -251,11 +303,15 @@ wxString StressCalibrationDlg::compare_choice(const std::vector<std::pair<const 
            line(_L("Calibrated formula: fan %1%%%, nozzle +%2% \u2103, bed +%3% \u2103"), choose(effects));
 }
 
-void StressCalibrationDlg::apply(const std::vector<std::pair<const char *, double>> &effects)
+void StressCalibrationDlg::apply(const std::vector<std::pair<const char *, double>> &effects, const StressNumbers &numbers, double room)
 {
     DynamicPrintConfig &config = wxGetApp().preset_bundle->prints.get_edited_preset().config;
     for (const auto &[key, effect] : effects)
         config.set_key_value(key, new ConfigOptionPercent(std::round(effect * 100.)));
+    for (int round = 0; round < STRESS_ROUNDS; ++round)
+        for (int i = 0; i < STRESS_STRIPS; ++i)
+            config.set_key_value(NUMBER_KEYS[round][i], new ConfigOptionInt(numbers[round][i]));
+    config.set_key_value("stress_balance_room_temperature", new ConfigOptionFloat(room));
     wxGetApp().get_tab(Preset::TYPE_PRINT)->update_dirty();
     wxGetApp().get_tab(Preset::TYPE_PRINT)->reload_config();
     m_plater->on_config_change(wxGetApp().preset_bundle->full_config());

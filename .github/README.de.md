@@ -22,7 +22,8 @@ seinen Kalibrierungen, Druckerprofilen und Einstellungen.
 
 ![Eine Box in der Vorschau, die Ecken sind rot als Spannungsrisiko markiert](images/stress-risk.png)
 
-Nach dem Slicen zeigt die Vorschau gefährdete Stellen in Rot, als Linientyp **Spannungsrisiko**.
+Nach dem Slicen zeigt die Vorschau gefährdete Stellen in Rot, als Linientyp **Spannungsrisiko**. Auf Wunsch warnt
+BlueWhaleSlicer auch vor dem Drucken: Es nennt die Stelle, an der ein Teil reißen oder sich vom Bett lösen kann, und empfiehlt, was hilft.
 
 ### Spannungsausgleich
 
@@ -40,8 +41,8 @@ Beides ist ab Werk aus. Solange es aus ist, kommt derselbe G-Code heraus wie bei
 ![Drei einzelne Streifen auf dem Druckbett, jeder mit einem Griff](../docs/stress-calibration/bild_1.png)
 
 Drei Streifen, ohne, mit halber und mit voller Formel, zeigen, wie viel Spannung dein Kunststoff aufbaut und ob die Formel sie
-senkt. Das dauert rund 1 Stunde und braucht 11 g. Du lässt sie auf dem Bett abkühlen, biegst die Platte, bis sie frei sind, und
-misst mit einem gedruckten Keil. Dann trägst du drei Zahlen ein, und der Spannungsausgleich passt Lüfter, Düse und Bett an deinen
+senkt. Das dauert rund 1 Stunde und braucht 10 g. Du lässt sie auf dem Bett abkühlen, biegst die Platte, bis sie frei sind, und
+misst mit einem Keil, der mitgedruckt wird: einmal gleich und einmal nach einer Stunde. Dann trägst du die Zahlen ein, und der Spannungsausgleich passt Lüfter, Düse und Bett an deinen
 Drucker an. **Das geht mit jedem Material.**
 **[Anleitung mit Bildern, Schritt für Schritt](../docs/stress-calibration/README.de.md)**
 
@@ -57,7 +58,7 @@ Dunkelblau statt Schwarz, mit eigenen Symbolen rund ums Meer.
   PETG, ABS und Nylon bis Polypropylen. Am genauesten gerechnet ist PETG, bei den anderen Kunststoffen hilft die Kalibrierung
   umso mehr.
 - **Nur unter Linux gebaut und ausprobiert.** Windows und macOS sind ungetestet.
-- **Noch keine fertigen Downloads.** Du musst das Programm selbst bauen.
+- **Zum Herunterladen.** Fertige Versionen liegen unter [Releases](https://github.com/santahx/BlueWhaleSlicer/releases/latest).
 
 ## Unter Linux bauen
 

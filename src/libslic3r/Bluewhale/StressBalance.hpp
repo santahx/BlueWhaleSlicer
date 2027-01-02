@@ -14,6 +14,7 @@
 namespace Slic3r {
 class Print;
 class PrintConfig;
+class PrintObject;
 
 namespace Bluewhale {
 
@@ -49,6 +50,7 @@ struct StressPart
     double             z0 = 0.;
     BoundingBoxf       box;    // of the slices, mm; the grid of the field reaches further
     std::vector<Vec2d> shifts; // of the instances, mm
+    const PrintObject *object = nullptr; // only valid while the print is
 };
 // Runs the model for every object at the reference conditions.
 std::vector<StressPart> stress_parts(const Print &print, double nozzle_temperature, const StressMaterial &material);
@@ -56,6 +58,8 @@ std::vector<StressPart> stress_parts(const Print &print, double nozzle_temperatu
 // The stress formula: factor on the risk at the reference conditions (room 24, usual bed of the material, fan 30 %).
 // Fitted to simulations of six parts (bluewhale/modell) in PETG; other materials scale its terms.
 double stress_factor(const StressSettings &settings, const StressLimits &limits);
+// The part of it that is tension and not bond: what pulls at the print bed
+double tension_factor(const StressSettings &settings, const StressLimits &limits);
 // The smallest intervention that brings `risk` down to the target, or the strongest one if none does.
 StressSettings choose_settings(double risk, double preset_fan, const StressLimits &limits);
 
@@ -80,6 +84,8 @@ private:
     bool   overloaded(double x, double y, double z) const;
     double nozzle_offset(double z) const;
     double fan_limit(double z) const;
+    // Fan speed 0..255 at overhangs and bridges, where the filament asks for `fan`
+    double bridge_fan(double fan) const;
 
     std::vector<StressPart> m_parts;
     StressLimits        m_limits;
@@ -89,6 +95,7 @@ private:
     double              m_risk_after    = 0.;
     double              m_max_slowdown  = 0.;
     double              m_corner_flow   = 0.; // share of extra material
+    double              m_fan_cut       = 0.; // share of the fan speed that the formula takes away elsewhere
     bool                m_aux_fan_off   = false;
     bool                m_change_nozzle = true;
     int                 m_max_nozzle_temperature = 0;
@@ -117,7 +124,7 @@ private:
     double m_bed = 0.;
     double m_fan = 0., m_sent_fan = 0.;
     bool   m_header_written = false, m_bed_sent = false;
-    bool   m_wall = false, m_keep_fan = false;
+    bool   m_wall = false, m_bridge = false;
 };
 
 } // namespace Bluewhale

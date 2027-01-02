@@ -22,7 +22,8 @@ its calibrations, printer profiles and settings.
 
 ![A box in the preview, its corners marked red as stress risk](images/stress-risk.png)
 
-After slicing, the preview marks the places at risk in red, as the line type **Stress risk**.
+After slicing, the preview marks the places at risk in red, as the line type **Stress risk**. If you like,
+BlueWhaleSlicer also warns before printing: it names the place where a part can crack or come loose from the bed, and recommends what helps.
 
 ### Stress balancing
 
@@ -40,8 +41,8 @@ Both are off by default. As long as they are off, the G-code is the same as Orca
 ![Three separate strips on the print bed, each with a grip](../docs/stress-calibration/bild_1.png)
 
 Three strips, without the formula, with half and with all of it, show how much tension your plastic builds up and whether the
-formula lowers it. That takes about 1 hour and 11 g. You let them cool down on the bed, bend the plate until they are free and
-measure with a printed stair. Then you enter three numbers, and stress balancing adjusts fan, nozzle and bed to your
+formula lowers it. That takes about 1 hour and 10 g. You let them cool down on the bed, bend the plate until they are free and
+measure with a stair that is printed along. You measure once right away and once an hour later. Then you enter the numbers, and stress balancing adjusts fan, nozzle and bed to your
 printer. **This works with every material.**
 **[Step-by-step guide with pictures](../docs/stress-calibration/README.md)**
 
@@ -56,7 +57,7 @@ Dark blue instead of black, with its own set of symbols from the sea.
 - **For all materials.** Balancing, red places and calibration follow the type of your filament, from PLA, PETG, ABS and nylon to
   polypropylene. PETG is calculated most precisely; for the other plastics the calibration helps all the more.
 - **Built and tried on Linux only.** Windows and macOS are untested.
-- **No ready-made downloads yet.** You have to build it yourself.
+- **Ready to download.** Finished versions are under [Releases](https://github.com/santahx/BlueWhaleSlicer/releases/latest).
 
 ## Build it on Linux
 

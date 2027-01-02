@@ -38635,8 +38635,8 @@ msgid "Stress balancing: the calculated crack risk falls from %1%%% to %2%%%, bu
 msgstr "Spannungsausgleich: Das berechnete Rissrisiko sinkt von %1%%% auf %2%%%, bleibt aber über dem Ziel von %3%%%. Ein niedrigeres oder geteiltes Teil hilft mehr als weitere Einstellungen."
 
 # AI Translated
-msgid "Calculates where the part would pull itself apart along its layer lines while it cools, and chooses fan, nozzle and bed temperature so that the tension spreads over the whole part. Only what the part needs is changed.\nWorks with every filament; the calculation follows its type. Overhangs and bridges keep their own fan speed. The values come from a simulation; the stress calibration adapts them to your printer."
-msgstr "Berechnet, wo sich das Teil beim Abkühlen an den Schichtlinien selbst auseinanderziehen würde, und wählt Lüfter, Düsen- und Betttemperatur so, dass sich der Zug über das ganze Teil verteilt. Geändert wird nur, was das Teil braucht.\nGeht mit jedem Filament; gerechnet wird nach seinem Typ. Überhänge und Brücken behalten ihren Lüfter. Die Werte stammen aus einer Simulation; die Spannungskalibrierung passt sie an Ihren Drucker an."
+msgid "Calculates where the part would pull itself apart along its layer lines while it cools, and chooses fan, nozzle and bed temperature so that the tension spreads over the whole part. Only what the part needs is changed.\nWorks with every filament; the calculation follows its type. At overhangs and bridges the fan is lowered only half as much and never turned off. The values come from a simulation; the stress calibration adapts them to your printer."
+msgstr "Berechnet, wo sich das Teil beim Abkühlen an den Schichtlinien selbst auseinanderziehen würde, und wählt Lüfter, Düsen- und Betttemperatur so, dass sich der Zug über das ganze Teil verteilt. Geändert wird nur, was das Teil braucht.\nGeht mit jedem Filament; gerechnet wird nach seinem Typ. An Überhängen und Brücken wird der Lüfter nur halb so stark gesenkt und nie ganz ausgeschaltet. Die Werte stammen aus einer Simulation; die Spannungskalibrierung passt sie an Ihren Drucker an."
 
 # AI Translated
 msgid "Strength of the balancing"
@@ -38769,8 +38769,8 @@ msgid "1. Print the test strips"
 msgstr "1. Streifen drucken"
 
 # AI Translated
-msgid "The tension in the plastic bends each of the three strips upwards. Strip 1 is printed without the formula of stress balancing, strip 2 with half and strip 3 with its full strength. If the formula works, strip 3 bends the least. The strips are printed one after the other. Use the filament and the process you want to calibrate. You need the measuring stair only once; it can be used again for every material."
-msgstr "Die Spannung im Kunststoff biegt jeden der drei Streifen nach oben. Streifen 1 wird ohne die Formel des Spannungsausgleichs gedruckt, Streifen 2 mit halber und Streifen 3 mit voller Stärke. Wirkt die Formel, biegt sich Streifen 3 am wenigsten. Die Streifen werden nacheinander gedruckt. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren wollen. Den Messkeil brauchen Sie nur einmal, er passt für jedes Material."
+msgid "The tension in the plastic bends each of the three strips upwards. Strip 1 is printed without the formula of stress balancing, strip 2 with half and strip 3 with its full strength. If the formula works, strip 3 bends the least. The strips are printed one after the other. Use the filament and the process you want to calibrate. The measuring stair is printed together with strip 1. You can also print it alone if you lost it."
+msgstr "Die Spannung im Kunststoff biegt jeden der drei Streifen nach oben. Streifen 1 wird ohne die Formel des Spannungsausgleichs gedruckt, Streifen 2 mit halber und Streifen 3 mit voller Stärke. Wirkt die Formel, biegt sich Streifen 3 am wenigsten. Die Streifen werden nacheinander gedruckt. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren möchten. Der Messkeil wird zusammen mit Streifen 1 gedruckt. Ist er verloren gegangen, können Sie ihn auch einzeln drucken."
 
 # AI Translated
 msgid "2. Measure with the stair"
@@ -38790,20 +38790,16 @@ msgid "Measuring stair"
 msgstr "Messkeil"
 
 # AI Translated
-msgid "Let everything cool down completely on the print bed. Only then bend the plate until all strips are free up to the grip. Strips that came loose by themselves need no bending."
-msgstr "Alles auf dem Druckbett ganz abkühlen lassen. Erst dann die Platte biegen, bis alle Streifen bis zum Griff frei sind. Streifen, die sich schon von selbst gelöst haben, brauchen das nicht."
+msgid "Lay the plate down flat. Push the stair, its low end first, under the last foot of strip 1 until it stops. If a grip came loose too, tape it down."
+msgstr "Die Platte flach hinlegen. Den Keil mit der flachen Seite voran unter den letzten Fuß von Streifen 1 schieben, bis er anstößt. Hat sich ein Griff mit gelöst, mit Klebeband festkleben."
 
 # AI Translated
-msgid "Lay the plate down flat and wait about an hour, because the strips go on rising at first. If a grip came loose too, tape it down."
-msgstr "Platte flach hinlegen und etwa eine Stunde warten, denn die Streifen steigen anfangs noch weiter. Hat sich ein Griff auch gelöst, mit Klebeband aufkleben."
+msgid "Measure all three strips again after an hour or the next morning. This shows how much a finished part still warps while it cools."
+msgstr "Nach einer Stunde oder am nächsten Morgen alle drei Streifen noch einmal messen. Das zeigt, wie weit sich ein fertiges Teil beim Abkühlen noch verzieht."
 
 # AI Translated
-msgid "Push the stair, its low end first, under the last foot of strip 1 until it stops."
-msgstr "Den Keil mit der flachen Seite voran unter den letzten Fuß von Streifen 1 schieben, bis er anstößt."
-
-# AI Translated
-msgid "Read the first number that you can see in front of the foot. If the whole stair fits under it, enter 15. Do the same with strips 2 and 3."
-msgstr "Die erste Zahl ablesen, die vor dem Fuß zu sehen ist. Passt der ganze Keil darunter, 15 eintragen. Bei Streifen 2 und 3 genauso."
+msgid "Read the first number that you can see in front of the foot. If the whole stair fits under it, enter 19. Do the same with strips 2 and 3."
+msgstr "Die erste Zahl ablesen, die vor dem Fuß zu sehen ist. Passt der ganze Keil darunter, 19 eintragen. Bei Streifen 2 und 3 genauso."
 
 # AI Translated
 #, boost-format
@@ -38811,9 +38807,8 @@ msgid "The filament heats the bed to %1% ℃, but the evaluation is calculated f
 msgstr "Das Filament heizt das Bett auf %1% ℃, die Auswertung ist aber für %2% ℃ gerechnet. Für diesen Druck %2% ℃ verwenden? Das gespeicherte Filament bleibt, wie es ist."
 
 # AI Translated
-#, boost-format
-msgid "Enter the number you read for each of the three strips, a whole number from 1 to %1%."
-msgstr "Tragen Sie für jeden der drei Streifen die abgelesene Zahl ein, eine ganze Zahl von 1 bis %1%."
+msgid "Enter the number you read for all three strips of a row, whole numbers from 1 to %1%. Leave a row empty if you have not measured it yet."
+msgstr "Tragen Sie für alle drei Streifen einer Reihe die abgelesene Zahl ein, ganze Zahlen von 1 bis %1%. Eine Reihe, die Sie noch nicht gemessen haben, bleibt leer."
 
 # AI Translated
 msgid "The formula works: strip 3 bends clearly less than strip 1."
@@ -38824,8 +38819,8 @@ msgid "No effect of the formula can be seen: strips 1 and 3 bend about the same.
 msgstr "Keine Wirkung der Formel zu sehen: Streifen 1 und 3 biegen sich etwa gleich."
 
 # AI Translated
-msgid "Unclear: strips 1 and 3 differ by two steps only. Better measure again before you use the result."
-msgstr "Unklar: Streifen 1 und 3 unterscheiden sich nur um zwei Stufen. Messen Sie besser noch einmal, bevor Sie das Ergebnis verwenden."
+msgid "Unclear: strips 1 and 3 differ only a little. Better measure again before you use the result."
+msgstr "Unklar: Streifen 1 und 3 unterscheiden sich nur wenig. Messen Sie besser noch einmal, bevor Sie das Ergebnis verwenden."
 
 # AI Translated
 msgid "Strip 2 does not fit to the other two. Better measure all three again."
@@ -38896,8 +38891,8 @@ msgid "Create test strips"
 msgstr "Streifen anlegen"
 
 # AI Translated
-msgid "Create measuring stair"
-msgstr "Messkeil anlegen"
+msgid "Create only the measuring stair"
+msgstr "Nur den Messkeil anlegen"
 
 # AI Translated
 #, boost-format
@@ -38916,3 +38911,150 @@ msgstr "Auswerten und übernehmen"
 # AI Translated
 msgid "Strip 2 (half strength)"
 msgstr "Streifen 2 (halbe Stärke)"
+
+msgid "The number that you read on the measuring stair at this strip of the stress calibration: the first one that you can see in front of the foot. Measure as soon as all feet of all strips are free, and again about an hour later. 0 means not measured. Three numbers of a row set the measured effect of the formula; if both rows are complete, the weaker effect counts. The values belong to the filament that is selected now."
+msgstr "Die Zahl, die Sie bei der Spannungskalibrierung an diesem Streifen auf dem Messkeil ablesen: die erste, die vor dem Fuß zu sehen ist. Messen Sie, sobald bei allen Streifen alle Füße frei sind, und etwa eine Stunde später noch einmal. 0 heißt nicht gemessen. Drei Zahlen einer Reihe legen die gemessene Wirkung der Formel fest. Sind beide Reihen voll, zählt die schwächere Wirkung. Die Werte gehören zum gerade gewählten Filament."
+
+# AI Translated
+msgid "Right after detaching"
+msgstr "Gleich nach dem Lösen"
+
+# AI Translated
+msgid "One hour later"
+msgstr "Eine Stunde später"
+
+# AI Translated
+msgid "The first measurement shows the weaker effect, so it sets the formula."
+msgstr "Die erste Messung zeigt die schwächere Wirkung und bestimmt deshalb die Formel."
+
+# AI Translated
+msgid "The second measurement shows the weaker effect, so it sets the formula."
+msgstr "Die zweite Messung zeigt die schwächere Wirkung und bestimmt deshalb die Formel."
+
+# AI Translated
+msgid "Warping while the finished part went on cooling: strip 1 %1% mm, strip 2 %2% mm, strip 3 %3% mm."
+msgstr "Verzug beim weiteren Abkühlen des fertigen Teils: Streifen 1 %1% mm, Streifen 2 %2% mm, Streifen 3 %3% mm."
+
+# AI Translated
+msgid "Strip 1, right after detaching"
+msgstr "Streifen 1, gleich nach dem Lösen"
+
+# AI Translated
+msgid "Strip 1, one hour later"
+msgstr "Streifen 1, eine Stunde später"
+
+# AI Translated
+msgid "Strip 2, right after detaching"
+msgstr "Streifen 2, gleich nach dem Lösen"
+
+# AI Translated
+msgid "Strip 2, one hour later"
+msgstr "Streifen 2, eine Stunde später"
+
+# AI Translated
+msgid "Strip 3, right after detaching"
+msgstr "Streifen 3, gleich nach dem Lösen"
+
+# AI Translated
+msgid "Strip 3, one hour later"
+msgstr "Streifen 3, eine Stunde später"
+
+# AI Translated
+msgid "%1% can crack between two layers at a height of about %2% mm. Calculated crack risk: %3%%%, target: %4%%%."
+msgstr "%1% kann in etwa %2% mm Höhe zwischen zwei Schichten reißen. Berechnetes Rissrisiko: %3%%%, Ziel: %4%%%."
+
+# AI Translated
+msgid "The front left corner is at risk."
+msgstr "Gefährdet ist die Ecke vorne links."
+
+# AI Translated
+msgid "The front right corner is at risk."
+msgstr "Gefährdet ist die Ecke vorne rechts."
+
+# AI Translated
+msgid "The front edge is at risk."
+msgstr "Gefährdet ist der vordere Rand."
+
+# AI Translated
+msgid "The back left corner is at risk."
+msgstr "Gefährdet ist die Ecke hinten links."
+
+# AI Translated
+msgid "The back right corner is at risk."
+msgstr "Gefährdet ist die Ecke hinten rechts."
+
+# AI Translated
+msgid "The back edge is at risk."
+msgstr "Gefährdet ist der hintere Rand."
+
+# AI Translated
+msgid "The left edge is at risk."
+msgstr "Gefährdet ist der linke Rand."
+
+# AI Translated
+msgid "The right edge is at risk."
+msgstr "Gefährdet ist der rechte Rand."
+
+# AI Translated
+msgid "The middle is at risk."
+msgstr "Gefährdet ist die Mitte."
+
+# AI Translated
+msgid "More parts on this plate are at risk."
+msgstr "Weitere Teile auf dieser Platte sind gefährdet."
+
+# AI Translated
+msgid "Recommended: turn on stress balancing for this print."
+msgstr "Empfehlung: Schalten Sie für diesen Druck den Spannungsausgleich ein."
+
+# AI Translated
+msgid "Recommended: run the stress calibration once, and then turn on stress balancing for this print."
+msgstr "Empfehlung: Führen Sie zuerst einmal die Spannungskalibrierung durch und schalten Sie danach für diesen Druck den Spannungsausgleich ein."
+
+# AI Translated
+msgid "Recommended: run the stress calibration once, so that stress balancing fits your printer and your filament."
+msgstr "Empfehlung: Führen Sie einmal die Spannungskalibrierung durch, damit der Spannungsausgleich zu Ihrem Drucker und Ihrem Filament passt."
+
+# AI Translated
+msgid "Stress balancing is already on. A brim, a warmer bed or a lower part helps further."
+msgstr "Der Spannungsausgleich ist schon eingeschaltet. Weiter helfen ein Rand, ein wärmeres Bett oder ein niedrigeres Teil."
+
+# AI Translated
+msgid "Warn of cracks and loose parts"
+msgstr "Vor Rissen und gelösten Teilen warnen"
+
+# AI Translated
+msgid "Limit for loose parts"
+msgstr "Grenze für gelöste Teile"
+
+# AI Translated
+msgid "Cracks and loose parts"
+msgstr "Risse und gelöste Teile"
+
+# AI Translated
+msgid "Turn on stress balancing"
+msgstr "Spannungsausgleich einschalten"
+
+# AI Translated
+msgid "Continue anyway"
+msgstr "Trotzdem fortfahren"
+
+# AI Translated
+msgid "Turn on the warning of cracks and loose parts to show this setting."
+msgstr "Warnung vor Rissen und gelösten Teilen einschalten, um diese Einstellung zu zeigen."
+
+# AI Translated
+msgid "Let everything cool down completely on the print bed. Only then bend the plate until all feet of all three strips are free, even if one came loose earlier."
+msgstr "Alles auf dem Druckbett ganz abkühlen lassen. Erst dann die Platte biegen, bis bei allen drei Streifen alle Füße frei sind, auch wenn sich einer schon früher gelöst hat."
+
+# AI Translated
+msgid "%1% can come loose from the print bed. It pulls with about %2%%% of what a clean bed holds, your limit is %3%%%."
+msgstr "%1% kann sich vom Druckbett lösen. Es zieht mit etwa %2%%% dessen, was ein sauberes Bett hält, Ihre Grenze liegt bei %3%%%."
+
+# AI Translated
+msgid "Calculates after slicing whether a part can crack between two layers or come loose from the print bed, and says where before you print or save it. Nothing is changed without you: the message recommends the stress calibration and stress balancing."
+msgstr "Berechnet nach dem Slicen, ob ein Teil zwischen zwei Schichten reißen oder sich vom Druckbett lösen kann, und nennt die Stelle, bevor Sie drucken oder speichern. Ohne Ihr Zutun wird nichts geändert: Die Meldung empfiehlt die Spannungskalibrierung und den Spannungsausgleich."
+
+# AI Translated
+msgid "The warning comes when a part pulls at the print bed with more than this share of what the bed holds. That value is an estimate for a clean plate: lower the limit if parts come loose without a warning, and raise it if warned parts stay on the bed."
+msgstr "Die Warnung kommt, wenn ein Teil mit mehr als diesem Anteil dessen, was das Bett hält, am Druckbett zieht. Dieser Wert ist für eine saubere Platte geschätzt: Senken Sie die Grenze, wenn sich Teile ohne Warnung lösen, und erhöhen Sie sie, wenn Teile trotz Warnung halten."

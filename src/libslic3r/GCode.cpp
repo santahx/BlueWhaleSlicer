@@ -3100,6 +3100,8 @@ void GCode::do_export(Print* print, const char* path, GCodeProcessorResult* resu
         // BlueWhale: only for the preview
         if (m_stress_risk) {
             m_stress_risk->read_fan(m_processor.get_result().moves);
+            if (const std::string warning = m_stress_risk->warning(); !warning.empty())
+                print->active_step_add_warning(PrintStateBase::WarningLevel::NON_CRITICAL, warning);
             m_processor.result().stress_risk = m_stress_risk;
         }
         *result = std::move(m_processor.extract_result());

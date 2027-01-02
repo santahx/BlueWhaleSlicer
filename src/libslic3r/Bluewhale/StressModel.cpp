@@ -116,6 +116,51 @@ void rasterize(const ExPolygon &poly, double weight, StressInput &in, int z, std
     }
 }
 
+} // namespace
+
+std::vector<double> plate_contact(const PrintObject &object, const StressField &field)
+{
+    const int           nx = field.size[0], ny = field.size[1];
+    std::vector<double> out(size_t(nx + 1) * (ny + 1), 0.);
+    if (object.layers().empty() || nx == 0)
+        return out;
+    StressInput in;
+    in.size = {nx, ny, 1}, in.cell = field.cell, in.x0 = field.x0, in.y0 = field.y0;
+    in.fill.assign(size_t(nx) * ny, 0.f);
+    std::vector<double> crossings;
+    for (const ExPolygon &island : object.layers().front()->lslices)
+        rasterize(island, 1., in, 0, crossings);
+    for (int y = 0; y < ny; ++y)
+        for (int x = 0; x < nx; ++x)
+            for (int i = 0; i < 4; ++i)
+                out[size_t(y + (i >> 1)) * (nx + 1) + x + (i & 1)] += 0.25 * in.fill[size_t(y) * nx + x] * in.cell * in.cell;
+    return out;
+}
+
+std::vector<double> plate_stress(const StressField &field, const std::vector<double> &contact)
+{
+    // At an edge the pull grows without limit as the cells get smaller. The mean over a spot of fixed size does not, so
+    // small strips and large parts can be compared although their cells differ.
+    constexpr double    SPOT = 10.; // mm
+    const int           nx = field.size[0], ny = field.size[1], reach = int(SPOT / field.cell);
+    std::vector<double> out(contact.size(), 0.);
+    for (int y = 0; y <= ny; ++y)
+        for (int x = 0; x <= nx; ++x) {
+            const size_t at = size_t(y) * (nx + 1) + x;
+            if (contact[at] <= 0.)
+                continue;
+            double pull = 0., area = 0.;
+            for (int v = std::max(0, y - reach); v <= std::min(ny, y + reach); ++v)
+                for (int u = std::max(0, x - reach); u <= std::min(nx, x + reach); ++u)
+                    if (const size_t i = size_t(v) * (nx + 1) + u; contact[i] > 0. && std::hypot(u - x, v - y) * field.cell <= SPOT)
+                        pull += field.plate_pull[i], area += contact[i];
+            out[at] = pull / area;
+        }
+    return out;
+}
+
+namespace {
+
 double average_speed(const ConfigOptionFloatsNullable &speed, double fallback)
 {
     const double v = speed.values.empty() ? 0. : speed.get_at(0);
@@ -321,6 +366,8 @@ StressField compute_stress(const StressInput &in, const StressConditions &condit
     const size_t dofs   = node_z.size() * 3;
     const int    window = std::min(28, int(std::ceil(84. / in.cell)));
     std::vector<double> u(dofs), r(dofs), p(dofs), q(dofs), diag(dofs), m(dofs);
+    std::vector<double> hold(size_t(nx + 1) * (ny + 1), 0.), step(hold.size());
+    out.plate_pull.assign(hold.size(), 0.f);
     std::array<std::vector<size_t>, 8> color;
     for (int layer = 0; layer < nz; ++layer) {
         throw_if_canceled();
@@ -405,6 +452,25 @@ StressField compute_stress(const StressInput &in, const StressConditions &condit
                 s += element.stress_zz(a) * u[size_t(cell.node[a / 3]) * 3 + a % 3];
             cell.stress += material.modulus * (s / in.cell + (cell.z == layer ? shrink * element.stress_zz_shrink : 0.));
             cell.peak = std::max(cell.peak, cell.stress);
+        }
+        if (bottom > 0)
+            continue;
+        // What the plate has to hold at the nodes that stand on it
+        std::fill(step.begin(), step.end(), 0.);
+        for (size_t i = begin[0]; i < begin[1]; ++i) {
+            const Cell &cell = cells[i];
+            Vector24    local;
+            for (int a = 0; a < 24; ++a)
+                local(a) = u[size_t(cell.node[a / 3]) * 3 + a % 3];
+            Vector24 force = element.stiffness * local * (material.modulus * cell.fill * in.cell);
+            if (layer == 0)
+                force += element.load * (material.modulus * cell.fill * in.cell * in.cell * shrink);
+            for (int a = 0; a < 4; ++a)
+                step[size_t(cell.y + (a >> 1)) * (nx + 1) + cell.x + (a & 1)] -= force(3 * a + 2);
+        }
+        for (size_t i = 0; i < hold.size(); ++i) {
+            hold[i] += step[i];
+            out.plate_pull[i] = std::max(out.plate_pull[i], float(hold[i]));
         }
     }
 

@@ -233,8 +233,10 @@ src/libslic3r/PrintBase.cpp
 src/libslic3r/PrintConfig.cpp
 src/libslic3r/Bluewhale/StressBalance.cpp
 src/libslic3r/Bluewhale/StressOptions.cpp
+src/libslic3r/Bluewhale/StressRisk.cpp
 src/slic3r/GUI/Bluewhale/Branding.cpp
 src/slic3r/GUI/Bluewhale/StressCalibrationDlg.cpp
+src/slic3r/GUI/Bluewhale/StressWarning.cpp
 src/libslic3r/Zipper.cpp
 src/libslic3r/PrintObject.cpp
 src/libslic3r/PrintObjectSlice.cpp

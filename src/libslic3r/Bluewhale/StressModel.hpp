@@ -45,6 +45,9 @@ struct StressField
     std::vector<float>  risk;
     std::vector<double> layer_risk; // largest (98th percentile) risk per voxel layer
     double              max_risk = 0.;
+    // Force in N with which the part pulls at the plate while it is printed, per node of the bottom grid, (size[0] + 1) * (size[1] + 1).
+    // The largest value over time; 0 where the part is pressed down.
+    std::vector<float>  plate_pull;
 
     bool  empty() const { return risk.empty(); }
     float at(int x, int y, int z) const { return risk[size_t(z) * size[1] * size[0] + size_t(y) * size[0] + x]; }
@@ -78,6 +81,11 @@ using ThrowIfCanceled = std::function<void()>;
 // relieved infill count as filled, because such cells cannot show what the gaps are good for.
 StressInput make_stress_input(const PrintObject &object, double max_cell = 6.);
 StressField compute_stress(const StressInput &input, const StressConditions &conditions, const ThrowIfCanceled &throw_if_canceled);
+
+// Area in mm2 with which the first layer stands on the plate, per node like plate_pull
+std::vector<double> plate_contact(const PrintObject &object, const StressField &field);
+// Pull in MPa at each of these nodes, averaged over a spot around it; 0 where the part does not touch the plate.
+std::vector<double> plate_stress(const StressField &field, const std::vector<double> &contact);
 
 // Weld quality 0..1 of each layer.
 std::vector<double> weld_quality(const std::vector<StressInput::Layer> &layers, const StressConditions &conditions);

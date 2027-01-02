@@ -6,6 +6,7 @@
 #include "libslic3r/Bluewhale/StressCalibration.hpp"
 #include "libslic3r/Bluewhale/StressMaterial.hpp"
 #include "libslic3r/Bluewhale/StressModel.hpp"
+#include "libslic3r/Bluewhale/StressRisk.hpp"
 #include "libslic3r/ClipperUtils.hpp"
 #include "libslic3r/Config.hpp"
 #include "libslic3r/GCodeReader.hpp"
@@ -22,6 +23,7 @@
 #include <array>
 #include <cmath>
 #include <set>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -113,6 +115,34 @@ TEST_CASE("The balance takes the smallest change that reaches the target", "[Str
     SECTION("the fan is never raised above the preset") {
         CHECK(choose_settings(0.3, 0.1, limits).fan <= 0.1);
     }
+}
+
+// The fan speeds, 0..255, at which bridges above the first layers are printed
+std::vector<double> bridge_fans(const std::string &gcode)
+{
+    std::vector<double> out;
+    std::istringstream  in(gcode);
+    double              fan    = 0.;
+    bool                bridge = false;
+    for (std::string line; std::getline(in, line);) {
+        if (line.rfind(";TYPE:", 0) == 0)
+            bridge = line == ";TYPE:Bridge" || line == ";TYPE:Internal Bridge";
+        else if (line.rfind("M106 S", 0) == 0)
+            fan = std::stod(line.substr(6));
+        else if (line.rfind("M107", 0) == 0)
+            fan = 0.;
+        else if (bridge && line.rfind("G1 X", 0) == 0 && line.find(" E") != std::string::npos && line.find(" E-") == std::string::npos)
+            out.push_back(fan);
+    }
+    return out;
+}
+
+TEST_CASE("The stress balance lowers the fan at bridges half as much as elsewhere", "[StressBalance]")
+{
+    // Elsewhere the fan of this box goes from 30 % to off.
+    const std::vector<double> fans = bridge_fans(slice({box()}, petg({{"stress_balance", "1"}, {"enable_overhang_bridge_fan", "1"}, {"overhang_fan_speed", "80"}})));
+    REQUIRE_FALSE(fans.empty());
+    CHECK(std::all_of(fans.begin(), fans.end(), [](double fan) { return std::abs(fan - 102.) < 1.5; }));
 }
 
 TEST_CASE("The stress balance changes fan and temperatures only when it is on", "[StressBalance]")
@@ -343,8 +373,20 @@ TEST_CASE("The stress calibration prints each strip with its own share of the fo
     std::vector<TriangleMesh> bars;
     for (int i = 0; i < STRESS_STRIPS; ++i)
         bars.push_back(make_cube(40, 5 + 0.01 * i, 8));
+    // A bridge on top of each
+    for (TriangleMesh &bar : bars) {
+        for (int i = 0; i < 2; ++i) {
+            TriangleMesh pillar = make_cube(5, 5, 4.1);
+            pillar.translate(35.f * i, 0.f, 7.9f);
+            bar.merge(pillar);
+        }
+        TriangleMesh deck = make_cube(40, 5, 2);
+        deck.translate(0.f, 0.f, 12.f);
+        bar.merge(deck);
+    }
     DynamicPrintConfig config = petg({{"layer_height", "0.2"}, {"initial_layer_print_height", "0.2"}, {"reduce_fan_stop_start_freq", "1"}, {"print_sequence", "by object"},
-                                      {"use_relative_e_distances", "1"}, {"gcode_flavor", "klipper"}, {"printable_area", "0x0,220x0,220x220,0x220"}, {"skirt_loops", "0"}});
+                                      {"use_relative_e_distances", "1"}, {"gcode_flavor", "klipper"}, {"printable_area", "0x0,220x0,220x220,0x220"}, {"skirt_loops", "0"},
+                                      {"enable_overhang_bridge_fan", "1"}, {"overhang_fan_speed", "80"}});
     config.set_key_value("nozzle_temperature_range_high", new ConfigOptionInts{300});
     config.set_key_value("nozzle_temperature_initial_layer", new ConfigOptionInts{250});
     init_print(std::move(bars), print, model, config);
@@ -360,7 +402,7 @@ TEST_CASE("The stress calibration prints each strip with its own share of the fo
 
     std::array<int, STRESS_STRIPS> seen{}, wrong{};
     visit_calibration(text, [&](double y, double z, double fan, double nozzle) {
-        if (z < 2.5)
+        if (z < 2.5 || z > 7.)
             return;
         const int strip = std::clamp(int(std::lround((y - 20.) / 85.)), 0, STRESS_STRIPS - 1);
         ++seen[strip];
@@ -371,6 +413,13 @@ TEST_CASE("The stress calibration prints each strip with its own share of the fo
         CHECK(seen[i] > 0);
         CHECK(wrong[i] == 0);
     }
+    // A bridge keeps its fan at strip 1 and gets 25 and 50 % less at strips 2 and 3.
+    const std::vector<double> bridges = bridge_fans(text);
+    for (int i = 0; i < STRESS_STRIPS; ++i) {
+        CAPTURE(i);
+        CHECK(std::any_of(bridges.begin(), bridges.end(), [i](double fan) { return std::abs(fan - 204. * (1. - 0.25 * i)) < 1.5; }));
+    }
+    CHECK(std::all_of(bridges.begin(), bridges.end(), [](double fan) { return fan > 100.; }));
     // Between the strips: the bed of the next one, cleaning lines, no slow M109
     auto count = [&text](const std::string &what) {
         int n = 0;
@@ -386,9 +435,9 @@ TEST_CASE("The stress calibration prints each strip with its own share of the fo
 
 TEST_CASE("The steps read at the stress calibration give the effect of the formula", "[StressBalance]")
 {
-    // Calculated lifts of 3.26, 1.67 and 0.37 mm (bluewhale/modell/gabel_rechnung.py); step n is 0.4 + 0.56 n mm high
+    // Calculated lifts of 3.26, 1.67 and 0.37 mm (bluewhale/modell/gabel_rechnung.py); the steps are 0.28 mm high
     StressReadings readings;
-    readings.step       = {5, 2, 0};
+    readings.step       = {10, 4, 0};
     StressResult result = evaluate_stress(readings, stress_material("PETG"));
     REQUIRE(result.valid);
     CHECK_THAT(result.tension.effect, WithinAbs(1., 0.1));
@@ -397,20 +446,22 @@ TEST_CASE("The steps read at the stress calibration give the effect of the formu
     CHECK_FALSE(result.uneven);
 
     // A table that is not flat or a bent grip moves all strips alike.
-    readings.step = {7, 4, 2};
-    CHECK_THAT(evaluate_stress(readings, stress_material("PETG")).tension.effect, WithinAbs(result.tension.effect, 1e-9));
+    readings.step = {10, 5, 1};
+    const double low = evaluate_stress(readings, stress_material("PETG")).tension.effect;
+    readings.step = {11, 6, 2};
+    CHECK_THAT(evaluate_stress(readings, stress_material("PETG")).tension.effect, WithinAbs(low, 1e-9));
 
     // A colder room bends the strips more, which is not the fault of the filament.
-    readings.step = {6, 3, 0};
+    readings.step = {11, 6, 0};
     readings.room = 18.;
     CHECK_THAT(evaluate_stress(readings, stress_material("PETG")).tension.effect, WithinAbs(1., 0.1));
     readings.room = 24.;
 
-    readings.step = {5, 4, 2};
+    readings.step = {9, 8, 6};
     CHECK(evaluate_stress(readings, stress_material("PETG")).verdict == StressVerdict::Works);
-    readings.step = {5, 4, 3};
+    readings.step = {9, 8, 7};
     CHECK(evaluate_stress(readings, stress_material("PETG")).verdict == StressVerdict::Unclear);
-    readings.step = {5, 5, 4};
+    readings.step = {9, 9, 8};
     CHECK(evaluate_stress(readings, stress_material("PETG")).verdict == StressVerdict::NoEffect);
 
     // The formula changes nothing, or even the wrong way
@@ -422,7 +473,7 @@ TEST_CASE("The steps read at the stress calibration give the effect of the formu
     CHECK(result.verdict == StressVerdict::NoEffect);
 
     // The middle strip was misread
-    readings.step = {5, 0, 0};
+    readings.step = {9, 0, 0};
     CHECK(evaluate_stress(readings, stress_material("PETG")).uneven);
 
     // Missing and impossible values
@@ -431,6 +482,22 @@ TEST_CASE("The steps read at the stress calibration give the effect of the formu
     readings.step = {STRESS_STEPS + 1, 4, 0};
     CHECK_FALSE(evaluate_stress(readings, stress_material("PETG")).valid);
     CHECK_FALSE(evaluate_stress(StressReadings{}, stress_material("PETG")).valid);
+
+    // Above the fine steps a step counts twice.
+    CHECK_THAT(stress_step_height(STRESS_FINE_STEPS), WithinAbs(3.76, 1e-9));
+    CHECK_THAT(stress_step_height(STRESS_STEPS), WithinAbs(STRESS_DECK_Z, 1e-9));
+    // The first number in front of the foot belongs to the first step that is too high.
+    CHECK(stress_step_of_number(STRESS_LAST_NUMBER) == STRESS_STEPS);
+    CHECK_FALSE(evaluate_stress({{stress_step_of_number(0), 2, 1}}, stress_material("PETG")).valid);
+
+    // Two measurements: the one that shows the weaker effect sets the formula, an incomplete one does not count.
+    const StressMaterial petg_values = stress_material("PETG");
+    const StressRounds   both        = evaluate_stress_rounds({{{10, 5, 1}, {12, 9, 7}}}, 24., petg_values);
+    CHECK(both.used == 1);
+    CHECK_THAT(both.effect, WithinAbs(weighted_effect(both.round[1].tension), 1e-9));
+    CHECK(both.effect < weighted_effect(both.round[0].tension));
+    CHECK(evaluate_stress_rounds({{{10, 5, 1}, {12, 0, 7}}}, 24., petg_values).used == 0);
+    CHECK_FALSE(evaluate_stress_rounds({}, 24., petg_values).valid());
 
     // The more a value scatters, the less it counts.
     StressEffect effect{true, 2., 0.};
@@ -445,8 +512,10 @@ TEST_CASE("The stress calibration can be evaluated for every material", "[Stress
     CAPTURE(type);
     const StressMaterial material = stress_material(type);
     StressReadings       readings;
+    readings.step = {};
     for (int i = 0; i < STRESS_STRIPS; ++i)
-        readings.step[i] = std::min(STRESS_STEPS, int(std::lround(material.lift[i] / STRESS_STEP)));
+        while (readings.step[i] < STRESS_STEPS && stress_step_height(readings.step[i] + 1) <= material.lift[i])
+            ++readings.step[i];
     // A part that bends as calculated leaves the formula as it is.
     const StressResult result = evaluate_stress(readings, material);
     REQUIRE(result.valid);
@@ -475,4 +544,68 @@ TEST_CASE("A higher measured crack risk makes the balance do more", "[StressBala
         return std::stoi(text.substr(at + 23));
     };
     CHECK_THAT(double(risk("200%")), WithinAbs(2. * risk("100%"), 1.5));
+}
+
+namespace {
+
+std::vector<StressRisk::Finding> stress_findings(TriangleMesh mesh, const DynamicPrintConfig &config, std::string *warning = nullptr)
+{
+    Print print;
+    Model model;
+    init_print({std::move(mesh)}, print, model, config);
+    print.process();
+    const auto risk = StressRisk::create(print, nullptr, 240., 80.);
+    REQUIRE(risk);
+    if (warning)
+        *warning = risk->warning();
+    return risk->findings();
+}
+
+} // namespace
+
+TEST_CASE("The check before printing names the parts that can crack or come loose", "[StressBalance]")
+{
+    std::string warning;
+    SECTION("off by default")
+    {
+        CHECK(stress_findings(box(), petg(), &warning).empty());
+        CHECK(warning.empty());
+    }
+    SECTION("a tall box can crack")
+    {
+        const auto found = stress_findings(box(), petg({{"stress_check", "1"}}), &warning);
+        REQUIRE(found.size() == 1);
+        CHECK(found.front().crack > 0.1);
+        CHECK(found.front().crack_z > 0.);
+        CHECK(found.front().crack_z < 50.);
+        CHECK(warning.find("can crack") != std::string::npos);
+        CHECK(warning.find("run the stress calibration once, and then turn on stress balancing") != std::string::npos);
+    }
+    SECTION("a calibrated user is only told to turn the balance on")
+    {
+        stress_findings(box(), petg({{"stress_check", "1"}, {"stress_balance_number_1", "12"}, {"stress_balance_number_2", "7"}, {"stress_balance_number_3", "2"}}), &warning);
+        CHECK(warning.find("turn on stress balancing for this print") != std::string::npos);
+        CHECK(warning.find("calibration") == std::string::npos);
+    }
+    SECTION("a flat part is not at risk")
+        CHECK(stress_findings(make_cube(100, 100, 3), petg({{"stress_check", "1"}}), &warning).empty());
+    SECTION("a large part pulls more at a corner, and the limit decides")
+    {
+        const auto strict = stress_findings(make_cube(120, 80, 50), petg({{"stress_check", "1"}, {"stress_check_limit", "10%"}, {"brim_type", "no_brim"}}), &warning);
+        REQUIRE(strict.size() == 1);
+        CHECK(strict.front().side_x != 0);
+        CHECK(strict.front().side_y != 0);
+        CHECK(warning.find("corner is at risk") != std::string::npos);
+        const double small = stress_findings(box(), petg({{"stress_check", "1"}, {"brim_type", "no_brim"}})).front().pull;
+        CHECK(strict.front().pull > 1.2 * small);
+        stress_findings(make_cube(120, 80, 50), petg({{"stress_check", "1"}, {"stress_check_limit", "150%"}, {"brim_type", "no_brim"}}), &warning);
+        CHECK(warning.find("come loose") == std::string::npos);
+    }
+    SECTION("a brim that touches the part holds it, one with a gap does not")
+    {
+        auto pull = [](const char *gap) {
+            return stress_findings(box(), petg({{"stress_check", "1"}, {"brim_type", "outer_only"}, {"brim_width", "6"}, {"brim_object_gap", gap}})).front().pull;
+        };
+        CHECK(pull("0") < 0.9 * pull("0.3"));
+    }
 }

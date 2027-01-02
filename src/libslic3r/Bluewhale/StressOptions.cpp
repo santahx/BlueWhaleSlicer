@@ -1,8 +1,11 @@
 #include "StressOptions.hpp"
 
+#include "StressCalibration.hpp"
+
 #include "libslic3r/I18N.hpp"
 
 #include <string>
+#include <utility>
 
 namespace Slic3r { namespace Bluewhale {
 
@@ -39,10 +42,33 @@ void define_stress_options(const std::function<ConfigOptionDef*(const std::strin
     def = option("stress_balance", coBool, L("Stress balancing"),
         L("Calculates where the part would pull itself apart along its layer lines while it cools, and chooses fan, nozzle and "
           "bed temperature so that the tension spreads over the whole part. Only what the part needs is changed.\n"
-          "Works with every filament; the calculation follows its type. Overhangs and bridges keep their own fan speed. The values come from a simulation; the stress "
-          "calibration adapts them to your printer."));
+          "Works with every filament; the calculation follows its type. At overhangs and bridges the fan is lowered only half as much and never turned off. "
+          "The values come from a simulation; the stress calibration adapts them to your printer."));
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = option("stress_check", coBool, L("Warn of cracks and loose parts"),
+        L("Calculates after slicing whether a part can crack between two layers or come loose from the print bed, and says where before you print "
+          "or save it. Nothing is changed without you: the message recommends the stress calibration and stress balancing."));
+    def->set_default_value(new ConfigOptionBool(false));
+    percent("stress_check_limit", L("Limit for loose parts"),
+        L("The warning comes when a part pulls at the print bed with more than this share of what the bed holds. That value is an estimate for a clean plate: "
+          "lower the limit if parts come loose without a warning, and raise it if warned parts stay on the bed."), 10, 150, 70);
+
+    const char *number_tooltip = L("The number that you read on the measuring stair at this strip of the stress calibration: the first one that you can see in "
+                                   "front of the foot. Measure as soon as all feet of all strips are free, and again about an hour later. 0 means not measured. "
+                                   "Three numbers of a row set the measured effect of the formula; if both rows are complete, the weaker effect counts. "
+                                   "The values belong to the filament that is selected now.");
+    for (auto [key, label] : {std::pair{"stress_balance_number_1", L("Strip 1, right after detaching")},
+                              std::pair{"stress_balance_number_2", L("Strip 2, right after detaching")},
+                              std::pair{"stress_balance_number_3", L("Strip 3, right after detaching")},
+                              std::pair{"stress_balance_later_1", L("Strip 1, one hour later")},
+                              std::pair{"stress_balance_later_2", L("Strip 2, one hour later")},
+                              std::pair{"stress_balance_later_3", L("Strip 3, one hour later")}}) {
+        def      = option(key, coInt, label, number_tooltip);
+        def->min = 0;
+        def->max = STRESS_LAST_NUMBER;
+        def->set_default_value(new ConfigOptionInt(0));
+    }
     percent("stress_balance_strength", L("Strength of the balancing"),
         L("How much of the calculated change is applied. 100 applies the calculated value, less weakens it and more strengthens it, "
           "up to the limits below."), 0, 200, 100);

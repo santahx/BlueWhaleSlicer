@@ -2,6 +2,7 @@
 
 #include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/ExPolygon.hpp"
+#include "libslic3r/I18N.hpp"
 #include "libslic3r/Layer.hpp"
 #include "libslic3r/LocalesUtils.hpp"
 #include "libslic3r/Point.hpp"
@@ -21,6 +22,9 @@
 #include <string_view>
 #include <utility>
 
+#undef L
+#define L(s) Slic3r::I18N::translate(s)
+
 namespace Slic3r { namespace Bluewhale {
 
 namespace {
@@ -31,6 +35,7 @@ constexpr double BRAKE_RADIUS  = 24.;  // mm
 constexpr double BRAKE_GAIN    = 2.;   // each percent of risk above the target slows down by 2 %
 constexpr double MIN_SPEED     = 30.;  // mm/s
 constexpr double MAX_BED       = 105.; // deg C
+constexpr double BRIDGE_SHARE  = 0.5;  // a bridge sags without cooling, so its fan follows the formula only this much
 constexpr double PIECE         = 3.;   // mm, long walls are divided into pieces of this length
 
 // Value of a G-code word such as X12.3 before the comment
@@ -61,6 +66,15 @@ double stress_factor(const StressSettings &s, const StressLimits &l)
     return std::exp(-0.0188 + 1.8663 * std::log(std::max(5., m.solid - l.room) / range) +
                     (0.784 * m.fan_tension * l.tension_effect + 0.21 * m.fan_bond * l.fan_effect) * (std::pow(s.fan, 0.7) - std::pow(REFERENCE_FAN, 0.7)) -
                     0.0088 * m.nozzle_bond * l.nozzle_effect * l.tension_effect * s.nozzle - 0.0211 * 56. / range * (l.bed + s.bed * l.tension_effect - m.bed));
+}
+
+double tension_factor(const StressSettings &s, const StressLimits &l)
+{
+    const StressMaterial &m     = l.material;
+    const double          range = m.solid - 24.;
+    return std::exp(1.8663 * std::log(std::max(5., m.solid - l.room) / range) +
+                    0.784 * m.fan_tension * l.tension_effect * (std::pow(s.fan, 0.7) - std::pow(REFERENCE_FAN, 0.7)) -
+                    0.0211 * 56. / range * (l.bed + s.bed * l.tension_effect - m.bed));
 }
 
 StressSettings choose_settings(double risk, double preset_fan, const StressLimits &l)
@@ -117,6 +131,7 @@ std::vector<StressPart> stress_parts(const Print &print, double nozzle_temperatu
                 const BoundingBox slices = get_extents(layer->lslices);
                 part.box.merge(BoundingBoxf(unscale(slices.min), unscale(slices.max)));
             }
+        part.object = object;
         for (const PrintInstance &instance : object->instances())
             part.shifts.push_back(unscale(instance.shift_without_plate_offset()));
         out.push_back(std::move(part));
@@ -203,6 +218,7 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
     s.bed    = std::min(std::round(s.bed * out->m_strength), l.max_bed);
     s.nozzle = std::min(std::round(s.nozzle * out->m_strength), l.max_nozzle);
     out->m_settings   = s;
+    out->m_fan_cut    = base > 0. ? std::clamp(1. - s.fan / base, 0., 1.) : 0.;
     out->m_risk_after = out->m_risk * stress_factor(s, l);
     out->m_risk *= stress_factor({base, 0., 0.}, l); // with the values of the presets
     if (out->m_risk_after > l.target + 0.005)
@@ -272,6 +288,16 @@ double StressBalance::fan_limit(double z) const
     return m_settings.fan;
 }
 
+double StressBalance::bridge_fan(double fan) const
+{
+    if (m_z <= FIRST_Z)
+        return fan;
+    double cut = m_fan_cut;
+    if (m_calibration && m_fan_first > 0.)
+        cut = m_strips.empty() ? 0. : (1. - m_fan_last / m_fan_first) * m_strips[m_strip].share;
+    return std::round(fan * (1. - BRIDGE_SHARE * cut));
+}
+
 std::string StressBalance::start_strip(const Strip &strip)
 {
     constexpr double LINE_Z = 0.25, LINE_GAP = 1.2; // mm
@@ -335,7 +361,7 @@ std::string StressBalance::process_layer(std::string &&gcode)
     }
 
     // The lowest fan value while extruding is the basic cooling of the layer. Higher ones are for overhangs inside
-    // normal walls, and stay.
+    // normal walls, and are lowered less.
     double basic = -1.;
     {
         double fan = m_fan;
@@ -357,10 +383,12 @@ std::string StressBalance::process_layer(std::string &&gcode)
     auto wanted_fan = [&]() {
         if (m_calibration) {
             const double fan = m_fan_first + (m_fan_last - m_fan_first) * (m_strips.empty() ? 0. : m_strips[m_strip].share);
-            return m_keep_fan || m_z <= FIRST_Z ? m_fan : std::round(std::clamp(fan / 100., 0., 1.) * 255.);
+            return m_z <= FIRST_Z ? m_fan : m_bridge ? bridge_fan(m_fan) : std::round(std::clamp(fan / 100., 0., 1.) * 255.);
         }
-        if (m_fan <= 0. || m_keep_fan || (basic > 0. && m_fan > basic + 1.))
+        if (m_fan <= 0.)
             return m_fan;
+        if (m_bridge || (basic > 0. && m_fan > basic + 1.))
+            return bridge_fan(m_fan);
         return std::min(m_fan, std::round(fan_limit(m_z) * 255.));
     };
     auto send_feed = [&](std::string line, double feed) {
@@ -394,7 +422,7 @@ std::string StressBalance::process_layer(std::string &&gcode)
                 type = line.substr(11);
             if (!type.empty()) {
                 m_wall     = type == "Outer wall" || type == "Inner wall";
-                m_keep_fan = type == "Overhang wall" || type == "Bridge" || type == "Internal Bridge";
+                m_bridge   = type == "Overhang wall" || type == "Bridge" || type == "Internal Bridge";
             }
             if (boost::starts_with(line, ";Z:"))
                 m_z = string_to_double_decimal_point(line.substr(3));

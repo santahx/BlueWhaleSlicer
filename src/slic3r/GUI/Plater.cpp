@@ -1,5 +1,6 @@
 #include "Plater.hpp"
 #include "libslic3r/Bluewhale/StressCalibration.hpp"
+#include "slic3r/GUI/Bluewhale/StressWarning.hpp"
 #include "../Utils/NetworkAgent.hpp"
 #include "IPrinterAgent.hpp"
 #include "CalibUtils.hpp"
@@ -13899,6 +13900,8 @@ void Plater::priv::on_action_print_plate(SimpleEvent&)
 
 void Plater::priv::open_machine_select_dialog(int plate_idx, PrintFromType print_type)
 {
+    if (!confirm_stress_warning(q, plate_idx == PLATE_ALL_IDX ? -1 : plate_idx)) // BlueWhale
+        return;
     // BBS
     if (!m_select_machine_dlg)
         m_select_machine_dlg = new SelectMachineDialog(q);
@@ -13985,6 +13988,8 @@ int Plater::priv::update_print_required_data(Slic3r::DynamicPrintConfig config, 
 
 void Plater::priv::on_action_send_to_printer(bool isall)
 {
+    if (!confirm_stress_warning(q, isall ? -1 : partplate_list.get_curr_plate_index())) // BlueWhale
+        return;
 	if (!m_send_to_sdcard_dlg) m_send_to_sdcard_dlg = new SendToPrinterDialog(q);
     if (isall) {
         m_send_to_sdcard_dlg->prepare(PLATE_ALL_IDX);
@@ -17902,7 +17907,9 @@ void Plater::calib_stress(const Calib_Params& params, bool stair)
             ModelObject *object = model().objects.front();
             object->name        = into_u8(_L("Measuring stair"));
             solid(object->config, false);
+            // A step is one layer high, as next to strip 1.
             object->config.set_key_value("layer_height", new ConfigOptionFloat(0.2));
+            object->layer_config_ranges[{STRESS_LEG_Z, 100.}].set_key_value("layer_height", new ConfigOptionFloat(STRESS_LEG_LAYER));
             object->config.set_key_value("enable_support", new ConfigOptionBool(false));
             changed_objects({0});
         }
@@ -19652,6 +19659,8 @@ void Plater::export_gcode(bool prefer_removable)
 {
     if (p->model.objects.empty())
         return;
+    if (!confirm_stress_warning(this, p->partplate_list.get_curr_plate_index())) // BlueWhale
+        return;
 
     //if (get_view3D_canvas3D()->get_gizmos_manager().is_in_editing_mode(true))
     //    return;
@@ -19760,6 +19769,8 @@ void Plater::send_to_printer(bool isall)
 void Plater::export_gcode_3mf(bool export_all)
 {
     if (p->model.objects.empty())
+        return;
+    if (!confirm_stress_warning(this, export_all ? -1 : p->partplate_list.get_curr_plate_index())) // BlueWhale
         return;
 
     if (p->process_completed_with_error == p->partplate_list.get_curr_plate_index())
@@ -21182,6 +21193,8 @@ void Plater::send_gcode_legacy(int plate_idx, Export3mfProgressFn proFn)
 
     PrintHostJob upload_job(physical_printer_config);
     if (upload_job.empty())
+        return;
+    if (!confirm_stress_warning(this, plate_idx == PLATE_ALL_IDX ? -1 : plate_idx == PLATE_CURRENT_IDX ? p->partplate_list.get_curr_plate_index() : plate_idx)) // BlueWhale
         return;
 
     // Orca: the use_3mf printer option makes us send a .gcode.3mf to the printer
