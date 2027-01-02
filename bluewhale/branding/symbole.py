@@ -458,8 +458,131 @@ def zeichne(name):
     g = min(b / feld[0], h / feld[1]); x, y = (b - feld[0] * g) / 2, (h - feld[1] * g) / 2
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{n(b)}" height="{n(h)}" viewBox="0 0 {n(b)} {n(h)}"><g transform="translate({n(x)} {n(y)}) scale({g:.5f})">{inhalt}</g></svg>\n'
 
+# --- Geraeteansicht --------------------------------------------------------------------------------------------
+# Eigene, neutrale Zeichen statt der Bambu-Bilder: kein Logo und kein nachgezeichnetes Geraet, nur die Bauart.
+# "@BxH" steht fuer Zeichen mit festen Massen: dort malt das Programm Filamentfarben dahinter oder setzt Bilder aneinander.
+Z["face recognition"] = Z["face"]
+def netz(o, u, l=4.6, r=19.4): return s(f"M{n(l)} {n(o)}V{n(u)}M{n(r)} {n(o)}V{n(u)}", WEISS, 2.4)
+def platte(y): return q(5.4, y, 13.2, 2.2, 1, LAGUNE)
+def kopf(x, y=8.4, g=.44): return duese(x, y, g, WEISS, KORALLE)
+def geschlossen(innen): return q(2.4, 1.8, 19.2, 19, 2.6, WEISS) + q(4.8, 5.2, 14.4, 13.2, 1.4, TIEF) + q(15.6, 2.8, 3.6, 1.3, .6, WAL) + s("M6 22.4H8M16 22.4H18", GISCHT, 2) + innen
+def offen(): return q(2.6, 18.6, 18.8, 3.4, 1.4, WEISS) + s("M5 18V3.4H19V18", WEISS, 2.2) + s("M5 8.6H19", GISCHT, 1.8) + kopf(12, 10.4, .46) + platte(15.6)
+def gestell(): return qr(3.2, 2.6, 17.6, 18, 1.6, WEISS, 2.3) + s("M4 7H20", GISCHT, 1.6) + kopf(12, 9, .44) + platte(15.4)
+KAMMER, ZWEIKOPF = geschlossen(kopf(12, 8.6) + platte(15.2)), geschlossen(kopf(9, 8.6, .4) + kopf(15, 8.6, .4) + platte(15.2))
+z("printer_thumbnail printer_thumbnail_N6 printer_thumbnail_o1e printer_thumbnail_o1s printer_thumbnail_p1s printer_thumbnail_x1c printer_thumbnail_x1e monitor_status_empty", mitte(KAMMER, .94))
+z("printer_thumbnail_h2d", mitte(ZWEIKOPF, .94)); z("printer_thumbnail_n1 printer_thumbnail_n2s", mitte(offen(), .94)); z("printer_thumbnail_p1p", mitte(gestell(), .94))
+z("monitor_status_empty", t(KAMMER, 1, 5, .78) + s("M17.6 5.4H20.6L17.6 9.2H20.6M21 1.4H23L21 4H23", GISCHT, 1.3))
+z("monitor_placeholder printer_file", q(0, 0, 24, 24, 0, TIEF) + mitte(KAMMER, .46)); Z["printer_file"] = "@31x20" + q(0, 0, 31, 20, 0, TIEF) + t(KAMMER, 9.5, 4, .5)
+def rolle(x, y, g=1.0, farbe=LAGUNE, rand=WEISS): return t(k(0, 0, 5.2, rand) + ring(0, 0, 3.2, farbe, 2) + k(0, 0, 1.1, TIEF), x, y, g)
+def neben(bild, x=18, y=13): return t(bild, 0, 2.4, .8) + k(x, y, 6, NACHT) + rolle(x, y)
+z("ext_image_default ext_image_n7 ext_image_o1s ext_image_xp disable_ams_demo_icon", neben(KAMMER)); z("ext_image_n1 ext_image_n2s", neben(offen()))
+ZWEI = lambda oben, unten: t(ZWEIKOPF, 0, 2.4, .8) + k(18.6, 6.6, 5.4, NACHT) + rolle(18.6, 6.6, .88, *oben) + k(18.6, 17.6, 5.4, NACHT) + rolle(18.6, 17.6, .88, *unten)
+z("ext_image_o_right", ZWEI((LAGUNE, WEISS), (WELLE, AUS))); z("ext_image_o_left", ZWEI((WELLE, AUS), (LAGUNE, WEISS)))
+def kasten(zahl, farbe=LAGUNE):
+    b = {1: 9, 4: 20}[zahl]; x = 12 - b / 2
+    return f(f"M{n(x)} 11V8Q{n(x)} 5 {n(x + 3)} 5H{n(x + b - 3)}Q{n(x + b)} 5 {n(x + b)} 8V11Z", GISCHT) + "".join(q(x + 1.6 + i * 4.4, 6.6, 3.4 if zahl > 1 else 5.8, 7.6, 1, farbe) for i in range(zahl)) + q(x - .6, 12.4, b + 1.2, 6.8, 1.8, WEISS) + "".join(k(x + 3.3 + i * 4.4 + (1.2 if zahl == 1 else 0), 15.8, 1.2, TIEF) for i in range(zahl))
+z("ams_1_tray", kasten(1)); z("ams_4_tray ams_icon monitor_upgrade_ams", kasten(4)); z("extra_icon", s("M12 21V3.4M6.4 21H17.6M5 7.4H19M5 16H19", WEISS, 2.2) + "".join(rolle(x, y, .78) for x in (5.2, 18.8) for y in (7.4, 16)))
+z("monitor_upgrade_ext", q(2, 5, 20, 14, 2.4, WEISS) + q(4.2, 7.2, 9.6, 9.6, 1.2, TIEF) + welle(12, LAGUNE, 1.9, 5.6, 12.4, 1.2, 2) + k(18, 9.4, 1.5, KORALLE) + k(18, 14.6, 1.5, WAL))
+z("air_pump", q(3, 7, 18, 13.6, 3, WEISS) + t(schraube(), 5.8, 7.6, .52) + k(12, 13.8, .1, WEISS) + q(8, 2.4, 8, 5.4, 1.6, GISCHT) + k(12, 13.8, 5.6, TIEF) + t(schraube(0, 0, .46), 12, 13.8))
+
+# Ladeweg: Schlauch und Kopf stossen aneinander, der Kopf hat ein Fenster fuer die Filamentfarbe.
+def schlauch(farbe, pfeile=""):
+    z_ = q(.9, .3, 6.8, 51.4, 1.2, MEER) + s("M1.2 1V51M7.4 1V51", farbe, .9)
+    for y in (21, 34, 47) if pfeile else (): z_ += s(f"M2.7 {y - (1 if pfeile == 'ab' else -1)}L4.3 {y + (.8 if pfeile == 'ab' else -.8)}L5.9 {y - (1 if pfeile == 'ab' else -1)}", farbe, 1.1)
+    return "@9x52" + z_
+z("pipe_of_empty", schlauch(AUS)); z("pipe_of_filled", schlauch(LAGUNE))
+for a, r in (("loading", "ab"), ("unloading", "auf")): z(f"pipe_of_{a}_selected", schlauch(LAGUNE, r)); z(f"pipe_of_{a}_unselected", schlauch(GISCHT, r))
+def druckkopf(b, h, o, m, u, loch, farbe=WEISS, rand=LAGUNE, fuellung=None):
+    """Kopf b x h: Zulauf bei x = o, Gehaeuse, Fenster loch = (x, y, r), Duese bei x = u. Ohne fuellung ist das Fenster offen."""
+    x, y, r = loch; unten = h * m
+    koerper = f"M3 {n(h * .11)}H{n(b - 3)}Q{n(b - .8)} {n(h * .11)} {n(b - .8)} {n(h * .11 + 2.2)}V{n(unten)}H.8V{n(h * .11 + 2.2)}Q.8 {n(h * .11)} 3 {n(h * .11)}Z"
+    auge_ = f"M{n(x - r)} {n(y)}A{n(r)} {n(r)} 0 1 0 {n(x + r)} {n(y)}A{n(r)} {n(r)} 0 1 0 {n(x - r)} {n(y)}Z"
+    return (f"@{b}x{h}" + q(o - b * .16, 0, b * .32, h * .14, .8, GISCHT) + f(koerper + auge_, farbe, ' fill-rule="evenodd"') + (k(x, y, r, fuellung) if fuellung else "") + ring(x, y, r, rand, 1.3)
+            + q(2, unten + .6, b - 4, h * .07, .6, WAL) + f(f"M{n(u - b * .24)} {n(unten + h * .08 + .8)}H{n(u + b * .24)}L{n(u + b * .07)} {n(h - .4)}H{n(u - b * .07)}Z", KORALLE))
+z("left_nozzle", druckkopf(14, 37, 7.8, .76, 8, (7.9, 18, 3.5))); z("right_nozzle", druckkopf(15, 38, 6.2, .76, 6.4, (6.2, 18.3, 3.5))); z("single_nozzle_n", druckkopf(19, 37, 9.4, .76, 9.4, (11, 15.2, 4.6))); z("single_nozzle_xp", druckkopf(35, 51, 17.8, .8, 17.5, (17.5, 27, 7.4)))
+for seite, x in (("left", 13.8), ("right", 10)):
+    for art, farbe, rand in (("active", WEISS, WAL), ("unactive", AUS, WELLE)):
+        for voll, innen in (("filled", LAGUNE if art == "active" else WAL), ("empty", TIEF)): z(f"{seite}_extruder_{art}_{voll}", druckkopf(24, 62, x, .76, x, (x, 30, 6.6), farbe, rand, innen))
+
+# Spulen: zwischen den Scheiben bleibt es frei, dort liegt die Filamentfarbe.
+def ell(x, y, a, b, fuell, strich=None, w=2.0): return f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(a)}" ry="{n(b)}" fill="{fuell}"' + (f' stroke="{strich}" stroke-width="{n(w)}"' if strich else "") + "/>"
+def rad(b, h, links, rechts, a, rand, w=2.0, innen="", hinten=None, steg=.8):
+    y, r, c = h / 2, h / 2 - w - .6, hinten or a
+    return (f"@{b}x{h}" + innen + s(f"M{n(links)} {n(y - r * steg)}H{n(rechts)}M{n(links)} {n(y + r * steg)}H{n(rechts)}", rand, w * .8) + ell(rechts, y, c, r, WEISS, rand, w) + ell(rechts, y, c * .45, r * .62, GISCHT)
+            + ell(links, y, a, r, WEISS, rand, w) + ell(links, y, a * .5, r * .5, WAL) + ell(links, y, a * .22, r * .2, TIEF))
+for zustand, farbe in (("", AUS), ("_hover", WAL), ("_selected", LAGUNE)):
+    z("extra_ams_tray_mid" + zustand, rad(53, 76, 9.7, 45.9, 7.9, farbe, hinten=5.4, steg=.84)); z("extra_ams_tray_left" + zustand, rad(58, 80, 11.4, 47.4, 7.9, farbe, hinten=5.4).replace("@58x80", "@58x80" + q(49, 34.6, 8.6, 10.8, 1.4, GISCHT))); z("extra_ams_tray_right" + zustand, rad(58, 80, 11.4, 47.4, 7.9, farbe, hinten=5.4) + q(.4, 35, 11, 10, 1.4, GISCHT))
+def karo(x, y, b, h, feld): return q(x, y, b, h, 0, WEISS) + "".join(q(x + i * feld, y + j * feld, min(feld, b - i * feld), min(feld, h - j * feld), 0, "#C4D3E2") for i in range(math.ceil(b / feld)) for j in range(math.ceil(h / feld)) if (i + j) % 2)
+z("ams_wheel_narrow", rad(22, 24, 5.5, 16.8, 3, AUS, 1.1)); z("filament_transparent", rad(22, 23, 5.5, 16.8, 3, AUS, 1.1, karo(5.5, 3.6, 11.3, 15.8, 2.9))); z("filament_dark_transparent", rad(30, 40, 7.2, 23.2, 4.2, AUS, 1.6, karo(7.2, 5.4, 16, 29.2, 4))); z("filament_green", rad(30, 40, 7.2, 23.2, 4.2, AUS, 1.6, q(7.2, 5.4, 16, 29.2, 0, LAGUNE)))
+
+# Duesenwechsler und Zwei-Duesen-Abfrage
+def wechselduese(farbe=WEISS, kern=LAGUNE, spitze=KORALLE): return q(2, 1, 16, 12, 2, farbe) + s("M4.6 5H15.4M4.6 9H15.4", kern, 1.5) + q(6, 14.4, 8, 17, 1.2, farbe) + s("M10 17V29", kern, 1.9) + f("M5 32.6H15L11.6 44H8.4Z", spitze)
+z("dev_rack_nozzle_normal", "@20x46" + wechselduese()); z("dev_rack_nozzle_empty", "@20x46" + wechselduese(WELLE, TIEF, WELLE)); z("dev_rack_nozzle_error", "@20x46" + wechselduese(WEISS, ROT, ROT)); z("dev_rack_nozzle_unknown", "@20x46" + wechselduese(GISCHT, AUS, AUS))
+z("dev_rack_nozzle_print_job", "@14x22" + t(wechselduese(), 2.6, .6, .45)); z("hotend_thumbnail", "@45x67" + t(wechselduese(), 8.4, .6, 1.42)); z("dev_rack_nozzle_error_icon dev_ams_dry_ctr_disable", Z["error"]); z("dev_ams_dry_ctr_enable", Z["completed"])
+z("dev_rack_home", HAUS); z("dev_rack_row_up", ring(12, 12, 9.6, WEISS, 2) + pfeil(12, 17, 12, 7, LAGUNE, 2.3, 4))
+def zweikopf(links, rechts, einzeln=False, haken_=()):
+    """links/rechts: gewaehlt oder nicht; einzeln: die rechte Duese fehlt."""
+    z_ = q(8, 8, 92, 78, 12, WELLE) + q(14, 14, 80, 66, 8, TIEF) + welle(32, WAL, 4, 24, 84, 4, 2) + q(100, 54, 12, 22, 3, GISCHT)
+    for x, an, fort in ((34, links, False), (74, rechts, einzeln)):
+        z_ += t(q(-13, 0, 26, 24, 4, MEER if fort else WEISS) + q(-7, 26, 14, 18, 2, MEER if fort else GISCHT) + f("M-9 46H9L3 62H-3Z", MEER if fort else LAGUNE if an else AUS), x, 62)
+        if an: z_ += k(x, 74, 11.5, NACHT) + k(x, 74, 9.6, ALGE) + s(f"M{x - 4.6} 74.4L{x - 1.2} 77.8L{x + 4.8} 70.8", NACHT, 3)
+    return "@117x133" + z_
+for name, a in (("both_selected", (1, 1)), ("left_selected", (1, 0)), ("right_selected", (0, 1)), ("none_selected", (0, 0)), ("left_selected_single", (1, 0, True)), ("none_selected_single", (0, 0, True))): z("extruder_badge_" + name, zweikopf(*a))
+TRAEGER = q(1, 4, 84, 80, 14, WELLE) + q(6, 9, 74, 70, 10, TIEF) + q(85, 62, 12.6, 16, 3, GISCHT); FEST = q(20, 56, 22, 16, 3, AUS) + f("M23 74H39L33 88H29Z", AUS)
+z("dev_rack_toolhead_empty", "@98x92" + TRAEGER + FEST); z("dev_rack_toolhead_normal", "@98x102" + TRAEGER + FEST + s("M53 48V34H58.4A4.4 4.4 0 0 1 58.4 42.8H53M58 42.8L62.6 48", WEISS, 2.6) + t(wechselduese(), 47.6, 55, 1))
+
+# Filamentkasten: Schalter, Feuchte, Abgleich
+SONNE = lambda c: ring(12, 12, 4.2, c, 2.3) + s("".join(f"M{n(12 + 7.4 * math.cos(a))} {n(12 + 7.4 * math.sin(a))}L{n(12 + 9.8 * math.cos(a))} {n(12 + 9.8 * math.sin(a))}" for a in (i * math.pi / 4 for i in range(8))), c, 2.2)
+z("ams_drying", SONNE(AUS)); z("ams_is_drying dev_ams_dry_ctr_heating_icon", SONNE(SAND)); z("ams_arrow", "@20x8" + pfeil(1.4, 4, 18.4, 4, WEISS, 1.3, 3.4)); z("ams_fila_sync", t(spule(), 0, 0, .78) + k(17, 17, 6.8, NACHT) + t(kreislauf(WEISS, LAGUNE), 10.6, 10.6, .53)); z("ams_nozzle_sync", kreislauf() + k(12, 12, 5, NACHT) + duese(12, 12.3, .66, WEISS, KORALLE))
+# Stift und Auge liegen auf der Filamentfarbe: mit dunklem Saum sind sie auf hellen und dunklen Farben zu sehen.
+SAUM = lambda inhalt: f'<g stroke="{NACHT}" stroke-width="3.4" stroke-linejoin="round">' + re.sub(r'fill="#[0-9A-F]{6}"', f'fill="{NACHT}"', inhalt) + "</g>" + inhalt
+z("ams_editable", mitte(SAUM(stift()), .88)); z("ams_readonly", mitte(SAUM(auge()), .9))
+for i in range(8): z(f"ams_rfid_{i}", dreh(mitte(s("M20.4 12A8.4 8.4 0 1 1 12 3.6", GISCHT, 2.8) + f("M11.4 -1.2L18 3.6L11.4 8.4Z", LAGUNE), .72), i * 45))
+z("ams_refresh_normal", Z["ams_rfid_0"]); z("ams_refresh_selected", Z["ams_rfid_0"].replace(GISCHT, WEISS).replace(LAGUNE, KORALLE)); z("dev_ams_rearrange", mitte(s("M20.4 12A8.4 8.4 0 1 1 12 3.6", KORALLE, 2.8) + f("M11.4 -1.2L18 3.6L11.4 8.4Z", KORALLE), .92))
+for i in range(4): z(f"refresh_nozzle_{i + 1}", "@6x10" + t(s("M0 -2.2A2.2 2.2 0 1 1 -2.2 0", LAGUNE, 1.1), 3, 5, 1, i * 90))
+Z["refresh_nozzle"] = Z["refresh_nozzle_1"]
+for art, c, e in (("normal", WEISS, GISCHT), ("hover", WEISS, LAGUNE), ("press", LAGUNE, LAGUNE)): z("ams_setting_" + art, regler().replace(WEISS, c).replace(LAGUNE, e).replace(KORALLE, e))
+TROPFENFORM = Polygon([(12 + 10.6 * math.sin(w) * (math.sin(w / 2) ** 1.25), 13.1 - 9.9 * math.cos(w)) for w in (i * math.pi / 60 for i in range(120))]).buffer(0)
+GLYPHE = {"A": "M-2.6 4L0 -4L2.6 4M-1.7 1.4H1.7", "B": "M-2.2 -4V4H.6A2.1 2.1 0 0 0 .6 -.2H-2.2H.3A1.9 1.9 0 0 0 .3 -4Z", "C": "M2.6 -2.6A3.6 4 0 1 0 2.6 2.6", "D": "M-2.4 -4V4H-.4A4 4 0 0 0 -.4 -4Z", "E": "M2.2 -4H-2.2V4H2.2M-2.2 0H1.6",
+          "F": "M2.2 -4H-2.2V4M-2.2 0H1.6", "L": "M-2 -4V4H2.2", "P": "M-2.2 4V-4H.4A2.3 2.3 0 0 1 .4 .6H-2.2", "S": "M2.3 -2.8Q1.4 -4 0 -4A2 2 0 0 0 0 0A2 2 0 0 1 0 4Q-1.6 4 -2.4 2.8", "T": "M-2.6 -4H2.6M0 -4V4", "X": "M-2.4 -4L2.4 4M2.4 -4L-2.4 4"}
+def wort(text, x, y, g, farbe=WEISS, w=2.0): return "".join(t(s(GLYPHE[c], farbe, w), x + (i - (len(text) - 1) / 2) * 7.4 * g, y, g) for i, c in enumerate(text))
+def umriss(form): return "".join("M" + "L".join(f"{n(a)} {n(b)}" for a, b in p.exterior.simplify(.03).coords[:-1]) + "Z" for p in getattr(form, "geoms", [form]))
+for i, (buchstabe, hoehe) in enumerate(zip("EDCBA", (2, 7.6, 11.8, 15.8, 19.2)), 1):
+    see = Polygon([(x / 4, hoehe + (.8 * math.sin(x / 4 * math.pi / 5) if i > 1 else 0)) for x in range(97)] + [(24, 25), (0, 25)])
+    bild = f(umriss(TROPFENFORM), TIEF) + f(umriss(TROPFENFORM.intersection(see)), WAL) + s(umriss(TROPFENFORM), WEISS, 1.5)
+    z(f"hum_level{i}_no_num", bild); z(f"hum_level{i}", bild + wort(buchstabe, 12, 14.2, .92, NACHT, 4) + wort(buchstabe, 12, 14.2, .92, WEISS, 2.1))
+z("hum_popup_close", kreuz(GISCHT)); z("flush_mode_panel_icon", spule() + marke("minus", ALGE)); z("backup_tips_img", kreislauf()); z("backup_current_use1", haken(WEISS, 3.4)); z("backup_current_use2", haken(NACHT, 3.4))
+WEICHE = lambda c: s("M-5 -2.6H-2.4L2.4 2.6H5M-5 2.6H-2.4L2.4 -2.6H5M3.6 -4L5 -2.6L3.6 -1.2M3.6 1.2L5 2.6L3.6 4", c, 1.3)
+z("fila_switch", "@17x9" + q(0, 0, 17, 9, 2, WELLE) + t(WEICHE(WEISS), 8.5, 4.5, .84)); z("fila_switch_error", "@33x18" + q(0, 0, 33, 18, 3, ROT) + t(WEICHE(WEISS), 16.5, 9, 1.7))
+
+# Kamera, Aufnahme, Karte: Schalter in der Kopfzeile (38 x 22). Aus = gedeckt, an = Lagune.
+def schalter(name, form):
+    for zustand, c, e in (("on", WEISS, LAGUNE), ("off", AUS, AUS)): z(f"{name}_{zustand}", "@38x22" + t(form(c, e), 8, 0, .92))
+KAMERA = lambda c, e: q(2, 6, 14.4, 12.6, 3, c) + f("M17.6 10.6L22.4 7.4V17.2L17.6 14Z", c) + k(9.2, 12.3, 3.9, TIEF) + k(9.2, 12.3, 2.3, e)
+schalter("monitor_vcamera", KAMERA); schalter("monitor_recording", lambda c, e: ring(12, 10.4, 7.4, c, 2.4) + k(12, 10.4, 3.9, e) + s("M6.4 21.4H17.6", c, 2.4))
+schalter("monitor_timelapse", lambda c, e: s("M4 12.4A8.4 8.4 0 1 0 7 6", c, 2.4) + f("M9.6 2.4L9.2 9.8L3 6.2Z", e) + s("M12.4 8V12.8L15.6 15", e, 2.2))
+z("video_state_on", "@20x14" + t(KAMERA(WEISS, LAGUNE), .6, -2.4, .77)); z("video_state_off", "@20x14" + t(KAMERA(AUS, AUS), .6, -2.4, .77)); z("monitor_camera", "@32x18" + t(KAMERA(WEISS, LAGUNE), 6, -1.8, .88))
+z("camera_switch", "@38x22" + t(KAMERA(WEISS, LAGUNE), 1, 3, .74) + pfeil(23, 8, 34, 8, GISCHT, 1.7, 3) + pfeil(34, 14, 23, 14, LAGUNE, 1.7, 3))
+KARTE = f("M7.6 2.4H18Q20 2.4 20 4.4V19.6Q20 21.6 18 21.6H6Q4 21.6 4 19.6V6Z", WEISS) + s("M9 5.6V8.6M12.4 5.6V8.6M15.8 5.6V8.6", WAL, 1.9)
+for zustand, m in (("normal", "haken"), ("abnormal", "minus"), ("no", "kreuz")): z("sdcard_state_" + zustand, "@38x22" + t((blass(KARTE) if zustand == "no" else KARTE) + marke(m), 8, -.4, .92))
+z("media_empty", "@240x160" + t(KAMERA(AUS, AUS), 84, 42, 3) + s("M160 52H176L160 70H176M182 32H192L182 44H192", AUS, 4)); z("media_failed", "@240x160" + t(kreislauf(AUS, AUS), 90, 50, 2.5) + t(s("M12 6V13M12 17.4V17.6", ROT, 3), 103.2, 63.2, 1.4))
+BILD = q(2.6, 4, 18.8, 16, 3, WEISS) + k(8, 9, 1.9, SAND) + f("M4.6 17.8L9.6 12.4L12.6 15.4L16 11L19.6 17.8Z", WAL)
+z("single_little_photo", BILD); z("dev_hms_diag_loading", "@117x88" + k(58, 44, 34, MEER) + t(BILD, 34, 20, 2) + blase(17, 64, 5) + blase(100, 18, 4) + blase(104, 36, 2.6))
+
+# Uebrige Dialoge
+for i in "12":
+    ziffer = {"1": "M9.4 8.8L12.4 6.4V17.6M9.4 17.6H15.4", "2": "M8.6 9.4A3.5 3.5 0 0 1 15.4 9.4Q15.4 11.4 8.6 17.4H15.6"}[i]; z("step_" + i, scheibe(ziffer, LAGUNE, NACHT, 2.4)); z(f"step_{i}_ready", scheibe(ziffer, WELLE, GISCHT, 2.4))
+ECKE = lambda c, h: "@20x20" + f("M0 0H15Q20 0 20 5V20Z", c) + s("M9.4 6L12 8.6L16.4 3.8", h, 2)
+z("badge mapping_item_checked dev_rack_nozzle_selected", ECKE(LAGUNE, NACHT)); z("cali_page_caption_prev", mitte(pfeil(20, 12, 4, 12, WEISS, 2.4, 6), .72)); Z["cali_page_caption_prev_hover"] = Z["cali_page_caption_prev"].replace(WEISS, LAGUNE)
+z("bind_device_ping_code", s("M12 4V20M4 12H20", WEISS, 3.6)); z("extrusion_calibrati_open_button", s("M4 9.4V4H9.4M4.6 4.6L10 10M20 14.6V20H14.6M19.4 19.4L14 14", LAGUNE, 2.4) + s("M14.6 4H20V9.4M9.4 20H4V14.6", WEISS, 2.4))
+GLIED = s("M-3 -5H-7.6A5 5 0 0 0 -7.6 5H-3M3 -5H7.6A5 5 0 0 1 7.6 5H3", WEISS, 2.2)
+z("bind_machine", "@34x14" + t(GLIED + s("M-5 0H5", LAGUNE, 2.2), 17, 7)); z("unbind_machine", "@36x28" + t(GLIED + s("M3 -8.6L-3 8.6", KORALLE, 2.4), 18, 14, 1.1))
+for art, text, farbe in (("excel", "XLS", ALGE), ("pdf", "PDF", ROT), ("txt", "TXT", WAL)): z("placeholder_" + art, mitte(zettel(q(2, 11.4, 20, 8, 1.8, farbe) + wort(text, 12, 15.4, .62, NACHT, 2.1)), .5))
+z("reduce_triangles", s("M11 3L1.8 20.4H11ZM8 8.8H11M4.9 14.6H11M8 8.8L11 14.6L8 20.4L4.9 14.6L8 8.8M8 20.4L11 14.6", WEISS, 1.3) + f("M13 3L22.2 20.4H13Z", LAGUNE, f' stroke="{LAGUNE}" stroke-width="1.3" stroke-linejoin="round"')); z("step_thumb", "@47x47" + k(23.3, 23.3, 17, WAL) + ring(23.3, 23.3, 16.4, WEISS, 1.6) + s("M17 17.6H29.6M17 23.3H29.6M17 29H29.6", WEISS, 2.4))
+
+
 def main():
-    eigen = set((HIER / "symbole.txt").read_text().split()) if (HIER / "symbole.txt").exists() else set()
+    eigen = set((HIER / "symbole.txt").read_text().splitlines()) if (HIER / "symbole.txt").exists() else set()
     fertig, fehlt = [], []
     for p in sorted(ORIGINAL.glob("*.svg")):
         if (ZIEL / p.name).exists() and p.stem not in eigen and p.stem not in ("param_concentric",): continue  # Logos aus logo.py
