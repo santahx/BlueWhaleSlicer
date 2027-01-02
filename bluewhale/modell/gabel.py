@@ -2,7 +2,8 @@
 Aufruf: gabel.py ../../resources/calib/stress_balance (braucht numpy, manifold3d, trimesh)
 Streifen: drei einzelne Teile (ohne, halbe, volle Formel), die nacheinander gedruckt werden. Der Griff bleibt auf der Druckplatte, dann
 steht jeder Streifen am freien Ende so weit hoch, wie seine Spannung ihn biegt. Treppe: die Stufe, die unter den letzten Fuss passt, ist
-der Messwert. Die Fuesse sind nur so breit wie der Streifen: groessere haften so stark, dass sie die Spannung beim Abkuehlen festhalten. Die
+der Messwert. Die Fuesse sind nur so breit wie der Streifen und haben rundum einen flachen Rand von zwei Lagen: er haelt sie beim
+Drucken und soll sich beim Biegen der Platte abschaelen; 7 mm runde Fuesse (38 mm2), die nach oben dicker wurden, hafteten zu stark. Die
 Beine sind bis oben kraeftig, damit beim Biegen der Platte der Fuss loslaesst und nicht das Bein bricht. Die Treppe liegt bei Streifen 1 mit auf der Platte. Sie ist nur so hoch wie die Beine,
 damit der Streifen selbst nicht langsamer gedruckt wird als die anderen; treppe.stl ist dieselbe einzeln."""
 import sys, numpy as np, manifold3d as m, trimesh
@@ -12,8 +13,7 @@ DICK, BEIN, DECK = 1.8, 7.12, 4.                   # Leiste: Dicke, Beinhoehe, D
 BEINE, TEILUNG, LAENGE, SCHRAEG = 9, 14., 5., 1.   # Beine, Abstand, Beinlaenge, 45-Grad-Fase
 GRIFF, WAND, GRIFFB = 12., .9, 6.                  # Griff: Laenge, Wanddicke der Querwaende, halbe Breite
 RANDH, WELLE, RANDB = .4, .9, 9.1                  # Rand um den Griff: Hoehe, Welle, Abstand nach hinten. Nicht nach vorn, dort faehrt der Kopf dicht am fertigen Streifen
-FUSSL, FUSSH, HALS = 7., .4, 5.8                  # Fuss mit runden Enden, 12 mm2: Laenge, gerades Stueck, Hoehe, ab der er so lang wie das Bein ist.
-                                                   # 7 mm runde Teller (38 mm2) hafteten zu stark, 6,6 mm2 loesten sich beim Drucken
+BRIM, BRIMH = 2., .4                               # Rand um jeden Fuss: Breite, Hoehe (zwei Lagen). Ohne ihn loesten sich Fuesse von 6,6 mm2 beim Drucken
 STUFEN, FEIN, LAUF, TBREIT, ERSTE, STUFE = 18, 12, 4., 6., .4, .28  # Treppe: bis Stufe FEIN je STUFE (eine Lage) hoch, darueber doppelt, fuer Kunststoffe,
 # die staerker schrumpfen. Durchgehend fein waere sie so flach, dass bei viel Biegung der vorletzte Fuss zuerst anstoesst.
 def hoehe(n): return ERSTE + STUFE*(n + np.maximum(0, n - FEIN))
@@ -37,13 +37,12 @@ def leiste():
         x = k*TEILUNG; a, b = x - LAENGE/2, x + LAENGE/2; r = b if k == BEINE else b + SCHRAEG
         t.append(M.extrude(CS([[(a, 0), (b, 0), (b, BEIN - SCHRAEG), (r, BEIN), (r, BEIN + .1), (a - SCHRAEG, BEIN + .1), (a - SCHRAEG, BEIN), (a, BEIN - SCHRAEG)]]), DICK)
                  .rotate((90, 0, 0)).translate((0, DICK/2, 0)))
-        w = np.linspace(0, 2*np.pi, 20, endpoint=False); g = (FUSSL - DICK)/2
-        p = [(x + np.sign(round(np.cos(v), 6))*g + DICK/2*np.cos(v), DICK/2*np.sin(v), z) for v in w for z in (0, FUSSH)] + [(x + u*LAENGE/2, v*DICK/2, HALS) for u in (-1, 1) for v in (-1, 1)]
-        t.append(M.hull_points(np.array(p, float)))
+        fuss = CS.square((LAENGE, DICK), True).offset(BRIM, m.JoinType.Round, quality=32)
+        t.append(M.extrude(fuss, BRIMH).translate((x, 0, 0)))
     return M.batch_boolean(t, m.OpType.Add)
 def rand():
     """Flacher Rand mit Wellen, haelt den Griff auf der Platte"""
-    x0, x1, s = -GRIFF - 26., TEILUNG - 5., np.linspace(0, 1, 81); welle = lambda u, k: WELLE*np.cos(2*np.pi*k*u)
+    x0, x1, s = -GRIFF - 26., TEILUNG - 6., np.linspace(0, 1, 81); welle = lambda u, k: WELLE*np.cos(2*np.pi*k*u)
     hinten = [(x1 + (x0 - x1)*u, RANDB + welle(u, 5)) for u in s]; links = [(x0 - welle(u, 2) + WELLE, RANDB + WELLE - (RANDB + WELLE + GRIFFB - .25)*u) for u in s[1:]]
     return M.extrude(CS([np.array([(x1, -GRIFFB + .25)] + hinten + links)]), RANDH)
 def griff(nr, mit_rand=True):

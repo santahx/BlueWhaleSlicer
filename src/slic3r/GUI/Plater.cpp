@@ -17919,7 +17919,7 @@ void Plater::calib_stress(const Calib_Params& params, bool stair)
         return;
 
     // The strips are printed one after the other, so the print head has to pass the finished ones.
-    constexpr double LENGTH = 167.5, DEPTH = 16.;
+    constexpr double LENGTH = 168.5, DEPTH = 16.;
     const DynamicPrintConfig &printer = wxGetApp().preset_bundle->printers.get_edited_preset().config;
     const auto               *area    = printer.option<ConfigOptionPoints>("printable_area");
     const BoundingBoxf        bed(area ? area->values : std::vector<Vec2d>());
@@ -17960,7 +17960,7 @@ void Plater::calib_stress(const Calib_Params& params, bool stair)
         config.set_key_value("alternate_extra_wall", new ConfigOptionBool(false));
         config.set_key_value("layer_height", new ConfigOptionFloat(0.2));
         config.set_key_value("enable_support", new ConfigOptionBool(false));
-        // The brim belongs to the part: it holds the grip and leaves the feet free.
+        // The brim belongs to the part: it holds the grip and, two layers high, each foot.
         config.set_key_value("brim_type", new ConfigOptionEnum<BrimType>(btNoBrim));
         config.set_key_value("stress_infill", new ConfigOptionBool(false));
         config.set_key_value("enable_overhang_speed", new ConfigOptionBoolsNullable(1, false));

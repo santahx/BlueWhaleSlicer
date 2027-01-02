@@ -566,9 +566,11 @@ std::vector<StressRisk::Finding> stress_findings(TriangleMesh mesh, const Dynami
 TEST_CASE("The check before printing names the parts that can crack or come loose", "[StressBalance]")
 {
     std::string warning;
-    SECTION("off by default")
+    SECTION("on by default, and it can be turned off")
     {
-        CHECK(stress_findings(box(), petg(), &warning).empty());
+        CHECK_FALSE(stress_findings(box(), petg(), &warning).empty());
+        CHECK_FALSE(warning.empty());
+        CHECK(stress_findings(box(), petg({{"stress_check", "0"}}), &warning).empty());
         CHECK(warning.empty());
     }
     SECTION("a tall box can crack")

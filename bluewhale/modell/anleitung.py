@@ -64,14 +64,14 @@ def uhr(d,x,y,r=46):
     d.polygon([tuple(q+n*15),tuple(q-n*15),tuple(q+t*24)],fill=ROT)
 def s4():
     """Nach einer Stunde alle drei noch einmal messen, der Griff haelt das Teil fest"""
-    im,px=bild(tafel(X0,190,Y0,Y1,0,PLATTE)+probe(HOCH)+treppe(LB+G.FUSSL/2-G.LAUF*STUFE[0],-G.TBREIT/2),(-28,24),[(X0,Y0,-2),(190,Y1,14)],(W,H),14); uhr(ImageDraw.Draw(im),100,95); return im
+    im,px=bild(tafel(X0,190,Y0,Y1,0,PLATTE)+probe(HOCH)+treppe(LB+(G.LAENGE/2+G.BRIM)-G.LAUF*STUFE[0],-G.TBREIT/2),(-28,24),[(X0,Y0,-2),(190,Y1,14)],(W,H),14); uhr(ImageDraw.Draw(im),100,95); return im
 def s2():
     """Treppe unter den letzten Fuss schieben, bis sie anstoesst"""
-    n=STUFE[0]; x=LB+G.FUSSL/2-G.LAUF*n; im,px=bild(tafel(96,186,-9,12,0,TISCH)+probe(HOCH,[0])[2:]+treppe(x,-G.TBREIT/2),(-14,16),[(104,-6,0),(192,6,14)],(W,H),10); d=ImageDraw.Draw(im)
+    n=STUFE[0]; x=LB+(G.LAENGE/2+G.BRIM)-G.LAUF*n; im,px=bild(tafel(96,186,-9,12,0,TISCH)+probe(HOCH,[0])[2:]+treppe(x,-G.TBREIT/2),(-14,16),[(104,-6,0),(192,6,14)],(W,H),10); d=ImageDraw.Draw(im)
     q=px((x+G.STUFEN*G.LAUF,-2,4)); pfeil(d,(q[0]+84,q[1]),(q[0]+10,q[1])); return im
 def s3():
     """Die erste Zahl ablesen, die vor dem Fuss zu sehen ist. Der Fuss verdeckt die Stufe, auf der er steht"""
-    n=STUFE[0]; x=LB+G.FUSSL/2-G.LAUF*n; y=-G.TBREIT/2
+    n=STUFE[0]; x=LB+(G.LAENGE/2+G.BRIM)-G.LAUF*n; y=-G.TBREIT/2
     im,px=bild(tafel(90,200,-22,22,0,TISCH)+probe(HOCH,[0])[2:]+treppe(x,y),(74,64),[(x+G.LAUF*(n-2.5),-7,2),(x+G.LAUF*(n+4.4),3,9)],(W,H),8); d=ImageDraw.Draw(im)
     q=px((x+(n+.5)*G.LAUF,y+G.TBREIT/2,G.hoehe(n+1))); d.ellipse((q[0]-46,q[1]-32,q[0]+46,q[1]+32),outline=ROT,width=8); return im
 def teil():

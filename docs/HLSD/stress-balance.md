@@ -2,7 +2,7 @@
 
 Tall parts crack along layer lines because every new layer shrinks onto the ones below it. Stress balancing
 calculates where that tension exceeds the strength of the weld between two layers and counteracts it with the values the
-slicer controls anyway. It is off by default; with both options off the output is identical to OrcaSlicer's.
+slicer controls anyway. It is off by default; with both options off the print moves are identical to OrcaSlicer's.
 
 ## Where it lives
 
@@ -71,7 +71,8 @@ are no extrusion role: the G-code and the slicer's statistics know only the oute
 With `stress_check` on, `StressRisk::findings` lists the parts that can crack (calculated risk above the target) or come loose
 from the bed. `StressRisk::warning` turns them into one message with the place and a recommendation: calibrate first, then turn
 on stress balancing. It appears as a slicing warning and, through `confirm_stress_warning`, before exporting or sending. It
-changes nothing unless the user picks a button, and it is off by default, because it knows no more than the model does.
+changes nothing unless the user picks a button. It is on by default, because a user who does not know about the risk would not
+look for the option, and it can be turned off, because it knows no more than the model does.
 
 - **Pull at the bed.** The model gives the upward force at each node on the plate, the largest one over the whole print. It is
   divided by the area of the first layer, including a brim that touches the part, and averaged over a spot of 10 mm
@@ -99,8 +100,9 @@ bed and the nozzle and draws two cleaning lines there. For Klipper it uses `TEMP
 temperature has settled. The lines are left out if there is no room, with absolute extrusion or with firmware retraction.
 
 A strip stands on legs that hold it straight while printing; set free, it bends up by the tension inside. The legs are needed:
-directly on the warm bed the tension relaxes. The feet are as narrow as the strip, 12 mm2 each: round ones of 38 mm2 held on so
-firmly that they kept the tension from showing, and 7 mm2 came loose while printing. The strips cool down completely on the bed
+directly on the warm bed the tension relaxes. The feet are as narrow as the strip and have a flat brim, 2 mm wide and two layers
+high, that is part of the model. Feet of 7 mm2 without a brim came loose while printing. Round feet of 38 mm2 that grow thicker
+upwards held on so firmly that they kept the tension from showing; a thin brim can bend and peel off. The strips cool down completely on the bed
 first. Some may come loose by themselves, but nothing is measured before bending the plate has freed all of them up to the grip.
 The grips stay on the plate, so the plate itself holds them. The stair goes under the last foot with its flat end first. The
 foot hides the step it stands on, so the user reads the first number in front of it and the dialog subtracts one. That needs no

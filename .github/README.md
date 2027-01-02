@@ -22,8 +22,9 @@ its calibrations, printer profiles and settings.
 
 ![A box in the preview, its corners marked red as stress risk](images/stress-risk.png)
 
-After slicing, the preview marks the places at risk in red, as the line type **Stress risk**. If you like,
-BlueWhaleSlicer also warns before printing: it names the place where a part can crack or come loose from the bed, and recommends what helps.
+After slicing, the preview marks the places at risk in red, as the line type **Stress risk**. BlueWhaleSlicer
+also warns before printing: it names the place where a part can crack or come loose from the bed, and recommends what helps.
+The warning is on by default. You can turn it off in the tab **Strength**.
 
 ### Stress balancing
 

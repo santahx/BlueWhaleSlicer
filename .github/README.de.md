@@ -22,8 +22,9 @@ seinen Kalibrierungen, Druckerprofilen und Einstellungen.
 
 ![Eine Box in der Vorschau, die Ecken sind rot als Spannungsrisiko markiert](images/stress-risk.png)
 
-Nach dem Slicen zeigt die Vorschau gefährdete Stellen in Rot, als Linientyp **Spannungsrisiko**. Auf Wunsch warnt
-BlueWhaleSlicer auch vor dem Drucken: Es nennt die Stelle, an der ein Teil reißen oder sich vom Bett lösen kann, und empfiehlt, was hilft.
+Nach dem Slicen zeigt die Vorschau gefährdete Stellen in Rot, als Linientyp **Spannungsrisiko**. Vor dem Drucken warnt
+BlueWhaleSlicer dich außerdem: Es nennt die Stelle, an der ein Teil reißen oder sich vom Bett lösen kann, und empfiehlt, was hilft.
+Die Warnung ist ab Werk an. Du kannst sie im Reiter **Struktur** ausschalten.
 
 ### Spannungsausgleich
 

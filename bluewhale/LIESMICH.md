@@ -11,8 +11,9 @@ OrcaSlicer, Bambu Studio, PrusaSlicer und Slic3r bleiben als Urheber genannt; di
 - **Kalibrierung, Spannungskalibrierung:** drei einzelne Streifen, rund 1 Stunde und 11 g, gemessen mit einem
   Messkeil, den man nur einmal druckt. Kurze Bilder stehen im Fenster,
   die ganze Anleitung in `docs/stress-calibration/README.de.md`.
+- **Warnung vor Rissen und gelösten Teilen:** nennt vor dem Drucken die gefährdete Stelle. Sie ändert nichts am G-Code.
 
-Alles ist ab Werk ausgeschaltet. Die Wirkung ist gerechnet, nicht gemessen. Genaueres steht in
+Ab Werk ist nur die Warnung an, sie lässt sich abschalten. Die Wirkung ist gerechnet, nicht gemessen. Genaueres steht in
 `docs/HLSD/stress-balance.md`.
 
 ## Bauen

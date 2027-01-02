@@ -49,7 +49,7 @@ void define_stress_options(const std::function<ConfigOptionDef*(const std::strin
     def = option("stress_check", coBool, L("Warn of cracks and loose parts"),
         L("Calculates after slicing whether a part can crack between two layers or come loose from the print bed, and says where before you print "
           "or save it. Nothing is changed without you: the message recommends the stress calibration and stress balancing."));
-    def->set_default_value(new ConfigOptionBool(false));
+    def->set_default_value(new ConfigOptionBool(true));
     percent("stress_check_limit", L("Limit for loose parts"),
         L("The warning comes when a part pulls at the print bed with more than this share of what the bed holds. That value is an estimate for a clean plate: "
           "lower the limit if parts come loose without a warning, and raise it if warned parts stay on the bed."), 10, 150, 70);
