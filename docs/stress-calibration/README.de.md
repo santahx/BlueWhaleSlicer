@@ -28,12 +28,16 @@ Das Teil hat drei Leisten an einem Griff und eine Treppe, sie ist dein Messwerkz
 - **Leiste 2** ist mit halber Formel gedruckt.
 - **Leiste 3** ist mit voller Formel gedruckt.
 
-## 2. Platte ein bisschen biegen
+## 2. Erst ganz abkühlen lassen, dann biegen
 
 ![Die Platte ist gebogen, die Füße lösen sich, der Griff bleibt](bild_2.png)
 
-Lass die Platte ganz abkühlen und nimm sie vom Drucker. Biege sie nur ein bisschen. Die Füße der Leisten lösen sich, und
-**der Griff bleibt auf der Platte kleben**. Zieh nicht an den Leisten.
+**Lass alles auf dem Druckbett ganz abkühlen.** Nimm vorher nichts ab und biege nichts. Ist die Spannung hoch genug, lösen sich
+Leisten dabei schon von selbst. Bei ihnen musst du nichts mehr biegen.
+
+Nimm erst danach die Platte vom Drucker und biege sie, bis auch die übrigen Leisten bis zum Griff frei sind. Nur so zeigt sich
+die ganze Spannung, und die Unterschiede lassen sich messen. **Der Griff bleibt auf der Platte kleben.** Zieh nicht an den
+Leisten.
 
 ## 3. Füße prüfen
 

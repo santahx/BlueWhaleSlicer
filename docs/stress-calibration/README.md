@@ -27,12 +27,15 @@ The part has three strips on one grip, and a stair that is your measuring tool. 
 - **Strip 2** is printed with half of it.
 - **Strip 3** is printed with all of it.
 
-## 2. Bend the plate a little
+## 2. Let everything cool down first, then bend
 
 ![The plate is bent, the feet come loose, the grip stays](bild_2.png)
 
-Let the plate cool down completely and take it off the printer. Bend it only a little. The feet of the strips come loose, and
-**the grip stays on the plate**. Do not pull at the strips.
+**Let everything cool down completely on the print bed.** Do not take anything off or bend anything before that. If the tension is
+high enough, strips come loose by themselves while they cool. Those need no bending.
+
+Only then take the plate off the printer and bend it until the other strips are free up to the grip as well. Only this shows the
+whole tension, so that the differences can be measured. **The grip stays on the plate.** Do not pull at the strips.
 
 ## 3. Check the feet
 

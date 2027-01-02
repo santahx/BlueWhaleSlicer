@@ -38790,8 +38790,8 @@ msgid "Measuring stair"
 msgstr "Messtreppe"
 
 # AI Translated
-msgid "Let the plate cool down completely, take it off and bend it a little until all feet of the strips come loose. The grip stays on the plate."
-msgstr "Platte ganz abkühlen lassen, abnehmen und leicht biegen, bis sich alle Füße der Leisten lösen. Der Griff bleibt auf der Platte."
+msgid "Let everything cool down completely on the print bed. Only then bend the plate until all strips are free up to the grip. Strips that came loose by themselves need no bending."
+msgstr "Alles auf dem Druckbett ganz abkühlen lassen. Erst dann die Platte biegen, bis alle Leisten bis zum Griff frei sind. Leisten, die sich schon von selbst gelöst haben, brauchen das nicht."
 
 # AI Translated
 msgid "Lay the plate down flat and wait about an hour, because the strips go on rising at first. If the grip came loose too, tape it down."

@@ -74,7 +74,8 @@ from 100 over 50 to 0 %, because with the fan speeds of usual PETG presets the s
 
 In the formula about 80 % of what the fan does is a change of tension. A strip stands on thin legs that hold it straight
 while printing; taken off, it bends up by the tension inside. The legs are needed: directly on the warm bed the tension
-relaxes. Bending the plate a little frees the feet while the grip stays on it, so the plate itself holds
+relaxes. The part cools down completely on the bed first. Strips with enough tension then come loose by themselves; bending the plate frees the
+others up to the grip, which stays on it, so the plate itself holds
 the part. The highest step of the stair that fits under the last foot is the reading, without
 a calliper and with both hands free. PETG needs about five of the 14 steps; the others leave room for the creep after printing and
 for plastics that shrink more. Every material has calculated lifts of its own. For plastics other than PETG the evaluation allows

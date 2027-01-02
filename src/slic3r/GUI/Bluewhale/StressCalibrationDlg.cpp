@@ -110,7 +110,7 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     // 2. Measure
     auto *measure = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("2. Measure with the stair")), wxVERTICAL);
     const std::array<wxString, 4> steps{
-        _L("Let the plate cool down completely, take it off and bend it a little until all feet of the strips come loose. The grip stays on the plate."),
+        _L("Let everything cool down completely on the print bed. Only then bend the plate until all strips are free up to the grip. Strips that came loose by themselves need no bending."),
         _L("Lay the plate down flat and wait about an hour, because the strips go on rising at first. If the grip came loose too, tape it down."),
         _L("Push the stair, its low end first, under the last foot of strip 1 until it stops."),
         _L("Read the number of the highest step that fits under the foot. If none fits, it is 0. Do the same with strips 2 and 3.")};
