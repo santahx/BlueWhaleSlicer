@@ -98,22 +98,27 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     };
 
     // 1. Print
-    auto *print = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("1. Print the test part")), wxVERTICAL);
+    auto *print = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("1. Print the test strips")), wxVERTICAL);
     print->Add(help(_L("The tension in the plastic bends each of the three strips upwards. Strip 1 is printed without the formula of stress balancing, "
-                       "strip 2 with half and strip 3 with its full strength. If the formula works, strip 3 bends the least. Use the filament and the "
-                       "process you want to calibrate.")), 0, wxALL, small);
-    auto *start = new Button(this, _L("Create test part"));
+                       "strip 2 with half and strip 3 with its full strength. If the formula works, strip 3 bends the least. The strips are printed one after the "
+                       "other. Use the filament and the process you want to calibrate. You need the measuring stair only once; it can be used again for every material.")), 0, wxALL, small);
+    auto *buttons = new wxBoxSizer(wxHORIZONTAL);
+    auto *stair   = new Button(this, _L("Create measuring stair"));
+    stair->SetStyle(ButtonStyle::Regular, ButtonType::Choice);
+    buttons->Add(stair, 0, wxRIGHT, gap);
+    auto *start = new Button(this, _L("Create test strips"));
     start->SetStyle(ButtonStyle::Confirm, ButtonType::Choice);
-    print->Add(start, 0, wxALL | wxALIGN_RIGHT, small);
+    buttons->Add(start);
+    print->Add(buttons, 0, wxALL | wxALIGN_RIGHT, small);
     top->Add(print, 0, wxLEFT | wxRIGHT | wxTOP | wxEXPAND, gap);
 
     // 2. Measure
     auto *measure = new wxStaticBoxSizer(new LabeledStaticBox(this, _L("2. Measure with the stair")), wxVERTICAL);
     const std::array<wxString, 4> steps{
         _L("Let everything cool down completely on the print bed. Only then bend the plate until all strips are free up to the grip. Strips that came loose by themselves need no bending."),
-        _L("Lay the plate down flat and wait about an hour, because the strips go on rising at first. If the grip came loose too, tape it down."),
+        _L("Lay the plate down flat and wait about an hour, because the strips go on rising at first. If a grip came loose too, tape it down."),
         _L("Push the stair, its low end first, under the last foot of strip 1 until it stops."),
-        _L("Read the number of the highest step that fits under the foot. If none fits, it is 0. Do the same with strips 2 and 3.")};
+        _L("Read the first number that you can see in front of the foot. If the whole stair fits under it, enter 15. Do the same with strips 2 and 3.")};
     auto *pictures = new wxFlexGridSizer(int(steps.size()), small, gap);
     for (size_t i = 0; i < steps.size(); ++i) {
         // Drawn by bluewhale/modell/anleitung.py
@@ -132,7 +137,7 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     const std::array<wxString, STRESS_STRIPS> names{_L("Strip 1 (without formula)"), _L("Strip 2 (half strength)"), _L("Strip 3 (full strength)")};
     for (int i = 0; i < STRESS_STRIPS; ++i) {
         values->Add(label(names[i]), 0, wxALIGN_CENTER_VERTICAL);
-        values->Add(m_step[i] = input(_L_CONTEXT("Step", "Stress calibration")));
+        values->Add(m_step[i] = input(_L_CONTEXT("Number", "Stress calibration")));
     }
     values->Add(label(_L("Room temperature")), 0, wxALIGN_CENTER_VERTICAL);
     values->Add(m_room = input(wxString::FromUTF8("\u2103")));
@@ -143,6 +148,10 @@ StressCalibrationDlg::StressCalibrationDlg(wxWindow *parent, Plater *plater)
     top->Add(measure, 0, wxALL | wxEXPAND, gap);
 
     write(m_room, wxGetApp().preset_bundle->prints.get_edited_preset().config.opt_float("stress_balance_room_temperature"));
+    stair->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
+        m_plater->calib_stress({}, true);
+        EndModal(wxID_OK);
+    });
     start->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { on_start(); });
     evaluate->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { on_evaluate(); });
 
@@ -186,12 +195,12 @@ void StressCalibrationDlg::on_evaluate()
 {
     StressReadings readings;
     for (int i = 0; i < STRESS_STRIPS; ++i)
-        if (double step = 0.; read(m_step[i], step) && step == std::floor(step) && step >= 0. && step <= STRESS_STEPS)
-            readings.step[i] = int(step);
+        if (double step = 0.; read(m_step[i], step) && step == std::floor(step) && step >= 1. && step <= STRESS_STEPS + 1)
+            readings.step[i] = int(step) - 1; // the foot hides the highest step that fits under it
     read(m_room, readings.room);
     const StressResult result = evaluate_stress(readings, edited_material());
     if (!result.valid) {
-        MessageDialog(this, format_wxstr(_L("Enter the number of a step for each of the three strips, a whole number from 0 to %1%."), STRESS_STEPS),
+        MessageDialog(this, format_wxstr(_L("Enter the number you read for each of the three strips, a whole number from 1 to %1%."), STRESS_STEPS + 1),
                       wxEmptyString, wxICON_WARNING | wxOK).ShowModal();
         return;
     }

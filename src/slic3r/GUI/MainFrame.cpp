@@ -3737,7 +3737,7 @@ void MainFrame::init_menubar_as_editor()
     m_topbar->GetCalibMenu()->AppendSubMenu(input_shaping_menu, _L("Input Shaping"));
 
     // VFA
-    append_menu_item(m_topbar->GetCalibMenu(), wxID_ANY, _L("Stress balancing"), _L("Stress calibration"), // BlueWhale
+    append_menu_item(m_topbar->GetCalibMenu(), wxID_ANY, _L("Stress calibration"), _L("Stress calibration"), // BlueWhale
         [this](wxCommandEvent&) { run_calibration(CalibKind::Stress); }, "", nullptr,
         [this]() {return m_plater->is_view3D_shown(); }, this);
     append_menu_item(m_topbar->GetCalibMenu(), wxID_ANY, _L("VFA"), _L("VFA"),
@@ -3846,7 +3846,7 @@ void MainFrame::init_menubar_as_editor()
     calib_menu->AppendSubMenu(input_shaping_menu, _L("Input Shaping"));
 
     // VFA
-    append_menu_item(calib_menu, wxID_ANY, _L("Stress balancing"), _L("Stress calibration"), // BlueWhale
+    append_menu_item(calib_menu, wxID_ANY, _L("Stress calibration"), _L("Stress calibration"), // BlueWhale
         [this](wxCommandEvent&) { run_calibration(CalibKind::Stress); }, "", nullptr,
         [this]() {return m_plater->is_view3D_shown(); }, this);
     append_menu_item(calib_menu, wxID_ANY, _L("VFA"), _L("VFA"),

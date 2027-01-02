@@ -72,9 +72,9 @@ void define_stress_options(const std::function<ConfigOptionDef*(const std::strin
     percent("stress_balance_nozzle_effect", L("Measured nozzle effect on bonding"),
         L("How strongly a hotter nozzle improves the bond between the layers on your printer, compared with the simulation. "
           "The stress calibration leaves this value as it is."), 0, 400, 100);
-    percent("stress_balance_tension_effect", L("Measured fan effect on tension"),
-        L("How strongly the fan raises the tension in the part on your printer, compared with the simulation. This is the most "
-          "important of the three measured values. The stress calibration determines it."), 0, 400, 100);
+    percent("stress_balance_tension_effect", L("Measured effect of the formula"),
+        L("How strongly the stress formula lowers the tension on your printer, compared with the simulation. Counts for fan, nozzle and bed "
+          "together. The stress calibration determines it."), 0, 400, 100);
     percent("stress_balance_fan_effect", L("Measured fan effect on bonding"),
         L("How strongly the fan weakens the bond between the layers on your printer, compared with the simulation. The stress "
           "calibration leaves this value as it is."), 0, 400, 100);

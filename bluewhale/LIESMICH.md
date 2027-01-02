@@ -8,8 +8,8 @@ OrcaSlicer, Bambu Studio, PrusaSlicer und Slic3r bleiben als Urheber genannt; di
 
 - **Prozess, Reiter Struktur (Strength), Spannungsausgleich:** wählt Lüfter, Düse und Bett je Teil, mit Werten für jedes Material.
 - **Ebenda, Entlastende Füllung:** hält jedes Füllmuster von stark gezogenen Wänden fern.
-- **Kalibrierung, Spannungskalibrierung:** ein Probedruck von rund 26 Minuten und 4,8 g, gemessen mit der
-  mitgedruckten Treppe. Kurze Bilder stehen im Fenster,
+- **Kalibrierung, Spannungskalibrierung:** drei einzelne Streifen, rund 1 Stunde und 11 g, gemessen mit einem
+  Messkeil, den man nur einmal druckt. Kurze Bilder stehen im Fenster,
   die ganze Anleitung in `docs/stress-calibration/README.de.md`.
 
 Alles ist ab Werk ausgeschaltet. Die Wirkung ist gerechnet, nicht gemessen. Genaueres steht in

@@ -38765,45 +38765,45 @@ msgid "BlueWhaleSlicer is a modified version (since 2027) of %1$s %2$s. It adds 
 msgstr "BlueWhaleSlicer ist eine veränderte Fassung (seit 2027) von %1$s %2$s. Sie ergänzt einen Spannungsausgleich gegen Risse zwischen den Schichten. Sie ist freie Software unter derselben Lizenz, der GNU Affero General Public License, Version 3."
 
 # AI Translated
-msgid "1. Print the test part"
-msgstr "1. Probeteil drucken"
+msgid "1. Print the test strips"
+msgstr "1. Streifen drucken"
 
 # AI Translated
-msgid "The tension in the plastic bends each of the three strips upwards. Strip 1 is printed without the formula of stress balancing, strip 2 with half and strip 3 with its full strength. If the formula works, strip 3 bends the least. Use the filament and the process you want to calibrate."
-msgstr "Die Spannung im Kunststoff biegt jede der drei Leisten nach oben. Leiste 1 wird ohne die Formel des Spannungsausgleichs gedruckt, Leiste 2 mit halber und Leiste 3 mit voller Stärke. Wirkt die Formel, biegt sich Leiste 3 am wenigsten. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren wollen."
+msgid "The tension in the plastic bends each of the three strips upwards. Strip 1 is printed without the formula of stress balancing, strip 2 with half and strip 3 with its full strength. If the formula works, strip 3 bends the least. The strips are printed one after the other. Use the filament and the process you want to calibrate. You need the measuring stair only once; it can be used again for every material."
+msgstr "Die Spannung im Kunststoff biegt jeden der drei Streifen nach oben. Streifen 1 wird ohne die Formel des Spannungsausgleichs gedruckt, Streifen 2 mit halber und Streifen 3 mit voller Stärke. Wirkt die Formel, biegt sich Streifen 3 am wenigsten. Die Streifen werden nacheinander gedruckt. Verwenden Sie das Filament und den Prozess, die Sie kalibrieren wollen. Den Messkeil brauchen Sie nur einmal, er passt für jedes Material."
 
 # AI Translated
 msgid "2. Measure with the stair"
-msgstr "2. Mit der Treppe messen"
+msgstr "2. Mit dem Keil messen"
 
 # AI Translated
 msgctxt "Stress calibration"
-msgid "Step"
-msgstr "Stufe"
+msgid "Number"
+msgstr "Zahl"
 
 # AI Translated
 msgid "The strips of this plastic bend too little or too much for the stair to show the difference exactly. The measurement therefore counts less."
-msgstr "Die Leisten dieses Kunststoffs biegen sich zu wenig oder zu stark, als dass die Treppe den Unterschied genau zeigen könnte. Die Messung zählt deshalb weniger."
+msgstr "Die Streifen dieses Kunststoffs biegen sich zu wenig oder zu stark, als dass der Keil den Unterschied genau zeigen könnte. Die Messung zählt deshalb weniger."
 
 # AI Translated
 msgid "Measuring stair"
-msgstr "Messtreppe"
+msgstr "Messkeil"
 
 # AI Translated
 msgid "Let everything cool down completely on the print bed. Only then bend the plate until all strips are free up to the grip. Strips that came loose by themselves need no bending."
-msgstr "Alles auf dem Druckbett ganz abkühlen lassen. Erst dann die Platte biegen, bis alle Leisten bis zum Griff frei sind. Leisten, die sich schon von selbst gelöst haben, brauchen das nicht."
+msgstr "Alles auf dem Druckbett ganz abkühlen lassen. Erst dann die Platte biegen, bis alle Streifen bis zum Griff frei sind. Streifen, die sich schon von selbst gelöst haben, brauchen das nicht."
 
 # AI Translated
-msgid "Lay the plate down flat and wait about an hour, because the strips go on rising at first. If the grip came loose too, tape it down."
-msgstr "Platte flach hinlegen und etwa eine Stunde warten, denn die Leisten steigen anfangs noch weiter. Hat sich der Griff auch gelöst, mit Klebeband aufkleben."
+msgid "Lay the plate down flat and wait about an hour, because the strips go on rising at first. If a grip came loose too, tape it down."
+msgstr "Platte flach hinlegen und etwa eine Stunde warten, denn die Streifen steigen anfangs noch weiter. Hat sich ein Griff auch gelöst, mit Klebeband aufkleben."
 
 # AI Translated
 msgid "Push the stair, its low end first, under the last foot of strip 1 until it stops."
-msgstr "Die Treppe mit der flachen Seite voran unter den letzten Fuß von Leiste 1 schieben, bis sie anstößt."
+msgstr "Den Keil mit der flachen Seite voran unter den letzten Fuß von Streifen 1 schieben, bis er anstößt."
 
 # AI Translated
-msgid "Read the number of the highest step that fits under the foot. If none fits, it is 0. Do the same with strips 2 and 3."
-msgstr "Die Zahl der höchsten Stufe ablesen, die unter den Fuß passt. Passt keine, ist es die 0. Bei Leiste 2 und 3 genauso."
+msgid "Read the first number that you can see in front of the foot. If the whole stair fits under it, enter 15. Do the same with strips 2 and 3."
+msgstr "Die erste Zahl ablesen, die vor dem Fuß zu sehen ist. Passt der ganze Keil darunter, 15 eintragen. Bei Streifen 2 und 3 genauso."
 
 # AI Translated
 #, boost-format
@@ -38812,32 +38812,32 @@ msgstr "Das Filament heizt das Bett auf %1% ℃, die Auswertung ist aber für %2
 
 # AI Translated
 #, boost-format
-msgid "Enter the number of a step for each of the three strips, a whole number from 0 to %1%."
-msgstr "Tragen Sie für jede der drei Leisten die Nummer einer Stufe ein, eine ganze Zahl von 0 bis %1%."
+msgid "Enter the number you read for each of the three strips, a whole number from 1 to %1%."
+msgstr "Tragen Sie für jeden der drei Streifen die abgelesene Zahl ein, eine ganze Zahl von 1 bis %1%."
 
 # AI Translated
 msgid "The formula works: strip 3 bends clearly less than strip 1."
-msgstr "Die Formel wirkt: Leiste 3 biegt sich deutlich weniger als Leiste 1."
+msgstr "Die Formel wirkt: Streifen 3 biegt sich deutlich weniger als Streifen 1."
 
 # AI Translated
 msgid "No effect of the formula can be seen: strips 1 and 3 bend about the same."
-msgstr "Keine Wirkung der Formel zu sehen: Leiste 1 und 3 biegen sich etwa gleich."
+msgstr "Keine Wirkung der Formel zu sehen: Streifen 1 und 3 biegen sich etwa gleich."
 
 # AI Translated
 msgid "Unclear: strips 1 and 3 differ by two steps only. Better measure again before you use the result."
-msgstr "Unklar: Leiste 1 und 3 unterscheiden sich nur um zwei Stufen. Messen Sie besser noch einmal, bevor Sie das Ergebnis verwenden."
+msgstr "Unklar: Streifen 1 und 3 unterscheiden sich nur um zwei Stufen. Messen Sie besser noch einmal, bevor Sie das Ergebnis verwenden."
 
 # AI Translated
 msgid "Strip 2 does not fit to the other two. Better measure all three again."
-msgstr "Leiste 2 passt nicht zu den anderen beiden. Messen Sie besser alle drei noch einmal."
+msgstr "Streifen 2 passt nicht zu den anderen beiden. Messen Sie besser alle drei noch einmal."
 
 # AI Translated
 msgid "Strip 1 (without formula)"
-msgstr "Leiste 1 (ohne Formel)"
+msgstr "Streifen 1 (ohne Formel)"
 
 # AI Translated
 msgid "Strip 3 (full strength)"
-msgstr "Leiste 3 (volle Stärke)"
+msgstr "Streifen 3 (volle Stärke)"
 
 # AI Translated
 msgid "Effect of the formula"
@@ -38848,8 +38848,8 @@ msgid "Write the calibrated formula into the current process? It belongs to this
 msgstr "Die kalibrierte Formel in den aktuellen Prozess übernehmen? Sie gehört zu diesem Material, speichern Sie deshalb für jedes Material einen eigenen Prozess."
 
 # AI Translated
-msgid "Measured fan effect on tension"
-msgstr "Gemessene Wirkung des Lüfters auf die Spannung"
+msgid "Measured effect of the formula"
+msgstr "Gemessene Wirkung der Formel"
 
 # AI Translated
 msgid "Measured fan effect on bonding"
@@ -38860,8 +38860,8 @@ msgid "Measured nozzle effect on bonding"
 msgstr "Gemessene Wirkung der Düse auf den Schichthalt"
 
 # AI Translated
-msgid "How strongly the fan raises the tension in the part on your printer, compared with the simulation. This is the most important of the three measured values. The stress calibration determines it."
-msgstr "Wie stark der Lüfter auf Ihrem Drucker die Spannung im Teil erhöht, verglichen mit der Simulation. Das ist der wichtigste der drei Messwerte. Die Spannungskalibrierung ermittelt ihn."
+msgid "How strongly the stress formula lowers the tension on your printer, compared with the simulation. Counts for fan, nozzle and bed together. The stress calibration determines it."
+msgstr "Wie stark die Spannungsformel auf Ihrem Drucker die Spannung senkt, verglichen mit der Simulation. Gilt für Lüfter, Düse und Bett zusammen. Die Spannungskalibrierung ermittelt den Wert."
 
 # AI Translated
 #, boost-format
@@ -38892,8 +38892,22 @@ msgid "How high the crack risk is on your printer with your filament, compared w
 msgstr "Wie hoch das Rissrisiko auf Ihrem Drucker mit Ihrem Filament ist, verglichen mit dem berechneten. Jedes berechnete Risiko wird damit multipliziert, auch für die entlastende Füllung. Die Spannungskalibrierung ändert diesen Wert nicht."
 
 # AI Translated
-msgid "Create test part"
-msgstr "Probeteil anlegen"
+msgid "Create test strips"
+msgstr "Streifen anlegen"
+
+# AI Translated
+msgid "Create measuring stair"
+msgstr "Messkeil anlegen"
+
+# AI Translated
+#, boost-format
+msgid "Strip %1%"
+msgstr "Streifen %1%"
+
+# AI Translated
+#, boost-format
+msgid "The three strips need a bed of at least %1% x %2% mm on this printer."
+msgstr "Die drei Streifen brauchen auf diesem Drucker ein Bett von mindestens %1% x %2% mm."
 
 # AI Translated
 msgid "Evaluate and apply"
@@ -38901,4 +38915,4 @@ msgstr "Auswerten und übernehmen"
 
 # AI Translated
 msgid "Strip 2 (half strength)"
-msgstr "Leiste 2 (halbe Stärke)"
+msgstr "Streifen 2 (halbe Stärke)"

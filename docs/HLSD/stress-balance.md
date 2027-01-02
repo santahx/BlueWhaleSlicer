@@ -67,33 +67,43 @@ are no extrusion role: the G-code and the slicer's statistics know only the oute
 
 ## Calibration
 
-`Calib_Stress` prints one small part (about 26 minutes and 4.8 g): three strips that hang on one grip (`gabel.stl`) and a
-measuring stair (`treppe.stl`). Strip 1 is printed without the formula, strip 2 with half and strip 3 with its full strength.
-Within one layer only the fan can follow the formula; nozzle and bed stay at the values of the presets. The fan always goes
-from 100 over 50 to 0 %, because with the fan speeds of usual PETG presets the strips would differ by less than three steps.
+`Calib_Stress` prints three separate strips (`streifen_1..3.stl`, about one hour and 11 g), object by object. Strip 1 gets
+nothing of the formula, strip 2 half and strip 3 all of it: the fan goes from 100 over 50 to 0 %, the nozzle up by 0, 4 and
+8 deg C and the bed by 0, 2.5 and 5 deg C. Bed and nozzle can only differ between strips that are printed one after the other,
+which is why they are separate objects. The bridges between the legs, about 2 % of the
+material, keep the overhang fan of the filament in all three. The strips stand far enough apart for the head of the printer (`extruder_clearance_radius`).
+The measuring stair (`treppe.stl`) is a tool that is printed once, with a button of its own.
 
-In the formula about 80 % of what the fan does is a change of tension. A strip stands on thin legs that hold it straight
-while printing; taken off, it bends up by the tension inside. The legs are needed: directly on the warm bed the tension
-relaxes. The part cools down completely on the bed first. Strips with enough tension then come loose by themselves; bending the plate frees the
-others up to the grip, which stays on it, so the plate itself holds
-the part. The highest step of the stair that fits under the last foot is the reading, without
-a calliper and with both hands free. PETG needs about five of the 14 steps; the others leave room for the creep after printing and
-for plastics that shrink more. Every material has calculated lifts of its own. For plastics other than PETG the evaluation allows
-for an extra error of 30 %, and for strips that bend too little or beyond the stair it counts less, down to not at all. `bluewhale/modell/anleitung.py` draws the pictures of the dialog
-and of the [step-by-step guide](../stress-calibration/README.md).
+Before each further strip `StressBalance::start_strip` lifts the head above the finished ones, waits next to the new strip for the
+bed and the nozzle and draws two cleaning lines there. For Klipper it uses `TEMPERATURE_WAIT`, because `M109` waits until the
+temperature has settled. The lines are left out if there is no room, with absolute extrusion or with firmware retraction.
+
+A strip stands on legs that hold it straight while printing; set free, it bends up by the tension inside. The legs are needed:
+directly on the warm bed the tension relaxes. The round feet are wide enough not to break off and small enough to come loose. The
+strips cool down completely on the bed first. Those with enough tension then come loose by themselves; bending the plate frees the
+others up to the grip. The grips stay on the plate, so the plate itself holds them. The stair goes under the last foot with its
+flat end first. The foot hides the step it stands on, so the user reads the first number in front of it and the dialog subtracts
+one. That needs no calliper and leaves both hands free. PETG needs about five of the 14 steps; the others leave room for the creep
+after printing and for plastics that shrink more.
+
+Every material has calculated lifts of its own. For plastics other than PETG the evaluation allows for an extra error of 30 %,
+and for strips that bend too little or beyond the stair it counts less, down to not at all. `bluewhale/modell/gabel.py` builds the
+parts, `bluewhale/modell/anleitung.py` draws the pictures of the dialog and of the
+[step-by-step guide](../stress-calibration/README.md).
 
 The strips go on rising for a while after they are freed, so the guide asks for an hour of waiting. The calculation lets the
 part cool down for about half an hour and does not contain this creep.
 
-The difference between strips 1 and 3, divided by the calculated one, gives `stress_balance_tension_effect`; what moves all
-strips alike, such as the grip or the plate, drops out. An uncertain value is drawn towards the calculation
-(`weighted_effect`). Three steps or more count as an effect, one or less as none. Strip 2 only shows a misreading.
+The difference between strips 1 and 3, divided by the calculated one, gives `stress_balance_tension_effect`, which scales all that
+the formula expects fan, nozzle and bed to do about the tension; what moves all strips alike, such as the plate, drops out. An
+uncertain value is drawn towards the calculation (`weighted_effect`). Three steps or more count as an effect, one or less as none.
+Strip 2 only shows a misreading.
 
-The part cools differently from a large one. The reading is therefore compared with calculated values of the part itself
-(`bluewhale/modell/gabel_rechnung.py`), which hold for the height and speed of the strips set in `Plater::calib_stress` and the
-usual bed of the material (80 deg C for PETG); the dialog offers that bed temperature for the print. In simulated measurements with misread steps, three
-steps or more appear in 99.5 % of the prints if the formula works as calculated and in 0.2 % if it does not work. If the fan of
-the printer cools only half as well as assumed, a single print often stays unclear.
+The strips cool differently from a large part. The reading is therefore compared with calculated values of the strips themselves
+(`bluewhale/modell/gabel_rechnung.py`), which hold for the height and speed set in `Plater::calib_stress` and the usual bed of the
+material (80 deg C for PETG); the dialog offers that bed temperature for the print. In simulated measurements with misread steps,
+three steps or more appear in 97.5 % of the prints if the formula works as calculated and in 0.2 % if it does not work. If the fan
+of the printer cools only half as well as assumed, a single print often stays unclear.
 
 Not calibrated: `stress_balance_risk_scale` and the influence of fan and nozzle on the bond, because small parts scatter too
 much for that, and room and bed temperature, infill, slowdown and corner flow.

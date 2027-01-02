@@ -46,17 +46,21 @@ std::optional<double> word(std::string_view line, char letter)
 
 std::string number(double v, int digits) { return float_to_string_decimal_point(v, digits); }
 
+// Plastics that soften early lose their shape on a hotter bed, and many printers stop above 110 deg C.
+double hottest_bed(const StressMaterial &material) { return material.solid < 80. ? material.solid + 5. : MAX_BED; }
+
 } // namespace
 
 double stress_factor(const StressSettings &s, const StressLimits &l)
 {
     // The fan acts on the tension (0.784) and on the bond (0.21). Room and bed count by their share of the way down from the
-    // temperature at which the plastic turns solid.
+    // temperature at which the plastic turns solid. The calibration measures fan, nozzle and bed together, so its result counts
+    // for everything the balance changes.
     const StressMaterial &m     = l.material;
     const double          range = m.solid - 24.;
     return std::exp(-0.0188 + 1.8663 * std::log(std::max(5., m.solid - l.room) / range) +
                     (0.784 * m.fan_tension * l.tension_effect + 0.21 * m.fan_bond * l.fan_effect) * (std::pow(s.fan, 0.7) - std::pow(REFERENCE_FAN, 0.7)) -
-                    0.0088 * m.nozzle_bond * l.nozzle_effect * s.nozzle - 0.0211 * 56. / range * (l.bed + s.bed - m.bed));
+                    0.0088 * m.nozzle_bond * l.nozzle_effect * l.tension_effect * s.nozzle - 0.0211 * 56. / range * (l.bed + s.bed * l.tension_effect - m.bed));
 }
 
 StressSettings choose_settings(double risk, double preset_fan, const StressLimits &l)
@@ -149,9 +153,32 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
         out->m_fan_first   = params.start;
         out->m_fan_last    = params.end;
         out->m_aux_fan_off = true;
-        if (const PrintObject *object = print.objects().empty() ? nullptr : print.objects().front(); object && !object->layers().empty() && !object->instances().empty())
-            out->m_part_y = unscale<double>(get_extents(object->layers().front()->lslices).min.y()) +
-                            unscale(object->instances().front().shift_without_plate_offset()).y();
+        // Strips without, with half and with the full formula, from the front to the back
+        for (const PrintObject *object : print.objects()) {
+            const PrintObject *source = object->layers().empty() && object->get_shared_object() ? object->get_shared_object() : object;
+            if (source->layers().empty())
+                continue;
+            BoundingBox slices;
+            for (const Layer *layer : source->layers())
+                slices.merge(get_extents(layer->lslices));
+            for (const PrintInstance &instance : object->instances()) {
+                const Vec2d shift = unscale(instance.shift_without_plate_offset());
+                out->m_strips.push_back({0., BoundingBoxf(unscale(slices.min) + shift, unscale(slices.max) + shift)});
+            }
+        }
+        std::sort(out->m_strips.begin(), out->m_strips.end(), [](const Strip &a, const Strip &b) { return a.box.min.y() < b.box.min.y(); });
+        for (size_t i = 0; i < out->m_strips.size(); ++i)
+            out->m_strips[i].share = stress_strip_share(std::min(int(i), STRESS_STRIPS - 1));
+        const unsigned int filament = filaments.empty() ? 0 : filaments.front();
+        const StressMaterial material = stress_material(cfg, filaments);
+        out->m_settings.nozzle    = out->m_change_nozzle ? std::clamp(out->m_max_nozzle_temperature - nozzle_temperature, 0., STRESS_NOZZLE_LAST) : 0.;
+        out->m_settings.bed       = std::clamp(hottest_bed(material) - bed_temperature, 0., STRESS_BED_LAST);
+        out->m_first_layer_nozzle = cfg.nozzle_temperature_initial_layer.get_at(filament);
+        out->m_preset_bed         = bed_temperature;
+        out->m_retraction         = cfg.retraction_length.get_at(filament);
+        out->m_clean              = cfg.use_relative_e_distances.value && !cfg.use_firmware_retraction.value;
+        out->m_clean_x_max        = BoundingBoxf(cfg.printable_area.values).max.x();
+        out->m_klipper            = cfg.gcode_flavor.value == gcfKlipper;
         return out;
     }
 
@@ -160,8 +187,7 @@ std::unique_ptr<StressBalance> StressBalance::create(const Print &print, double 
     l.min_fan       = std::max(cfg.stress_balance_min_fan.value / 100., l.material.min_fan);
     l.max_nozzle    = out->m_change_nozzle ? cfg.stress_balance_max_nozzle.value : 0.;
     l.max_nozzle    = std::max(0., std::min(l.max_nozzle, out->m_max_nozzle_temperature - nozzle_temperature));
-    // Plastics that soften early lose their shape on a hotter bed, and many printers stop above 110 deg C.
-    l.max_bed       = std::clamp((l.material.solid < 80. ? l.material.solid + 5. : MAX_BED) - bed_temperature, 0., std::max(0., cfg.stress_balance_max_bed.value));
+    l.max_bed       = std::clamp(hottest_bed(l.material) - bed_temperature, 0., std::max(0., cfg.stress_balance_max_bed.value));
     out->m_strength     = cfg.stress_balance_strength.value / 100.;
     out->m_max_slowdown = cfg.stress_balance_slowdown.value / 100.;
     out->m_corner_flow  = cfg.use_relative_e_distances.value ? cfg.stress_balance_corner_flow.value / 100. : 0.;
@@ -224,8 +250,10 @@ bool StressBalance::overloaded(double x, double y, double z) const
 
 double StressBalance::nozzle_offset(double z) const
 {
-    if (m_calibration || !m_change_nozzle || z <= FIRST_Z)
+    if (!m_change_nozzle || z <= FIRST_Z)
         return 0.;
+    if (m_calibration)
+        return m_strips.empty() ? 0. : std::round(m_settings.nozzle * m_strips[m_strip].share);
     // Only as warm as this height needs; the neighbours count too, because the nozzle takes time to follow.
     double risk = 0.;
     for (const StressPart &part : m_parts)
@@ -244,11 +272,67 @@ double StressBalance::fan_limit(double z) const
     return m_settings.fan;
 }
 
+std::string StressBalance::start_strip(const Strip &strip)
+{
+    constexpr double LINE_Z = 0.25, LINE_GAP = 1.2; // mm
+    const double     x = strip.box.max.x() + 0.5 * STRESS_CLEAN_WIDTH, y0 = strip.box.min.y(), y1 = strip.box.max.y();
+    const double     z = STRESS_DECK_Z + 9.; // above the finished strips
+    const std::string up = "G1 Z" + number(z, 2) + " F600\n";
+    const bool        room = x + LINE_GAP + 1. <= m_clean_x_max;
+
+    // The nozzle waits next to the strips, because it may ooze.
+    std::string out = "; stress balance: strip with " + number(strip.share * 100., 0) + " % of the formula\nM107\n" + up;
+    if (room)
+        out += "G1 X" + number(x, 3) + " Y" + number(y0, 3) + " F9000\n";
+    if (m_preset_bed > 0.)
+        out += "M190 S" + number(m_preset_bed + m_settings.bed * strip.share, 1) + "\n";
+    // M109 of Klipper waits until the temperature has settled, which took ten minutes on a nozzle that swings a little.
+    const std::string nozzle = number(m_first_layer_nozzle, 0);
+    out += m_klipper ? "M104 S" + nozzle + "\nTEMPERATURE_WAIT SENSOR=extruder MINIMUM=" + number(m_first_layer_nozzle - 2., 0) + " MAXIMUM=" +
+                           number(m_first_layer_nozzle + 3., 0) + "\n" :
+                       "M109 S" + nozzle + "\n";
+    if (room && m_clean) {
+        out += ";TYPE:Custom\nG1 Z" + number(LINE_Z, 2) + " F600\nG1 E" + number(m_retraction, 3) + " F1800\n";
+        out += "G1 Y" + number(y1, 3) + " E2 F900\nG1 X" + number(x + LINE_GAP, 3) + " F9000\nG1 Y" + number(y0, 3) + " E1.2 F900\n";
+        out += "G1 E-" + number(m_retraction, 3) + " F1800\nG1 Y" + number(y1, 3) + " F9000\n" + up;
+    }
+    m_sent_fan    = 0.;
+    m_nozzle      = m_sent_nozzle = m_first_layer_nozzle;
+    m_sent_feed   = 0.;
+    return out;
+}
+
 std::string StressBalance::process_layer(std::string &&gcode)
 {
     if (gcode.empty())
         return std::move(gcode);
     CNumericLocalesSetter locales;
+
+    std::string out;
+    out.reserve(gcode.size() + 512);
+    if (m_calibration && m_strips.size() > 1) {
+        // Each layer belongs to one strip, which the first extrusion tells.
+        double y = m_y;
+        for (size_t pos = 0; pos < gcode.size();) {
+            const size_t           end = std::min(gcode.find('\n', pos), gcode.size());
+            const std::string_view line(gcode.data() + pos, end - pos);
+            pos = end + 1;
+            if (!boost::starts_with(line, "G1 "))
+                continue;
+            y = word(line, 'Y').value_or(y);
+            if (word(line, 'E').value_or(0.) > 0. && word(line, 'Y')) {
+                int strip = 0;
+                for (size_t i = 1; i < m_strips.size(); ++i)
+                    if (std::abs(y - m_strips[i].box.center().y()) < std::abs(y - m_strips[strip].box.center().y()))
+                        strip = int(i);
+                if (strip != m_strip) {
+                    m_strip = strip;
+                    out     = start_strip(m_strips[strip]);
+                }
+                break;
+            }
+        }
+    }
 
     // The lowest fan value while extruding is the basic cooling of the layer. Higher ones are for overhangs inside
     // normal walls, and stay.
@@ -269,12 +353,10 @@ std::string StressBalance::process_layer(std::string &&gcode)
         }
     }
 
-    std::string out;
-    out.reserve(gcode.size() + 512);
     auto emit = [&out](std::string_view line) { out.append(line), out.push_back('\n'); };
-    auto wanted_fan = [&](double y) {
+    auto wanted_fan = [&]() {
         if (m_calibration) {
-            const double fan = stress_strip_fan(stress_strip(y - m_part_y), m_fan_first, m_fan_last);
+            const double fan = m_fan_first + (m_fan_last - m_fan_first) * (m_strips.empty() ? 0. : m_strips[m_strip].share);
             return m_keep_fan || m_z <= FIRST_Z ? m_fan : std::round(std::clamp(fan / 100., 0., 1.) * 255.);
         }
         if (m_fan <= 0. || m_keep_fan || (basic > 0. && m_fan > basic + 1.))
@@ -322,7 +404,8 @@ std::string StressBalance::process_layer(std::string &&gcode)
             if (!m_header_written && boost::starts_with(line, ";LAYER_CHANGE")) {
                 m_header_written = true;
                 if (m_calibration)
-                    emit("; stress balance: calibration, fan " + number(m_fan_first, 0) + " to " + number(m_fan_last, 0) + " %");
+                    emit("; stress balance: calibration, fan " + number(m_fan_first, 0) + " to " + number(m_fan_last, 0) + " %, nozzle up to +" +
+                         number(m_settings.nozzle, 0) + ", bed up to +" + number(m_settings.bed, 0));
                 else
                     emit("; stress balance: risk " + number(m_risk * 100., 0) + " % -> " + number(m_risk_after * 100., 0) + " %, fan " +
                          number(m_settings.fan * 100., 0) + " %, nozzle up to +" + number(m_settings.nozzle, 0) + ", bed +" +
@@ -350,6 +433,10 @@ std::string StressBalance::process_layer(std::string &&gcode)
         }
         if (boost::starts_with(line, "M140 S")) {
             m_bed = word(line, 'S').value_or(0.);
+            if (m_bed > 0. && m_calibration && !m_strips.empty()) {
+                emit("M140 S" + number(m_bed + m_settings.bed * m_strips[m_strip].share, 1));
+                continue;
+            }
             if (m_bed > 0. && m_bed_sent) {
                 emit("M140 S" + number(m_bed + m_settings.bed, 0));
                 continue;
@@ -384,7 +471,7 @@ std::string StressBalance::process_layer(std::string &&gcode)
                 emit("M104 S" + number(nozzle, 0) + " ; stress balance");
             }
         }
-        if (const double fan = wanted_fan(y); std::abs(fan - m_sent_fan) >= 0.5) {
+        if (const double fan = wanted_fan(); std::abs(fan - m_sent_fan) >= 0.5) {
             m_sent_fan = fan;
             emit("M106 S" + number(fan, 0));
         }

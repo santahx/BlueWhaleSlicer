@@ -6,6 +6,7 @@ Formel zeigt. Gerechnet, nicht gemessen.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sl
 import gabel as G
+import stress_reference as S
 from stress_reference import spannung as sigma
 E,nu=1650.,.38;h=.5
 def netz(deck,bein):
@@ -44,20 +45,24 @@ def bau(deck,bein):
             f[d]-=Ks[t][1][0]*(s[j-nb] if t else beine*s[0]);f[d[1::2]]-=g*1.27e-6*9.81*h*hz[t]*G.DICK/4
         u=np.zeros(nn);u[fr]=lu.solve(f[fr]);return u[fuss]
     return lift
-TL,AUS=5.1,13.1   # s je Leiste und Lage, s bis zur naechsten Lage; aus dem G-Code gelesen
+TL,AUS=13.,2.5   # s je Lage am Streifen und daneben (Griff, Wege); zusammen die 15,5 s je Lage aus dem G-Code
+DUESE,BETT=8.,5.   # Grad mehr bei voller Formel, wie STRESS_NOZZLE_LAST und STRESS_BED_LAST
+FORMEL=((1.,0.),(.5,.5),(0.,1.))   # Luefter und Anteil von DUESE und BETT: ohne, halb, voll
 if __name__=='__main__':
     l=bau(4.,7.12); rs={}
-    def hoch(f,bein=.5,**k): return l(sigma(f,**{**dict(H=4.,tl=TL,aus=AUS,z0=7.12,dick=.9e-3),**k}),bein)
-    F=(1.,.5,0.); stufe=lambda h:np.clip(np.floor((h-G.ERSTE)/G.STUFE+1e-9),0,G.STUFEN)
+    def hoch(f,bein=.5,**k):
+        luefter,anteil=f if isinstance(f,tuple) else (f,0.); S.BETT=80.+BETT*anteil
+        return l(sigma(luefter,**{**dict(H=4.,tl=TL,aus=AUS,z0=7.12,dick=G.DICK*1e-3,Td=235.+DUESE*anteil),**k}),bein)
+    F=FORMEL; stufe=lambda h:np.clip(np.floor((h-G.ERSTE)/G.STUFE+1e-9),0,G.STUFEN)
     print('Anheben am letzten Fuss in mm: ohne / halbe / volle Formel, dann Unterschied ohne-volle')
     def zeig(n,v): v=np.array(v);rs[n]=v;print(f'  {n:42s}',np.round(v,2),' %.2f mm = %.1f Stufen'%(v[0]-v[2],(v[0]-v[2])/G.STUFE))
     zeig('Normalfall',[hoch(f) for f in F])
     zeig('Beine ohne eigene Spannung',[hoch(f,0.) for f in F]); zeig('Beine mit voller Spannung',[hoch(f,1.) for f in F])
     for r in(18,30): zeig(f'Raum {r} Grad',[hoch(f,raum=float(r)) for f in F])
     for k in(40,120): zeig(f'Luefterwirkung {k} statt 75',[hoch(f,kf=float(k)) for f in F])
-    zeig('Luefter folgt erst nach 1 s (im Mittel 90/40/10 %)',[hoch(f) for f in(.9,.4,.1)])
+    zeig('Luefter folgt erst nach 1 s (im Mittel 90/40/10 %)',[hoch((f,a)) for f,a in((.9,0.),(.4,.5),(.1,1.))])
     n=rs['Normalfall'];print('  nur Eigengewicht',round(l(np.zeros(20)),2),'mm, steckt in allen drei Werten')
-    print('Lift 0..100 % Luefter in Zehnteln:',np.round([hoch(.1*i) for i in range(11)],2))
+    zeig('nur der Luefter, Duese und Bett gleich',[hoch(f) for f in(1.,.5,0.)])
     rng=np.random.default_rng(1);N=200000
     def versuch(v,eff=1.):
         """v: gerechnete Hoehen. eff: wie stark die Formel wirklich wirkt (0 = gar nicht, alle wie ohne Formel)"""

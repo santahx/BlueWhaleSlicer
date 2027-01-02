@@ -29,21 +29,23 @@ def dreiecke(k,fein=None):
     t=G.netz(k)
     if fein: t=trimesh.Trimesh(*trimesh.remesh.subdivide_to_size(t.vertices,t.faces,fein))
     return t.vertices[t.faces]
-def gabel(hoch=None,z=0.):
-    """hoch: Anheben der drei Leisten am letzten Fuss in mm, als Kreisbogen gezeichnet"""
-    t=[(dreiecke(G.griff())+[0,0,z],GRAU)]
-    t+=[(dreiecke(G.M.extrude(G.ziffer(str(i+1),6.5,1.1),.02).translate((-G.GRIFF/2,i*G.PITCH-(5. if i==0 else 6.),G.BEIN-.56)))+[0,0,z],TEXT) for i in range(3)]
-    for i in range(3):
-        d=dreiecke(G.leiste(i*G.PITCH),4. if hoch else None)
+ABST=30.   # Abstand der Streifen im Bild; auf dem Drucker sind es rund 90 mm, damit der Kopf vorbeipasst
+def probe(hoch=None,nur=range(3)):
+    """Die drei Streifen. hoch: Anheben am letzten Fuss in mm, als Kreisbogen gezeichnet"""
+    t=[]
+    for i in nur:
+        o=np.array([0,i*ABST,0]); t.append((dreiecke(G.griff(i+1))+o,GRAU))
+        t.append((dreiecke(G.M.extrude(G.ziffer(str(i+1),4.,.8),.02).translate((-G.GRIFF/2,-3.2,G.BEIN-.56)))+o,TEXT))
+        d=dreiecke(G.leiste(),4. if hoch else None)
         if hoch: d=d.copy(); x=np.maximum(d[...,0],0); L=G.BEINE*G.TEILUNG; d[...,2]+=hoch[i]*(x/L)**2; d[...,0]-=2*hoch[i]*x/L**2*d[...,2]
-        t.append((d+[0,0,z],LF[i]))
+        t.append((d+o,LF[i]))
     return t
 def treppe(x,y,dreh=False):
     t=[(dreiecke(G.treppe())+[x,y,0],GELB)]
     return t+[(dreiecke(G.M.extrude(G.nummer(n+1),.02).translate((0,0,G.ERSTE+(n+1)*G.STUFE-.28)))+[x,y,0],TEXT) for n in range(G.STUFEN)]
 def tafel(x0,x1,y0,y1,z,f): return [(dreiecke(G.quader(x0,x1,y0,y1,z-.8,z)),f)]
 W,H=560,420; ROT=(200,40,40); PLATTE=(90,94,104); TISCH=PLATTE
-LB=G.BEINE*G.TEILUNG; HOCH=(3.64,2.65,.72); STUFE=[int((h-G.ERSTE)//G.STUFE) for h in HOCH]
+LB=G.BEINE*G.TEILUNG; HOCH=(3.26,1.67,.37); STUFE=[max(0,int((h-G.ERSTE)//G.STUFE)) for h in HOCH]; Y0,Y1=-14,2*ABST+14; X0=-44
 def pfeil(d,a,b,f=ROT,w=11):
     a,b=np.array(a,float),np.array(b,float); r=(b-a)/np.linalg.norm(b-a); n=np.array([-r[1],r[0]]); k=b-r*2.4*w
     d.line((*a,*k),fill=f,width=w); d.polygon([tuple(k+n*1.7*w),tuple(k-n*1.7*w),tuple(b)],fill=f)
@@ -52,8 +54,8 @@ def s1():
     R=330.; knick=-G.GRIFF/2
     def biegen(t):
         n=t.copy(); w=(n[...,0]-knick)/R; n[...,2]=(R+n[...,2])*np.cos(w)-R; return n
-    pl=np.concatenate([dreiecke(G.quader(-24+8*i,-16+8*i,-14,50,-1,0)) for i in range(20)])
-    im,px=bild([(biegen(pl),PLATTE)]+gabel(),(-28,20),[(-24,-14,-26),(136,50,12)],(W,H),30); d=ImageDraw.Draw(im)
+    pl=np.concatenate([dreiecke(G.quader(X0+8*i,X0+8+8*i,Y0,Y1,-1,0)) for i in range(23)])
+    im,px=bild([(biegen(pl),PLATTE)]+[(biegen(d),f) if f==GRAU else (d,f) for d,f in probe()],(-28,20),[(X0,Y0,-26),(140,Y1,12)],(W,H),30); d=ImageDraw.Draw(im)
     q=px((128,18,-20)); pfeil(d,(q[0],q[1]+5),(q[0],q[1]+90)); return im
 def uhr(d,x,y,r=46):
     """Eine Stunde warten: ganzer Umlauf"""
@@ -62,24 +64,24 @@ def uhr(d,x,y,r=46):
     d.polygon([tuple(q+n*15),tuple(q-n*15),tuple(q+t*24)],fill=ROT)
 def s2():
     """Platte flach hinlegen und warten, der Griff haelt das Teil fest"""
-    im,px=bild(tafel(-24,136,-14,50,0,PLATTE)+gabel(HOCH),(-28,24),[(-24,-14,-2),(136,50,14)],(W,H),14); uhr(ImageDraw.Draw(im),100,95); return im
+    im,px=bild(tafel(X0,140,Y0,Y1,0,PLATTE)+probe(HOCH),(-28,24),[(X0,Y0,-2),(140,Y1,14)],(W,H),14); uhr(ImageDraw.Draw(im),100,95); return im
 def s3():
     """Treppe unter den letzten Fuss schieben, bis sie anstoesst"""
-    n=STUFE[0]; x=LB+G.LAENGE/2-G.LAUF*n; im,px=bild(tafel(96,186,-9,12,0,TISCH)+gabel(HOCH)[4:5]+treppe(x,-5.3),(-14,16),[(104,-6,0),(192,6,14)],(W,H),10); d=ImageDraw.Draw(im)
+    n=STUFE[0]; x=LB+G.TELLER/2-G.LAUF*n; im,px=bild(tafel(96,186,-9,12,0,TISCH)+probe(HOCH,[0])[2:]+treppe(x,-G.TBREIT/2),(-14,16),[(104,-6,0),(192,6,14)],(W,H),10); d=ImageDraw.Draw(im)
     q=px((x+G.STUFEN*G.LAUF,-2,4)); pfeil(d,(q[0]+84,q[1]),(q[0]+10,q[1])); return im
 def s4():
-    """Zahl der hoechsten Stufe ablesen, die unter den Fuss passt"""
-    n=STUFE[0]; x=LB+G.LAENGE/2-G.LAUF*n; y=-5.3
-    im,px=bild(tafel(90,200,-22,22,0,TISCH)+gabel(HOCH)[4:5]+treppe(x,y),(74,64),[(x+G.LAUF*(n-2.5),-7,2),(x+G.LAUF*(n+4.4),3,9)],(W,H),8); d=ImageDraw.Draw(im)
-    q=px((x+(n-.5)*G.LAUF,y+G.TBREIT/2,G.ERSTE+n*G.STUFE)); d.ellipse((q[0]-58,q[1]-46,q[0]+58,q[1]+46),outline=ROT,width=8); return im
+    """Die erste Zahl ablesen, die vor dem Fuss zu sehen ist. Der Fuss verdeckt die Stufe, auf der er steht"""
+    n=STUFE[0]; x=LB+G.TELLER/2-G.LAUF*n; y=-G.TBREIT/2
+    im,px=bild(tafel(90,200,-22,22,0,TISCH)+probe(HOCH,[0])[2:]+treppe(x,y),(74,64),[(x+G.LAUF*(n-2.5),-7,2),(x+G.LAUF*(n+4.4),3,9)],(W,H),8); d=ImageDraw.Draw(im)
+    q=px((x+(n+.5)*G.LAUF,y+G.TBREIT/2,G.ERSTE+(n+1)*G.STUFE)); d.ellipse((q[0]-46,q[1]-32,q[0]+46,q[1]+32),outline=ROT,width=8); return im
 def teil():
-    """Das gedruckte Teil: Gabel und Treppe"""
-    return bild(tafel(-24,136,-14,50,0,PLATTE)+gabel()+treppe(21,G.PITCH*2+10),(-28,34),[(-22,-12,0),(134,46,12)],(W,H),14)[0]
+    """Die drei gedruckten Streifen"""
+    return bild(tafel(X0,140,Y0,Y1,0,PLATTE)+probe(),(-28,34),[(X0,Y0,0),(140,Y1,12)],(W,H),14)[0]
 def fuesse():
     """Links richtig: alle Fuesse frei. Rechts falsch: ein Fuss klebt noch"""
     im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im); x0=LB-G.TEILUNG*1.6
     for i,frei in enumerate((True,False)):
-        t=dreiecke(G.leiste(0)^G.quader(x0,LB+9,-5,5,-1,20))
+        t=dreiecke(G.leiste()^G.quader(x0,LB+9,-5,5,-1,20))
         if frei: t=t+[0,0,3.]
         k,px=bild(tafel(x0-6,LB+8,-8,8,0,PLATTE)+[(t,BLAU)],(-18,12),[(x0-4,-7,-1),(LB+7,7,15)],(W//2-10,H-110),6); im.paste(k,(i*W//2+5,100)); x,y=W*(1+2*i)//4,62
         if frei: d.line((x-30,y,x-8,y+24,x+34,y-28),fill=GRUEN,width=13,joint='curve')

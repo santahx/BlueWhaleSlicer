@@ -33,7 +33,7 @@ struct StressLimits
     double min_fan       = 0.;
     double max_nozzle    = 8.;
     double max_bed       = 5.;
-    double tension_effect = 1.; // of the fan on the tension; measured effect / assumed effect
+    double tension_effect = 1.; // of the whole formula; measured effect / assumed effect
     double fan_effect    = 1.; // of the fan on the bond
     double nozzle_effect = 1.;
     StressMaterial material;
@@ -92,10 +92,23 @@ private:
     bool                m_aux_fan_off   = false;
     bool                m_change_nozzle = true;
     int                 m_max_nozzle_temperature = 0;
-    // Calibration: each strip of the test part has its own fan speed, percent.
+    // Calibration: every object is a strip with a fan speed, nozzle and bed temperature of its own.
+    struct Strip
+    {
+        double       share = 0.; // of the formula
+        BoundingBoxf box;        // in G-code coordinates
+    };
+    // Cleans the nozzle and waits for the temperatures of the strip, next to it.
+    std::string start_strip(const Strip &strip);
     bool                m_calibration = false;
     double              m_fan_first = 0., m_fan_last = 0.;
-    double              m_part_y = 0.; // front edge of the test part in G-code coordinates
+    std::vector<Strip>  m_strips;
+    int                 m_strip = 0;
+    double              m_first_layer_nozzle = 0., m_preset_bed = 0.;
+    double              m_retraction = 0.;       // mm
+    double              m_clean_x_max = 0.;      // right edge of the bed in G-code coordinates
+    bool                m_clean = false;         // whether cleaning lines are possible
+    bool                m_klipper = false;
 
     // State across layers
     double m_z = 0., m_x = 0., m_y = 0.;

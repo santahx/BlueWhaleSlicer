@@ -28,10 +28,10 @@ struct StressMaterial
     double fan_tension = 1.;
     double fan_bond    = 1.;
     double nozzle_bond = 1.;
-    // Calibration: calculated lift in mm of the strips printed with 100, 50 and 0 % fan, at a room temperature of 24 deg C, and
-    // the change of ln(lift) per deg C of the room
-    std::array<double, 3> lift{3.64, 2.65, 0.72};
-    double                lift_room = -0.028;
+    // Calibration: calculated lift in mm of the strips without, with half and with the full formula, at a room temperature of
+    // 24 deg C, and the change of ln(lift) per deg C of the room
+    std::array<double, 3> lift{3.26, 1.67, 0.37};
+    double                lift_room = -0.031;
 
     bool   fitted = true; // the formula was fitted to this plastic; for others its values are less certain
     // Tension that a place builds up relative to the strength of its weld

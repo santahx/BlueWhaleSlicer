@@ -336,51 +336,59 @@ template<class Visitor> void visit_calibration(const std::string &gcode, Visitor
     });
 }
 
-TEST_CASE("The stress calibration prints each strip with its own fan speed", "[StressBalance]")
+TEST_CASE("The stress calibration prints each strip with its own share of the formula", "[StressBalance]")
 {
-    Print        print;
-    Model        model;
-    TriangleMesh part;
-    for (int i = 0; i < STRESS_STRIPS; ++i) {
-        TriangleMesh bar = make_cube(40, 5, 8);
-        bar.translate(0.f, float(i * STRESS_STRIP_PITCH), 0.f);
-        part.merge(bar);
-    }
-    // The front edge of the part, which is further away from the first strip than the bars are wide
-    TriangleMesh front_edge = make_cube(40, 1, 2);
-    front_edge.translate(0.f, 2.5f - float(STRESS_STRIP_FIRST), 0.f);
-    part.merge(front_edge);
-    // The fan would stop in long layers without reduce_fan_stop_start_freq.
-    init_print({part}, print, model, petg({{"layer_height", "0.2"}, {"initial_layer_print_height", "0.2"}, {"reduce_fan_stop_start_freq", "1"}}));
+    Print print;
+    Model model;
+    std::vector<TriangleMesh> bars;
+    for (int i = 0; i < STRESS_STRIPS; ++i)
+        bars.push_back(make_cube(40, 5 + 0.01 * i, 8));
+    DynamicPrintConfig config = petg({{"layer_height", "0.2"}, {"initial_layer_print_height", "0.2"}, {"reduce_fan_stop_start_freq", "1"}, {"print_sequence", "by object"},
+                                      {"use_relative_e_distances", "1"}, {"gcode_flavor", "klipper"}, {"printable_area", "0x0,220x0,220x220,0x220"}, {"skirt_loops", "0"}});
+    config.set_key_value("nozzle_temperature_range_high", new ConfigOptionInts{300});
+    config.set_key_value("nozzle_temperature_initial_layer", new ConfigOptionInts{250});
+    init_print(std::move(bars), print, model, config);
+    for (int i = 0; i < STRESS_STRIPS; ++i)
+        model.objects[i]->instances.front()->set_offset(Vec3d(100., 20. + 85. * i, model.objects[i]->instances.front()->get_offset().z()));
+    print.apply(model, config);
     Calib_Params params;
     params.mode  = CalibMode::Calib_Stress;
-    params.start = 0., params.end = 60.;
+    params.start = 100., params.end = 0.;
     print.set_calib_params(params);
     print.process();
     const std::string text = Slic3r::Test::gcode(print);
-    double            high = -1e9;
-    visit_calibration(text, [&](double y, double, double, double) { high = std::max(high, y); });
-    const double front = high + 0.3 - (STRESS_STRIP_FIRST + (STRESS_STRIPS - 1) * STRESS_STRIP_PITCH + 2.5);
+
     std::array<int, STRESS_STRIPS> seen{}, wrong{};
     visit_calibration(text, [&](double y, double z, double fan, double nozzle) {
         if (z < 2.5)
             return;
-        const int strip = stress_strip(y - front);
+        const int strip = std::clamp(int(std::lround((y - 20.) / 85.)), 0, STRESS_STRIPS - 1);
         ++seen[strip];
-        wrong[strip] += std::abs(fan - std::round(strip * 0.3 * 255.)) > 1. || nozzle != 240.;
+        wrong[strip] += std::abs(fan - std::round((1. - 0.5 * strip) * 255.)) > 1. || nozzle != 240. + 4. * strip;
     });
     for (int i = 0; i < STRESS_STRIPS; ++i) {
         CAPTURE(i);
         CHECK(seen[i] > 0);
         CHECK(wrong[i] == 0);
     }
+    // Between the strips: the bed of the next one, cleaning lines, no slow M109
+    auto count = [&text](const std::string &what) {
+        int n = 0;
+        for (size_t at = text.find(what); at != std::string::npos; at = text.find(what, at + 1))
+            ++n;
+        return n;
+    };
+    CHECK(count("% of the formula") == STRESS_STRIPS - 1);
+    CHECK(count("TEMPERATURE_WAIT SENSOR=extruder") == STRESS_STRIPS - 1);
+    CHECK(count("M190 S82.5") == 1);
+    CHECK(count("M190 S85.0") == 1);
 }
 
 TEST_CASE("The steps read at the stress calibration give the effect of the formula", "[StressBalance]")
 {
-    // Calculated lifts of 3.64, 2.65 and 0.72 mm (bluewhale/modell/gabel_rechnung.py); step n is 0.4 + 0.56 n mm high
+    // Calculated lifts of 3.26, 1.67 and 0.37 mm (bluewhale/modell/gabel_rechnung.py); step n is 0.4 + 0.56 n mm high
     StressReadings readings;
-    readings.step       = {5, 4, 0};
+    readings.step       = {5, 2, 0};
     StressResult result = evaluate_stress(readings, stress_material("PETG"));
     REQUIRE(result.valid);
     CHECK_THAT(result.tension.effect, WithinAbs(1., 0.1));
@@ -389,11 +397,11 @@ TEST_CASE("The steps read at the stress calibration give the effect of the formu
     CHECK_FALSE(result.uneven);
 
     // A table that is not flat or a bent grip moves all strips alike.
-    readings.step = {7, 6, 2};
+    readings.step = {7, 4, 2};
     CHECK_THAT(evaluate_stress(readings, stress_material("PETG")).tension.effect, WithinAbs(result.tension.effect, 1e-9));
 
     // A colder room bends the strips more, which is not the fault of the filament.
-    readings.step = {6, 5, 0};
+    readings.step = {6, 3, 0};
     readings.room = 18.;
     CHECK_THAT(evaluate_stress(readings, stress_material("PETG")).tension.effect, WithinAbs(1., 0.1));
     readings.room = 24.;

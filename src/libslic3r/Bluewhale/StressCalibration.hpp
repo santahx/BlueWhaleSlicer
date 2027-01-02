@@ -6,12 +6,10 @@
 
 namespace Slic3r { namespace Bluewhale {
 
-// Geometry of resources/calib/stress_balance/gabel.stl (bluewhale/modell/gabel.py): three strips side by side in Y that hang on
-// one grip. The stress formula acts on the first strip not at all, on the second with half and on the third with full strength.
-// In a part this small only its fan speed can differ.
+// The test parts are three strips (resources/calib/stress_balance/streifen_1.stl to _3.stl, bluewhale/modell/gabel.py), printed
+// one after the other. The whole stress formula acts on them: not at all on the first, with half its strength on the second and
+// fully on the third. Each strip gets one fan speed, one nozzle and one bed temperature.
 constexpr int    STRESS_STRIPS      = 3;
-constexpr double STRESS_STRIP_PITCH = 12.;  // mm, in Y
-constexpr double STRESS_STRIP_FIRST = 8.5;  // mm from the front edge of the part to the middle of the first strip
 constexpr double STRESS_LEG_Z       = 0.4;  // mm, the legs start here
 constexpr double STRESS_DECK_Z      = 7.12; // mm, the strips start here
 constexpr double STRESS_LEG_LAYER   = 0.28; // mm, 24 layers; only saves time
@@ -20,14 +18,17 @@ constexpr double STRESS_DECK_SPEED  = 50.;  // mm/s; the calculated lift holds f
 // PETG preset the strips would differ by less than three steps of the stair.
 constexpr double STRESS_FAN_FIRST   = 100.;
 constexpr double STRESS_FAN_LAST    = 0.;
+// Nozzle and bed warmer by, with the full strength of the formula: the default limits of the balance
+constexpr double STRESS_NOZZLE_LAST = 8.;
+constexpr double STRESS_BED_LAST    = 5.;
+// Free space on the right of each strip for the lines that clean the nozzle
+constexpr double STRESS_CLEAN_WIDTH = 8.;   // mm
 constexpr int    STRESS_STEPS       = 14;   // of the measuring stair (treppe.stl); PETG needs about five of them
 constexpr double STRESS_STEP        = 0.56; // mm from one step to the next
 constexpr double STRESS_STAIR       = STRESS_STEPS * STRESS_STEP; // mm, what bends more than this cannot be told apart
 
-// Strip at a distance from the front edge of the part
-int    stress_strip(double y);
-// Fan speed of a strip, in the unit of first and last
-double stress_strip_fan(int strip, double first, double last);
+// Share of the formula that acts on a strip, 0..1
+inline double stress_strip_share(int strip) { return double(strip) / (STRESS_STRIPS - 1); }
 
 struct StressEffect
 {

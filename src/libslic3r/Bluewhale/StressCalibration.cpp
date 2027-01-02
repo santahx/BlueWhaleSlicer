@@ -20,13 +20,6 @@ constexpr int    NO_EFFECT     = 1;
 
 } // namespace
 
-int stress_strip(double y)
-{
-    return std::clamp(int(std::lround((y - STRESS_STRIP_FIRST) / STRESS_STRIP_PITCH)), 0, STRESS_STRIPS - 1);
-}
-
-double stress_strip_fan(int strip, double first, double last) { return first + (last - first) * strip / (STRESS_STRIPS - 1); }
-
 StressResult evaluate_stress(const StressReadings &r, const StressMaterial &material)
 {
     StressResult out;

@@ -29,8 +29,12 @@ def setze(n,fuell=False):
     F.E=E; W.TG,W.RHO,W.CP,W.K=fest,rho,cp,k
     return dict(fest=fest,E=E,al=al,zug=zug,rho=rho,rest=rest,bett=bett,td=td)
 def leisten(n,fuell=False,raum=24.,**k):
-    m=setze(n,fuell);l=F.bau(4.,7.12)
-    return [l(S.spannung(f,H=4.,tl=F.TL,aus=F.AUS,z0=7.12,dick=.9e-3,Td=m['td'],raum=raum,**k),.5,m['rho']/1270.) for f in(1.,.5,0.)]
+    """Anheben der drei Streifen; Duese und Bett steigen mit der Formel, das Bett nur bis 105 Grad und bei PLA bis 5 Grad ueber fest"""
+    m=setze(n,fuell);l=F.bau(4.,7.12);mehr=np.clip((m['fest']+5. if m['fest']<80. else 105.)-m['bett'],0.,F.BETT);out=[]
+    for f,anteil in F.FORMEL:
+        S.BETT=m['bett']+mehr*anteil
+        out.append(l(S.spannung(f,H=4.,tl=F.TL,aus=F.AUS,z0=7.12,dick=F.G.DICK*1e-3,Td=m['td']+F.DUESE*anteil,raum=raum,**k),.5,m['rho']/1270.))
+    return out
 def zug(n,f):
     """Eigenspannung einer Wand eines grossen Teils: 12 s je Lage, mittlere Hoehe"""
     m=setze(n);return S.spannung(f,H=5.,tl=12.,dick=1.3e-3,z0=30.,Td=m['td'])[:15].mean()
@@ -45,13 +49,12 @@ LUEFTER={'PLA':.5,'TPU':.3,'PP':.2}
 def rechne(n):
     x=.3**.7; hi,_=naht(n,1.);ho,_=naht(n,.3);hd,_=naht(n,.3,-8.)
     z=np.log(zug(n,1.)/zug(n,.3))/(1-x);b=np.log(ho/hi)/(1-x);d=np.log(ho/hd)/8
-    a,c,w=leisten(n),leisten(n,True),leisten(n,raum=30.)
-    return z,b,d,np.maximum(a,0),np.maximum(c,0),np.log(w[0]/a[0])/6
+    a,c,w,v=leisten(n),leisten(n,True),leisten(n,raum=30.),leisten(n,raum=18.)
+    return z,b,d,np.maximum(a,0),np.maximum(c,0),np.log(w[0]/v[0])/12
 if __name__=='__main__':
     bez=rechne('PETG')
     for n in M:
         z,b,d,a,c,r=rechne(n);fest,E,al,zu,rho,cp,k,rest,bett,td=M[n]
-        if n=='PETG': r=-.028   # Mittel ueber 18 bis 30 Grad, Stand der Formel
         l=lambda v:'{'+', '.join('%.2f'%q for q in v)+'}'
         print('        {{%s}, %g., %g., %.1fe-5, %.1f, %g., %g., %.2f, %.2f, %g, %g, %.1f, %.2f, %.2f, %.2f, %s, %s, %.3f},'%(
             NAMEN.get(n,'"%s"'%n),fest,E,al*1e5,zu,rho,cp,k,rest,bett,td,LUEFTER.get(n,0),z/bez[0],b/bez[1],d/bez[2],l(a),l(c),r))

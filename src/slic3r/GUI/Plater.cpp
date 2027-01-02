@@ -17886,57 +17886,90 @@ void Plater::calib_retraction(const Calib_Params& params)
     p->background_process.fff_print()->set_calib_params(params);
 }
 
-// BlueWhale: test part for the stress balance
-void Plater::calib_stress(const Calib_Params& params)
+// BlueWhale: test parts for the stress balance, or only the stair that measures them
+void Plater::calib_stress(const Calib_Params& params, bool stair)
 {
-    new_project(false, false, _L("Stress calibration"));
-    wxGetApp().mainframe->select_tab(TAB_ID_PREPARE);
+    using namespace Slic3r::Bluewhale;
+    const std::string folder = Slic3r::resources_dir() + "/calib/stress_balance/";
+    const auto        solid  = [](ModelConfigObject &config, bool on) {
+        config.set_key_value("wall_loops", new ConfigOptionInt(on ? 10 : 2));
+        config.set_key_value("sparse_infill_density", new ConfigOptionPercent(on ? 100 : 15));
+    };
+    if (stair) {
+        new_project(false, false, _L("Measuring stair"));
+        wxGetApp().mainframe->select_tab(TAB_ID_PREPARE);
+        if (add_model(false, folder + "treppe.stl") && !model().objects.empty()) {
+            ModelObject *object = model().objects.front();
+            object->name        = into_u8(_L("Measuring stair"));
+            solid(object->config, false);
+            object->config.set_key_value("layer_height", new ConfigOptionFloat(0.2));
+            object->config.set_key_value("enable_support", new ConfigOptionBool(false));
+            changed_objects({0});
+        }
+        return;
+    }
     if (params.mode != CalibMode::Calib_Stress)
         return;
-    if (!add_model(false, Slic3r::resources_dir() + "/calib/stress_balance/gabel.stl"))
-        return;
 
-    // The measuring stair belongs to the same object, so that the strips are cooled as calculated while it is printed, and lies
-    // behind the third strip.
-    ModelObject *object = model().objects[0];
-    TriangleMesh stair_mesh;
-    if (!stair_mesh.ReadSTLFile((Slic3r::resources_dir() + "/calib/stress_balance/treppe.stl").c_str()))
+    // The strips are printed one after the other, so the print head has to pass the finished ones.
+    constexpr double LENGTH = 167.5, DEPTH = 16.;
+    const DynamicPrintConfig &printer = wxGetApp().preset_bundle->printers.get_edited_preset().config;
+    const auto               *area    = printer.option<ConfigOptionPoints>("printable_area");
+    const BoundingBoxf        bed(area ? area->values : std::vector<Vec2d>());
+    const double              pitch   = DEPTH + printer.opt_float("extruder_clearance_radius") + 0.5;
+    const double              depth   = DEPTH + (STRESS_STRIPS - 1) * pitch;
+    if (bed.size().x() < LENGTH || bed.size().y() < depth) {
+        MessageDialog(this, format_wxstr(_L("The three strips need a bed of at least %1% x %2% mm on this printer."), int(std::ceil(LENGTH)), int(std::ceil(depth))),
+                      _L("Stress calibration"), wxICON_WARNING | wxOK).ShowModal();
         return;
-    const BoundingBoxf3 fork       = object->volumes[0]->mesh().transformed_bounding_box(object->volumes[0]->get_matrix());
-    const Vec3d         stair_size = stair_mesh.bounding_box().size();
-    ModelVolume        *stair      = object->add_volume(std::move(stair_mesh));
-    stair->name = into_u8(_L("Measuring stair"));
-    stair->set_offset(Vec3d(fork.min.x() + 33., fork.max.y() + 9., fork.min.z()) + 0.5 * stair_size);
-    stair->config.set_key_value("wall_loops", new ConfigOptionInt(2));
-    stair->config.set_key_value("sparse_infill_density", new ConfigOptionPercent(15));
-    stair->config.set_key_value("top_shell_layers", new ConfigOptionInt(2));
-    stair->config.set_key_value("bottom_shell_layers", new ConfigOptionInt(2));
-    stair->config.set_key_value("top_shell_thickness", new ConfigOptionFloat(0.));
-    stair->config.set_key_value("bottom_shell_thickness", new ConfigOptionFloat(0.));
-    object->invalidate_bounding_box();
-    sidebar().obj_list()->add_volumes_to_object_in_list(0);
+    }
+    new_project(false, false, _L("Stress calibration"));
+    wxGetApp().mainframe->select_tab(TAB_ID_PREPARE);
+    for (int i = 0; i < STRESS_STRIPS; ++i)
+        if (!add_model(false, folder + "streifen_" + std::to_string(i + 1) + ".stl") || model().objects.size() != size_t(i) + 1)
+            return;
+    PartPlate *plate = p->partplate_list.get_curr_plate();
+    plate->set_print_seq(PrintSequence::ByObject);
+    // A skirt would keep the strips further apart.
+    wxGetApp().preset_bundle->prints.get_edited_preset().config.set_key_value("skirt_loops", new ConfigOptionInt(0));
+    wxGetApp().get_tab(Preset::TYPE_PRINT)->update_dirty();
+    wxGetApp().get_tab(Preset::TYPE_PRINT)->reload_config();
 
-    auto &config = object->config;
-    // Solid, so that only the fan differs.
-    config.set_key_value("wall_loops", new ConfigOptionInt(10));
-    config.set_key_value("sparse_infill_density", new ConfigOptionPercent(100));
-    config.set_key_value("alternate_extra_wall", new ConfigOptionBool(false));
-    config.set_key_value("layer_height", new ConfigOptionFloat(0.2));
-    config.set_key_value("enable_support", new ConfigOptionBool(false));
-    config.set_key_value("brim_type", new ConfigOptionEnum<BrimType>(btNoBrim));
-    config.set_key_value("stress_infill", new ConfigOptionBool(false));
-    config.set_key_value("enable_overhang_speed", new ConfigOptionBoolsNullable(1, false));
-    // A scarf seam would go over large parts of the thin walls twice.
-    config.set_key_value("seam_slope_type", new ConfigOptionEnum<SeamScarfType>(SeamScarfType::None));
-    auto &ranges = model().objects[0]->layer_config_ranges;
-    ranges[{Slic3r::Bluewhale::STRESS_LEG_Z, Slic3r::Bluewhale::STRESS_DECK_Z}].set_key_value("layer_height", new ConfigOptionFloat(Slic3r::Bluewhale::STRESS_LEG_LAYER));
-    // The speed of the strips is fixed because the cooling depends on the time per layer, and the evaluation compares with a
-    // calculation for this speed.
-    ModelConfig &deck = ranges[{Slic3r::Bluewhale::STRESS_DECK_Z, 100.}];
-    deck.set_key_value("layer_height", new ConfigOptionFloat(0.2));
-    for (const char *key : {"outer_wall_speed", "inner_wall_speed", "sparse_infill_speed", "internal_solid_infill_speed", "top_surface_speed", "gap_infill_speed"})
-        deck.set_key_value(key, new ConfigOptionFloatsNullable(1, Slic3r::Bluewhale::STRESS_DECK_SPEED));
-    changed_objects({ 0 });
+    const Vec3d  middle = plate->get_build_volume().center();
+    const double room   = std::min(STRESS_CLEAN_WIDTH, bed.size().x() - LENGTH);
+    std::vector<size_t> changed;
+    for (int i = 0; i < STRESS_STRIPS; ++i) {
+        ModelObject *object = model().objects[i];
+        object->name        = into_u8(format_wxstr(_L("Strip %1%"), i + 1));
+        const Vec3d at      = object->instance_bounding_box(0).center();
+        Vec3d       offset  = object->instances.front()->get_offset();
+        offset.x() += middle.x() - 0.5 * room - at.x();
+        offset.y() += middle.y() + (i - 0.5 * (STRESS_STRIPS - 1)) * pitch - at.y();
+        object->instances.front()->set_offset(offset);
+
+        auto &config = object->config;
+        // Solid, so that only the formula makes a difference.
+        solid(config, true);
+        config.set_key_value("alternate_extra_wall", new ConfigOptionBool(false));
+        config.set_key_value("layer_height", new ConfigOptionFloat(0.2));
+        config.set_key_value("enable_support", new ConfigOptionBool(false));
+        // The brim belongs to the part: it holds the grip and leaves the feet free.
+        config.set_key_value("brim_type", new ConfigOptionEnum<BrimType>(btNoBrim));
+        config.set_key_value("stress_infill", new ConfigOptionBool(false));
+        config.set_key_value("enable_overhang_speed", new ConfigOptionBoolsNullable(1, false));
+        // A scarf seam would go over large parts of the thin walls twice.
+        config.set_key_value("seam_slope_type", new ConfigOptionEnum<SeamScarfType>(SeamScarfType::None));
+        auto &ranges = object->layer_config_ranges;
+        ranges[{STRESS_LEG_Z, STRESS_DECK_Z}].set_key_value("layer_height", new ConfigOptionFloat(STRESS_LEG_LAYER));
+        // The speed of the strips is fixed because the cooling depends on the time per layer, and the evaluation compares with a
+        // calculation for this speed.
+        ModelConfig &deck = ranges[{STRESS_DECK_Z, 100.}];
+        deck.set_key_value("layer_height", new ConfigOptionFloat(0.2));
+        for (const char *key : {"outer_wall_speed", "inner_wall_speed", "sparse_infill_speed", "internal_solid_infill_speed", "top_surface_speed", "gap_infill_speed"})
+            deck.set_key_value(key, new ConfigOptionFloatsNullable(1, STRESS_DECK_SPEED));
+        changed.push_back(size_t(i));
+    }
+    changed_objects(changed);
 
     p->background_process.fff_print()->set_calib_params(params);
 }

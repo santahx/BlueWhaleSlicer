@@ -37,10 +37,11 @@ Both are off by default. As long as they are off, the G-code is the same as Orca
 
 ### Calibrate it on your printer
 
-![Three strips on one grip, the measuring stair behind them](../docs/stress-calibration/bild_1.png)
+![Three separate strips on the print bed, each with a grip](../docs/stress-calibration/bild_1.png)
 
-One small part, about 26 minutes and 5 g, shows how much tension your plastic builds up and whether the formula lowers it. You
-measure with a stair that is printed along with it and enter three numbers. The result adjusts the formula to your
+Three strips, without the formula, with half and with all of it, show how much tension your plastic builds up and whether the
+formula lowers it. That takes about 1 hour and 11 g. You let them cool down on the bed, bend the plate until they are free and
+measure with a printed stair. Then you enter three numbers, and stress balancing adjusts fan, nozzle and bed to your
 printer. **This works with every material.**
 **[Step-by-step guide with pictures](../docs/stress-calibration/README.md)**
 
